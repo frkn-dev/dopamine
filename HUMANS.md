@@ -1,6 +1,28 @@
 # HUMANS.md
 
 ## Current
+- **26.11: hysteria2 на `sh-prem-de01` была мертва 4 дня — причина в цепочке сертификата.**
+  Ноды с сертами от Let's Encrypt из иерархии `YE1`/`YE2` → `ISRG Root YE` отдавали
+  `fullchain.pem` из двух звеньев, а корня `ISRG Root YE` нет ни в macOS 15.7.5, ни в
+  Ubuntu 24.04 → клиент падал с `x509: certificate signed by unknown authority` до всякой
+  авторизации. На `sh-prem-de01` (78.17.215.111, premium0001) под этим висели 3 живых
+  h2-коннекта у 3 подписок. Лечение: дописать кросс-подписанный `ISRG Root YE` (от доверенного
+  `ISRG Root X2`, `http://ye.i.lencr.org/`) третьим звеном, `systemctl restart hysteria`.
+  Бэкап `fullchain.pem.bak-chain-20261126-203759`; `openssl verify` → OK; живой трафик
+  конфигом в форме клиента (`fingerprint: chrome`, `allowInsecure: false`, alpn h3) пошёл.
+  AWG не задет (`awg0-peer`, handshake 116 с). Тот же фикс применён на `ufo-9999-fl01/fl02`.
+  **Осталось:** `sh-0001-nl03` (132.243.203.45) с той же двухзвенной цепочкой — h2 там
+  выключен, поэтому не горит; и долговременное — alternate chain в ACME-клиенте, иначе
+  следующий перевыпуск снова даст два звена.
+- **26.11: obfs (salamander) для hysteria2 проверен E2E на шарде `9999`.** Клиент умеет obfs
+  с 4.8.14.186 (`translateLegacyHysteria2Outbound` → `finalmask.udp[salamander]`), одна
+  реализация на все платформы. На `ufo-9999-fl01` obfs включён: с маской трафик идёт, без
+  маски сервер молча дропает, `fl02` без obfs работает как контроль. Конфиг клиента собирался
+  из живого `inbounds.h2` в базе. Детали и риски — `frkn-docs/hysteria2-obfs-research.md`,
+  стенд — `frkn-docs/scripts/h2-obfs-probe.sh`. **В проде obfs пока нигде не включён**
+  (0 из 54 инбаундов); для включения нужен гейт по версии клиента (≤185 на obfs-пуле не
+  подключатся) и `restart fnode` после правки yaml, иначе api продолжит отдавать карточку
+  без obfs.
 - **Релиз 4.8.14.192 собран и выложен (26.11), Linux добавлен отдельно:** коммиты
   `de28a841` (iOS: экспорт лога не роняет share sheet), `7843454b` (Android: адрес
   Hysteria2-эндпоинта пинится точечно, SNI не переписывается), `0cae6470` (Linux: в
