@@ -1,6 +1,17 @@
 # HUMANS.md
 
 ## Current
+- **29.11: пир «есть в базе, нет на ноде» — клиент повторяет объявление перед сдачей (API 0.7.70).**
+  Симптом: сервер отвечает «no answer» в спидтесте и не подключается, хотя нода жива. Причина не в
+  тесте и не в канале: конкретная нода не применила `peers-update` и не знает пира, а `prepare`
+  этот случай не лечит (для живого пира отдаёт строку из базы и ничего не публикует).
+  Клиент: `PeersController::resync()` → `POST /v1/peers/resync`; `PeersImportController::resyncPeerRow()`
+  / `resyncPool()` (сигналы `peersResynced`/`peersResyncEmpty`/`poolResynced`);
+  `ConnectionController::failOrRetry` сначала зовёт resync и переподключается, и только при
+  `peer_not_found` уходит в прежний `prepare` (оба шага по одному разу на попытку,
+  `m_peersResyncTried`); спидтест зовёт resync пула перед handshake-фазой (`requestResync`).
+  Лог: `[PEERS] resync <card>: published N`, `[SERVERTEST] resync <sub>: published N`.
+  **Не собрано на iOS, не проверено на устройстве.**
 - **29.11: «серверы загрузились, но вылезает ошибка» — мёртвый id `qwe` в известных подписках.**
   `knownSubscriptions` хранился только внутри строк серверов, и туда попадал мусор (`qwe`).
   `apiConfigsController.cpp` проходил по всем известным id и дёргал `/v1/locations` по каждому;
@@ -121,6 +132,24 @@
 - **Reverted task:** White List routing спайк (фаза A) — детали и результат в `Done` 2026-11-07, при возврате к нему поднять `Blockers / Notes` ниже
 
 ## Done
+- 2026-11-29 — **Релиз 4.8.14.199 собран и выкачен на frkn.app.** Артефакты: macOS
+  `Dopamine-arm64/intel-4.8.14.199.pkg` (подписаны и нотаризованы Apple), Android
+  `frkn-dopamine-4.8.14.199.apk` + `-armeabi-v7a` (`versionCode 2181`), Linux
+  `Dopamine-4.8.14.199-linux-x64.bin` (build01), Windows `Dopamine-4.8.199-win64.msi`.
+  Все шесть ссылок на `frkn.app/dopamine/*` отдают 200 и совпадают по `Content-Length`
+  с локальными файлами; бейдж и заметки обновлены на RU и EN (`25e462d`).
+  Что вошло: рабочая форма поддержки (кнопка над клавиатурой, «Готово», статус под
+  кнопкой, `auth_data.id` для v2-карточки), замороженные пилюли протокола при живом
+  туннеле, пилюля Premium/Selfhosted вместо обрезки имени, Connection Link для
+  hysteria2/vless, честная формулировка «часть серверов не обновилась».
+  **Грабли сборки (все три ловились впервые):** (1) `tar` с мака тащит AppleDouble
+  `._*` — CMake падает на `add_custom_command` для `._*.qm`; чистить `del /s /q "._*"`;
+  (2) на вин-ноуте `wix` из PATH — это SYSTEM-профиль с WiX 7, который требует OSMF-лицензию;
+  CPack берёт его абсолютным путём, поэтому `PATH` не помогает — сделан ASCII-джункшн
+  `C:\wixtool` на пользовательский 4.0.5 и `set WIX_BIN_DIR=C:\wixtool` перед
+  `call deploy\build_windows.bat`; (3) `rsync` на build01 снял exec-бит у `cqtdeployer`,
+  Linux-установщик падал на `Permission denied` — `chmod +x` по всему `deploy/Tools`.
+  **Не сделано:** iOS 199 только на устройстве, в TestFlight не залит.
 - 2026-11-24 — **Одна плоскость на подписку + ложный «reload failed» + перезапуск анимации.**
   v2-карточки пришли → v1-эндпоинты для этой подписки не дёргаются (правило в общем core);
   `ApiConfigDownloadError` считается в `skipped`, поэтому reload без реальных ошибок — успех;
