@@ -75,6 +75,42 @@ PageType {
                 textField.onTextChanged: {
                     ApiConfigsController.setSubscriptionId(textField.text)
                 }
+
+                // Enter imports too, so a keyboard user never has to reach the button.
+                textField.onAccepted: continueButton.importEnteredId()
+            }
+
+            BasicButtonType {
+                id: continueButton
+
+                Layout.fillWidth: true
+                Layout.rightMargin: 16
+                Layout.leftMargin: 16
+                Layout.preferredHeight: 48
+
+                // The field alone used to be a dead end: the id was remembered but
+                // nothing imported it, and the only way forward was a service card
+                // that has nothing to do with the id the user just typed.
+                visible: subscriptionIdField.textField.text !== ""
+                enabled: subscriptionIdField.textField.text.trim() !== ""
+
+                text: qsTr("Continue")
+
+                function importEnteredId() {
+                    var inputText = subscriptionIdField.textField.text.trim()
+                    if (inputText === "") {
+                        return
+                    }
+                    Qt.inputMethod.hide()
+                    // One path for every format the field can hold: a UUID, a ЛК
+                    // short code, a frkn:// link or an activation key. The
+                    // subscription fetch sets the busy indicator itself.
+                    ImportController.extractConfigFromData(inputText)
+                }
+
+                clickedFunc: function() {
+                    continueButton.importEnteredId()
+                }
             }
 
             ParagraphTextType {
@@ -134,4 +170,19 @@ PageType {
             }
         }
     }
+
+    Connections {
+        // Input the importers do not recognise: without this the page would sit
+        // on a spinner forever when the id is malformed.
+        target: ImportController
+
+        function onUnknownFormatDetected(rawInput) {
+            if (!root.visible) {
+                return
+            }
+            PageController.busyOff()
+            PageController.showErrorMessage(qsTr("Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard/Amnezia config"))
+        }
+    }
+
 }

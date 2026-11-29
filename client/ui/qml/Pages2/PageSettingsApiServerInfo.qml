@@ -69,6 +69,12 @@ PageType {
     // stays hidden instead of opening an empty popup.
     readonly property string routerConfigText: ApiConfigsController.serverConfigIniForIndex(root.openedRow)
 
+    // A `client_config` card (hysteria2, vless) has no WireGuard INI to hand
+    // out: the row used to build one from an empty xray payload and the popup
+    // showed an Amnezia container dump nobody could import. What such a card
+    // can offer is the protocol's own link, for another client that speaks it.
+    readonly property string connectionLinkText: PeersImportController.connectionLinkForRow(root.openedRow)
+
     // A peers pool serves one card per protocol; the row in the list names the
     // protocol in use and the switch lives here, on the card the gear opens.
     // Both read through configRevision so they follow a switch and a reload.
@@ -1051,6 +1057,33 @@ PageType {
                 Layout.fillWidth: true
                 Layout.topMargin: 32
 
+                // A `client_config` card (hysteria2, vless): the protocol's own
+                // URI, ready to paste into another client.
+                visible: root.connectionLinkText !== ""
+
+                text: qsTr("Connection Link")
+                descriptionText: qsTr("A link for another client that supports this protocol")
+                rightImageSource: "qrc:/images/controls/chevron-right.svg"
+
+                clickedFunction: function() {
+                    var text = root.connectionLinkText
+                    if (text === "") {
+                        return
+                    }
+                    configPopup.text = text
+                    configPopup.titleText = qsTr("Connection link")
+                    configPopup.open()
+                }
+            }
+
+            DividerType {
+                visible: root.connectionLinkText !== ""
+            }
+
+            LabelWithButtonType {
+                Layout.fillWidth: true
+                Layout.topMargin: 32
+
                 text: qsTr("Configuration Files")
 
                 descriptionText: qsTr("WireGuard configuration file (INI) for routers and other clients")
@@ -1061,7 +1094,9 @@ PageType {
                 // notifiable dependency, so the row used to keep the answer it
                 // got when the page was created (visible with an empty config
                 // after a refresh, or hidden after the fresh config arrived).
-                visible: root.routerConfigText !== ""
+                // Hidden for a client_config card: there is no INI for it, only
+                // the protocol link above.
+                visible: root.routerConfigText !== "" && root.connectionLinkText === ""
 
                 clickedFunction: function() {
                     var text = root.routerConfigText

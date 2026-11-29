@@ -13,15 +13,25 @@ namespace
 {
     const QString keyApiBase = QStringLiteral("https://api.frkn.org/key");
 
+    // Key activation goes to the shard flow, not to `/key/activate`. The site
+    // gets there through its browser `Origin`, which the api whitelists; the app
+    // sends no `Origin`, so `/key/activate` would fall back to the legacy
+    // catalogue and the payer would get v1 connections and no grant at all —
+    // no cards, no shards. `/v1/activate` states the flow explicitly and answers
+    // the same envelope (`response.instance.Key`), so nothing else changes here.
+    const QString activateApiUrl = QStringLiteral("https://api.frkn.org/v1/activate");
+
     QJsonObject keyObjectFromResponse(const QByteArray &responseData)
     {
         const QJsonObject body = QJsonDocument::fromJson(responseData).object();
-        return body.value(QStringLiteral("response"))
-                .toObject()
-                .value(QStringLiteral("instance"))
-                .toObject()
-                .value(QStringLiteral("Key"))
-                .toObject();
+        const QJsonObject response = body.value(QStringLiteral("response")).toObject();
+        const QJsonObject instance =
+                response.value(QStringLiteral("instance")).toObject().value(QStringLiteral("Key")).toObject();
+        if (!instance.isEmpty()) {
+            return instance;
+        }
+        // The shard flow answers flat as well; take it if the envelope is gone.
+        return response;
     }
 }
 
@@ -102,7 +112,7 @@ void KeyActivationController::activateKey(const QString &code, const QString &em
     body[QStringLiteral("email")] = email.isEmpty() ? QJsonValue(QJsonValue::Null) : QJsonValue(email);
 
     QNetworkRequest request;
-    request.setUrl(QUrl(keyApiBase + QStringLiteral("/activate")));
+    request.setUrl(QUrl(activateApiUrl));
     request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
     request.setRawHeader("Accept", "application/json");
     request.setTransferTimeout(45000);

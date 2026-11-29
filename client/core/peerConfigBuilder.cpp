@@ -7,6 +7,8 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QStringList>
+#include <QUrl>
+#include <QUrlQuery>
 
 namespace
 {
@@ -158,7 +160,7 @@ int endpointPortOf(const QString &endpoint)
 // `vless_xhttp_cdn` card → xray outbound.
 //
 // The api hands out the dial parameters flat (…, `uuid`, `transport`, `path`,
-// `host`, `sni`, `mode`, `alpn`, `padding`), and the node dialled is the card's
+// `host`, `sni`, `mode`, `alpn`, `extra`), and the node dialled is the card's
 // own endpoint — the v1 CDN form fronted the same inbound by name, a v2 card
 // states the entry IP and the announced name separately. The outbound is the
 // standard xray schema the app already runs for v1 VLESS (`network: "xhttp"`,
@@ -166,8 +168,10 @@ int endpointPortOf(const QString &endpoint)
 //
 // Missing `uuid`, `host` or `path` = not dialable: the node cannot authenticate
 // the user or route the request, and inventing a value would only fail after
-// the tunnel comes up. `padding` travels only when the api sent all three of
-// `header`/`key`/`bytes` — a partial block is a server bug, not a default.
+// the tunnel comes up. `extra` is the transport's own knob bag (padding
+// obfuscation and friends) and is copied verbatim: the node enforces it, so a
+// client that reproduces only part of it gets its requests dropped before the
+// uuid is ever checked.
 QString buildVlessClientConfig(const PoolCard &card, const PoolNode &node)
 {
     const QJsonObject payload = node.payload;
@@ -223,16 +227,17 @@ QString buildVlessClientConfig(const PoolCard &card, const PoolNode &node)
     if (!mode.isEmpty()) {
         xhttp[QStringLiteral("mode")] = mode;
     }
-    const QJsonObject padding = payload.value(QStringLiteral("padding")).toObject();
-    if (padding.value(QStringLiteral("header")).isString()
-        && padding.value(QStringLiteral("key")).isString()
-        && padding.value(QStringLiteral("bytes")).isString()) {
-        QJsonObject extra;
-        extra[QStringLiteral("padding")] = padding;
+    // The transport's own extras, verbatim from the card: `xPaddingObfsMode`
+    // and friends change how every request is framed, and a client that sends
+    // plain requests to a padded inbound is dropped before authentication.
+    const QJsonObject extra = payload.value(QStringLiteral("extra")).toObject();
+    if (!extra.isEmpty()) {
         xhttp[QStringLiteral("extra")] = extra;
-    } else if (!padding.isEmpty()) {
+    } else if (!payload.value(QStringLiteral("padding")).toObject().isEmpty()) {
+        // api < 0.7.63 modelled the same block as `padding{header,key,bytes}`,
+        // which xray never read — say so instead of silently dialling unpadded.
         qWarning() << "[PEERS] vless client_config" << card.cardId
-                   << "sends an incomplete padding block — ignored";
+                   << "carries the legacy padding block — api too old for a padded pool";
     }
 
     // TLS: the CDN/announced name the certificate is issued for, never the dial
@@ -354,6 +359,123 @@ QString PeerConfigBuilder::buildClientConfig(const PoolCard &card, const PoolNod
     QJsonObject root;
     root[QStringLiteral("outbounds")] = QJsonArray { outbound };
     return QString::fromUtf8(QJsonDocument(root).toJson(QJsonDocument::Compact));
+}
+
+// Standard share link of a `client_config` card.
+//
+// The app dials the card from its own config, but the card's "Configuration
+// Files" row used to hand out a WireGuard INI built out of an empty xray
+// payload — an Amnezia container dump that no other client can import. What a
+// user actually wants there is the protocol's own URI, so the same server can
+// be pasted into Hiddify, Streisand, NekoBox or sing-box.
+//
+// Both links are the published formats, nothing invented:
+//   hysteria2://auth@host:port/?sni=…&insecure=1&obfs=salamander&obfs-password=…#name
+//   vless://uuid@host:port?encryption=none&security=tls&type=xhttp&host=…&path=…&mode=…&sni=…#name
+QString PeerConfigBuilder::connectionLink(const PoolCard &card, const PoolNode &node,
+                                          const QString &name)
+{
+    const QJsonObject payload = node.payload;
+    if (payload.isEmpty()) {
+        // A peer card: its config is a WireGuard/AmneziaWG INI, which those
+        // clients import from the file row, not from a URI.
+        return {};
+    }
+
+    const QString proto = card.proto.trimmed().toLower();
+    // The label the other client shows: the pool's localized name when the
+    // caller has one, the raw pool id otherwise.
+    const QString label = name.trimmed().isEmpty() ? card.pool.trimmed() : name.trimmed();
+
+    const QString dialHost = payload.value(QStringLiteral("server")).toString().trimmed().isEmpty()
+            ? endpointHostOf(node.endpoint)
+            : payload.value(QStringLiteral("server")).toString().trimmed();
+    const int payloadPort = payload.value(QStringLiteral("port")).toInt();
+    const int dialPort = payloadPort > 0 ? payloadPort : endpointPortOf(node.endpoint);
+    if (dialHost.isEmpty() || dialPort <= 0) {
+        return {};
+    }
+
+    if (proto.startsWith(QStringLiteral("hysteria"))) {
+        const QString auth = payload.value(QStringLiteral("auth")).toString().trimmed();
+        if (auth.isEmpty()) {
+            return {};
+        }
+        const QString sni = payload.value(QStringLiteral("sni")).toString().trimmed();
+        const bool insecure = payload.value(QStringLiteral("insecure")).toBool(false);
+
+        QUrlQuery query;
+        if (!sni.isEmpty()) {
+            query.addQueryItem(QStringLiteral("sni"), sni);
+        }
+        if (insecure) {
+            query.addQueryItem(QStringLiteral("insecure"), QStringLiteral("1"));
+        }
+        // hysteria2 spells the obfs PSK as its own two parameters; the api sends
+        // it flat (`{type, password}`), which is exactly what these map onto.
+        const QJsonObject obfs = payload.value(QStringLiteral("obfs")).toObject();
+        const QString obfsType = obfs.value(QStringLiteral("type")).toString().trimmed();
+        const QString obfsPassword = obfs.value(QStringLiteral("password")).toString();
+        if (!obfsType.isEmpty() && !obfsPassword.isEmpty()) {
+            query.addQueryItem(QStringLiteral("obfs"), obfsType);
+            query.addQueryItem(QStringLiteral("obfs-password"), obfsPassword);
+        }
+
+        QUrl url;
+        url.setScheme(QStringLiteral("hysteria2"));
+        // The auth token is the whole userinfo: hysteria2 has no separate user.
+        url.setUserInfo(auth);
+        url.setHost(dialHost);
+        url.setPort(dialPort);
+        // Published form keeps a `/` before the query (`hysteria2://a@h:p/?sni=`).
+        url.setPath(QStringLiteral("/"));
+        url.setQuery(query);
+        url.setFragment(label);
+        return url.toString(QUrl::FullyEncoded);
+    }
+
+    if (proto.startsWith(QStringLiteral("vless"))) {
+        const QString uuid = payload.value(QStringLiteral("uuid")).toString().trimmed();
+        const QString host = payload.value(QStringLiteral("host")).toString().trimmed();
+        const QString path = payload.value(QStringLiteral("path")).toString().trimmed();
+        if (uuid.isEmpty() || host.isEmpty() || path.isEmpty()) {
+            return {};
+        }
+        const QString sni = payload.value(QStringLiteral("sni")).toString().trimmed();
+        const QString transport = payload.value(QStringLiteral("transport")).toString().trimmed();
+        const QString mode = payload.value(QStringLiteral("mode")).toString().trimmed();
+
+        QUrlQuery query;
+        query.addQueryItem(QStringLiteral("encryption"), QStringLiteral("none"));
+        query.addQueryItem(QStringLiteral("security"), QStringLiteral("tls"));
+        query.addQueryItem(QStringLiteral("type"),
+                           transport.isEmpty() ? QStringLiteral("xhttp") : transport);
+        query.addQueryItem(QStringLiteral("host"), host);
+        query.addQueryItem(QStringLiteral("path"), path);
+        if (!mode.isEmpty()) {
+            query.addQueryItem(QStringLiteral("mode"), mode);
+        }
+        query.addQueryItem(QStringLiteral("sni"), sni.isEmpty() ? host : sni);
+        // Padding and the rest of the xhttp extras travel as the `extra` JSON
+        // parameter xray-derived clients read; without it the link is only
+        // usable against an unpadded inbound.
+        const QJsonObject extra = payload.value(QStringLiteral("extra")).toObject();
+        if (!extra.isEmpty()) {
+            query.addQueryItem(QStringLiteral("extra"),
+                               QString::fromUtf8(QJsonDocument(extra).toJson(QJsonDocument::Compact)));
+        }
+
+        QUrl url;
+        url.setScheme(QStringLiteral("vless"));
+        url.setUserInfo(uuid);
+        url.setHost(dialHost);
+        url.setPort(dialPort);
+        url.setQuery(query);
+        url.setFragment(label);
+        return url.toString(QUrl::FullyEncoded);
+    }
+
+    return {};
 }
 
 namespace

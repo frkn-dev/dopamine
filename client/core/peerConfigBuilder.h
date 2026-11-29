@@ -38,6 +38,19 @@ public:
     // when the card is a client_config of a protocol this build cannot build.
     static QString buildClientConfig(const PoolCard &card, const PoolNode &node);
 
+    // Standard share link of a `client_config` card, for another client that
+    // speaks the protocol natively: `hysteria2://…` or `vless://…`.
+    //
+    // The card itself is dialled from the app's own config, so this link exists
+    // only for the "Connection Link" row: a user who wants the same server in
+    // Hiddify/Streisand/NekoBox needs the protocol's own URI, not an Amnezia
+    // container dump. Empty when the card is a peer card (its config is a
+    // WireGuard INI, which those clients import from the file row) or when the
+    // payload cannot be expressed as a link. `name` is the label the other
+    // client will show; empty falls back to the card's pool id.
+    static QString connectionLink(const PoolCard &card, const PoolNode &node,
+                                  const QString &name = QString());
+
     // Only the fields the builder understands: the profile is flattened into INI
     // keys the amneziawg tool accepts (Jc/Jmin/Jmax/S1/S2/H1..H4/I1..I5).
     static QString obfuscationBlock(const PoolNode &node);
