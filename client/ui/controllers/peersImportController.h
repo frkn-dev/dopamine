@@ -64,6 +64,14 @@ public:
     // mark, so a subscription that stops serving cards falls back to v1.
     bool hasV2Cards(const QString &subscriptionId) const;
 
+    // Standard share link of the card behind a row (`hysteria2://…`, `vless://…`),
+    // for another client that speaks the protocol natively.
+    //
+    // Empty for a peer card: its config is a WireGuard/AmneziaWG INI and the
+    // row already offers it as a file. The UI uses the emptiness to decide
+    // between «Connection Link» and «Configuration Files».
+    Q_INVOKABLE QString connectionLinkForRow(const int serverIndex) const;
+
     // Reload one peers card: the cached tunnel config may be stale or plain
     // wrong, and dropping it is the only way to get a fresh one without
     // deleting the whole subscription. The card list is then re-read from
@@ -112,7 +120,9 @@ public:
 
 signals:
     void cardsReady(int count);
-    void cardsFailed(int httpStatus, const QString &error);
+    // `subscriptionId` lets the listener tell a stale id (404: nothing to do)
+    // from a real failure on a subscription the user still has.
+    void cardsFailed(int httpStatus, const QString &error, const QString &subscriptionId);
 
     // Completion of reloadCard(). Kept apart from cardsReady/cardsFailed so a
     // manual reload neither shows the "Servers added" banner nor reuses the

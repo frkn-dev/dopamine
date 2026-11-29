@@ -372,12 +372,18 @@ the best server…</translation>
 <context>
     <name>CoreController</name>
     <message>
-        <location filename="../core/controllers/coreController.cpp" line="+190"/>
+        <location filename="../core/controllers/coreController.cpp" line="+215"/>
+        <location line="+18"/>
         <source>Could not load servers (%1)</source>
         <translation>Could not load servers (%1)</translation>
     </message>
     <message>
-        <location line="+54"/>
+        <location line="-19"/>
+        <source>Part of the servers did not refresh (%1)</source>
+        <translation>Part of the servers did not refresh (%1)</translation>
+    </message>
+    <message>
+        <location line="+82"/>
         <source>Imported %1 configurations</source>
         <translation>Imported %1 configurations</translation>
     </message>
@@ -582,7 +588,7 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>KeyActivationController</name>
     <message>
-        <location filename="../ui/controllers/keyActivationController.cpp" line="+56"/>
+        <location filename="../ui/controllers/keyActivationController.cpp" line="+66"/>
         <source>Check the key — looks like a typo</source>
         <translation>Check the key — looks like a typo</translation>
     </message>
@@ -2361,7 +2367,7 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>PageSettingsApiServerInfo</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="+144"/>
+        <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="+150"/>
         <source>Servers reloaded</source>
         <translation>Servers reloaded</translation>
     </message>
@@ -2371,7 +2377,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Failed to reload servers</translation>
     </message>
     <message>
-        <location line="-113"/>
+        <location line="-119"/>
         <source>Subscription Status</source>
         <translation>Subscription Status</translation>
     </message>
@@ -2392,7 +2398,7 @@ Already installed containers were found on the server. All installed containers 
         <translation type="vanished">Cannot change protocol during active connection</translation>
     </message>
     <message>
-        <location line="+407"/>
+        <location line="+413"/>
         <source>Configurations have been updated for some countries. Download and install the updated configuration files</source>
         <translation>Configurations have been updated for some countries. Download and install the updated configuration files</translation>
     </message>
@@ -2418,7 +2424,7 @@ Already installed containers were found on the server. All installed containers 
         <translation type="vanished">Subscription Key</translation>
     </message>
     <message>
-        <location line="+439"/>
+        <location line="+466"/>
         <source>Configuration Files</source>
         <translation>Configuration Files</translation>
     </message>
@@ -2428,7 +2434,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>WireGuard configuration file (INI) for routers and other clients</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+18"/>
         <source>Configuration file (INI)</source>
         <translation>Configuration file (INI)</translation>
     </message>
@@ -2486,18 +2492,33 @@ Already installed containers were found on the server. All installed containers 
         <translation>Copy</translation>
     </message>
     <message>
-        <location line="-162"/>
-        <location line="+166"/>
+        <location line="-191"/>
+        <location line="+195"/>
         <source>Copied</source>
         <translation>Copied</translation>
     </message>
     <message>
-        <location line="-272"/>
+        <location line="-301"/>
         <source>checking…</source>
         <translation>checking…</translation>
     </message>
     <message>
-        <location line="+167"/>
+        <location line="+120"/>
+        <source>Connection Link</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>A link for another client that supports this protocol</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Connection link</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+66"/>
         <source>Write to us, email, or Telegram</source>
         <translation>Write to us, email, or Telegram</translation>
     </message>
@@ -2560,7 +2581,7 @@ Already installed containers were found on the server. All installed containers 
         <translation type="vanished">Cannot remove server during active connection</translation>
     </message>
     <message>
-        <location line="-630"/>
+        <location line="-659"/>
         <source>Technical information</source>
         <translation>Technical information</translation>
     </message>
@@ -2851,7 +2872,7 @@ Already installed containers were found on the server. All installed containers 
         <translation type="vanished">Save DNS</translation>
     </message>
     <message>
-        <location line="+87"/>
+        <location line="+116"/>
         <source>Share connection</source>
         <translation>Share connection</translation>
     </message>
@@ -2861,7 +2882,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>A link for this server only, not the whole subscription</translation>
     </message>
     <message>
-        <location line="-629"/>
+        <location line="-658"/>
         <source>DNS (overridden)</source>
         <translation>DNS (overridden)</translation>
     </message>
@@ -4708,7 +4729,12 @@ Can&apos;t be disabled for current server</translation>
         <translation>Enter UUID</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+24"/>
+        <source>Continue</source>
+        <translation type="unfinished">Continue</translation>
+    </message>
+    <message>
+        <location line="+25"/>
         <source>No subscription selected</source>
         <translation>No subscription selected</translation>
     </message>
@@ -4721,6 +4747,11 @@ Can&apos;t be disabled for current server</translation>
         <location line="+33"/>
         <source>Free</source>
         <translation>Free</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <source>Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard/Amnezia config</source>
+        <translation type="unfinished">Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard/Amnezia config</translation>
     </message>
 </context>
 <context>
@@ -6678,7 +6709,7 @@ For more detailed information, you can
         <translation>AmneziaWG Legacy is a outdated version of AmneziaWG protocol. To upgrade, install AmneziaWG and recreate users.</translation>
     </message>
     <message>
-        <location filename="../core/controllers/coreController.cpp" line="-188"/>
+        <location filename="../core/controllers/coreController.cpp" line="-240"/>
         <source>All configurations have already been added</source>
         <translation>All configurations have already been added</translation>
     </message>
@@ -6715,12 +6746,17 @@ For more detailed information, you can
 <context>
     <name>ServersListView</name>
     <message>
-        <location filename="../ui/qml/Components/ServersListView.qml" line="+177"/>
+        <location filename="../ui/qml/Components/ServersListView.qml" line="+196"/>
         <source>All</source>
         <translation>All</translation>
     </message>
     <message>
-        <location line="-58"/>
+        <location line="-159"/>
+        <source>Disconnect to switch the protocol</source>
+        <translation>Disconnect to switch the protocol</translation>
+    </message>
+    <message>
+        <location line="+101"/>
         <source>Subscription</source>
         <translation>Subscription</translation>
     </message>
@@ -6765,12 +6801,12 @@ For more detailed information, you can
         <translation>Cancel</translation>
     </message>
     <message>
-        <location line="+280"/>
+        <location line="+330"/>
         <source>offline</source>
         <translation>offline</translation>
     </message>
     <message>
-        <location line="-250"/>
+        <location line="-300"/>
         <source>Auto-select</source>
         <translation>Auto-select</translation>
     </message>
@@ -6801,7 +6837,7 @@ For more detailed information, you can
 <context>
     <name>Settings</name>
     <message>
-        <location filename="../settings.cpp" line="+39"/>
+        <location filename="../settings.cpp" line="+47"/>
         <source>Server #1</source>
         <translation>Server #1</translation>
     </message>

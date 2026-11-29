@@ -386,9 +386,15 @@ for the best server...</source>
 <context>
     <name>CoreController</name>
     <message>
-        <location filename="../core/controllers/coreController.cpp" line="+190"/>
+        <location filename="../core/controllers/coreController.cpp" line="+215"/>
+        <location line="+18"/>
         <source>Could not load servers (%1)</source>
         <translation>Не удалось загрузить серверы (%1)</translation>
+    </message>
+    <message>
+        <location line="-19"/>
+        <source>Part of the servers did not refresh (%1)</source>
+        <translation>Часть серверов не обновилась (%1)</translation>
     </message>
     <message numerus="yes">
         <source>Subscription added: %n server(s)</source>
@@ -399,7 +405,7 @@ for the best server...</source>
         </translation>
     </message>
     <message>
-        <location line="+54"/>
+        <location line="+82"/>
         <source>Imported %1 configurations</source>
         <translation>Импортировано конфигураций: %1</translation>
     </message>
@@ -633,7 +639,7 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>KeyActivationController</name>
     <message>
-        <location filename="../ui/controllers/keyActivationController.cpp" line="+56"/>
+        <location filename="../ui/controllers/keyActivationController.cpp" line="+66"/>
         <source>Check the key — looks like a typo</source>
         <translation>Проверьте ключ — похоже на опечатку</translation>
     </message>
@@ -2619,7 +2625,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
 <context>
     <name>PageSettingsApiServerInfo</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="+144"/>
+        <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="+150"/>
         <source>Servers reloaded</source>
         <translation>Серверы перезагружены</translation>
     </message>
@@ -2652,12 +2658,12 @@ The test measures from your device, with the VPN off - through a tunnel every nu
     </message>
     <message>
         <location line="+16"/>
-        <location line="+166"/>
+        <location line="+195"/>
         <source>Copied</source>
         <translation>Скопировано</translation>
     </message>
     <message>
-        <location line="-1176"/>
+        <location line="-1211"/>
         <source>Subscription Status</source>
         <translation>Статус подписки</translation>
     </message>
@@ -2678,7 +2684,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="vanished">Невозможно сменить протокол во время активного подключения</translation>
     </message>
     <message>
-        <location line="+407"/>
+        <location line="+413"/>
         <source>Configurations have been updated for some countries. Download and install the updated configuration files</source>
         <translation>Конфигурации обновлены для некоторых стран. Скачайте и установите обновлённые файлы конфигурации</translation>
     </message>
@@ -2709,7 +2715,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="vanished">Ключ подписки</translation>
     </message>
     <message>
-        <location line="+439"/>
+        <location line="+466"/>
         <source>Configuration Files</source>
         <translation>Файлы конфигурации</translation>
     </message>
@@ -2719,7 +2725,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Конфигурационный файл WireGuard (INI) для роутеров и других клиентов</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+18"/>
         <source>Configuration file (INI)</source>
         <translation>Конфигурационный файл (INI)</translation>
     </message>
@@ -2840,7 +2846,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="vanished">Невозможно удалить сервер во время активного соединения</translation>
     </message>
     <message>
-        <location line="-630"/>
+        <location line="-659"/>
         <source>Technical information</source>
         <translation>Техническая информация</translation>
     </message>
@@ -3121,7 +3127,22 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>проверяем…</translation>
     </message>
     <message>
-        <location line="+148"/>
+        <location line="+120"/>
+        <source>Connection Link</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>A link for another client that supports this protocol</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Connection link</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+47"/>
         <source>Share connection</source>
         <translation>Поделиться подключением</translation>
     </message>
@@ -3131,7 +3152,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Ссылка только на этот сервер, не на всю подписку</translation>
     </message>
     <message>
-        <location line="-629"/>
+        <location line="-658"/>
         <source>DNS (overridden)</source>
         <translation>DNS (переопределён)</translation>
     </message>
@@ -5048,7 +5069,12 @@ Can&apos;t be disabled for current server</source>
         <translation>Введите UUID</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+24"/>
+        <source>Continue</source>
+        <translation type="unfinished">Продолжить</translation>
+    </message>
+    <message>
+        <location line="+25"/>
         <source>No subscription selected</source>
         <translation>Подписка не выбрана</translation>
     </message>
@@ -5061,6 +5087,11 @@ Can&apos;t be disabled for current server</source>
         <location line="+33"/>
         <source>Free</source>
         <translation>Бесплатно</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <source>Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard/Amnezia config</source>
+        <translation type="unfinished">Не удалось распознать ввод — вставьте ключ активации, frkn:// ссылку, UUID подписки, vless:// конфигурацию или конфиг WireGuard/Amnezia</translation>
     </message>
 </context>
 <context>
@@ -7119,7 +7150,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation>AmneziaWG Legacy — устаревшая версия протокола AmneziaWG. Для обновления установите AmneziaWG и пересоздайте пользователей.</translation>
     </message>
     <message>
-        <location filename="../core/controllers/coreController.cpp" line="-188"/>
+        <location filename="../core/controllers/coreController.cpp" line="-240"/>
         <source>All configurations have already been added</source>
         <translation>Все конфигурации уже были добавлены</translation>
     </message>
@@ -7156,12 +7187,17 @@ This means that AmneziaWG keeps the fast performance of the original while addin
 <context>
     <name>ServersListView</name>
     <message>
-        <location filename="../ui/qml/Components/ServersListView.qml" line="+177"/>
+        <location filename="../ui/qml/Components/ServersListView.qml" line="+196"/>
         <source>All</source>
         <translation>Все</translation>
     </message>
     <message>
-        <location line="-58"/>
+        <location line="-159"/>
+        <source>Disconnect to switch the protocol</source>
+        <translation>Отключитесь, чтобы сменить протокол</translation>
+    </message>
+    <message>
+        <location line="+101"/>
         <source>Subscription</source>
         <translation>Подписка</translation>
     </message>
@@ -7206,12 +7242,12 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation>Отменить</translation>
     </message>
     <message>
-        <location line="+280"/>
+        <location line="+330"/>
         <source>offline</source>
         <translation>офлайн</translation>
     </message>
     <message>
-        <location line="-250"/>
+        <location line="-300"/>
         <source>Auto-select</source>
         <translation>Автовыбор</translation>
     </message>
@@ -7242,7 +7278,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
 <context>
     <name>Settings</name>
     <message>
-        <location filename="../settings.cpp" line="+39"/>
+        <location filename="../settings.cpp" line="+47"/>
         <source>Server #1</source>
         <translation>Сервер #1</translation>
     </message>

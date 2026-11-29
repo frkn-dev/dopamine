@@ -4,6 +4,7 @@
 #include <QObject>
 #include <QQmlContext>
 #include <QThread>
+#include <QTimer>
 
 #if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
     #include "ui/systemtray_notificationhandler.h"
@@ -125,6 +126,14 @@ private:
     // for, so the first batch that lands ends the screen even when the v1 part
     // of the fetch failed (a v2-only shard legitimately imports nothing).
     bool m_pendingImportNavigation = false;
+    // One reload asks EVERY known subscription. A stale id answers 404 while a
+    // live one delivers its cards, and reporting that as "Could not load
+    // servers" under a mascot flying "Servers loaded" reads as a bug. A 404 is
+    // therefore only logged; every other status is held for a moment so the
+    // wording can match what actually happened (see the timer in the ctor).
+    bool m_cardsLandedInBurst = false;
+    int m_pendingCardsFailureStatus = 0;
+    QTimer *m_cardsFailureTimer = nullptr;
     QSharedPointer<SubscriptionsInfoController> m_subscriptionsInfoController;
     QSharedPointer<AllowedDnsModel> m_allowedDnsModel;
     QSharedPointer<LocalSubnetExclusionsModel> m_localSubnetExclusionsModel;

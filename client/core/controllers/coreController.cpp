@@ -173,6 +173,14 @@ void CoreController::initControllers()
                 if (count <= 0) {
                     return;
                 }
+                // Cards of at least one subscription landed. A failure from
+                // another subscription in the same burst is still reported, only
+                // with a wording that does not deny the list that is on screen.
+                m_cardsLandedInBurst = true;
+                if (m_cardsFailureTimer) {
+                    m_cardsFailureTimer->stop();
+                }
+                m_pendingCardsFailureStatus = 0;
                 // Cards are the import's real result: leave the add-subscription
                 // screen even if the v1 fetch reported nothing to import.
                 if (m_pendingImportNavigation) {
@@ -183,11 +191,48 @@ void CoreController::initControllers()
                 // replaces the plain text toast for a landed subscription
                 emit m_pageController->showServersAddedBanner(count);
             });
+    // A reload asks every remembered subscription, and a subscription that no
+    // longer exists on the api answers 404 while the live one delivers cards.
+    // That is the stale-id case: there is nothing the user can do about it and
+    // nothing to say, so it is only logged. Any other failure is a real one and
+    // always reaches the user — the wording differs so it never contradicts the
+    // "Servers loaded" banner: a landed list plus a failed subscription means
+    // "part of the list did not refresh", not "nothing loaded".
+    m_cardsFailureTimer = new QTimer(this);
+    m_cardsFailureTimer->setSingleShot(true);
+    m_cardsFailureTimer->setInterval(1500);
+    connect(m_cardsFailureTimer, &QTimer::timeout, this, [this]() {
+        const int status = m_pendingCardsFailureStatus;
+        m_pendingCardsFailureStatus = 0;
+        const bool landed = m_cardsLandedInBurst;
+        // The burst is over either way: the flag must not leak into the next one.
+        m_cardsLandedInBurst = false;
+        if (status == 0) {
+            return;
+        }
+        const QString text = landed
+            ? tr("Part of the servers did not refresh (%1)").arg(status)
+            : tr("Could not load servers (%1)").arg(status);
+        emit m_pageController->showNotificationMessage(text);
+    });
     connect(m_peersImportController.get(), &PeersImportController::cardsFailed, this,
-            [this](int httpStatus, const QString &error) {
-                qWarning() << "[PEERS] cards failed:" << httpStatus << error;
-                emit m_pageController->showNotificationMessage(
+            [this](int httpStatus, const QString &error, const QString &subscriptionId) {
+                qWarning() << "[PEERS] cards failed:" << httpStatus << error << subscriptionId;
+                if (httpStatus == 404) {
+                    // Stale id: the api has no such subscription. Nothing to retry
+                    // and nothing to tell the user; the id is dropped by
+                    // Settings::rememberSubscription on the next write.
+                    qWarning() << "[PEERS] stale subscription, nothing to report:" << subscriptionId;
+                    return;
+                }
+                m_pendingCardsFailureStatus = httpStatus;
+                if (m_cardsFailureTimer) {
+                    m_cardsFailureTimer->start();
+                } else {
+                    emit m_pageController->showNotificationMessage(
                         tr("Could not load servers (%1)").arg(httpStatus));
+                    m_pendingCardsFailureStatus = 0;
+                }
             });
     m_engine->rootContext()->setContextProperty("PeersImportController", m_peersImportController.get());
 
@@ -220,6 +265,13 @@ void CoreController::initControllers()
     auto fetchSubscriptionConfigs = [this](const QString &subscriptionId, bool shared = false) {
         m_pageController->busyOn();
         m_pendingImportNavigation = true;
+        // A fresh import is its own burst: a failure here must be reported even
+        // when the previous reload left a "cards landed" flag behind.
+        m_cardsLandedInBurst = false;
+        if (m_cardsFailureTimer) {
+            m_cardsFailureTimer->stop();
+        }
+        m_pendingCardsFailureStatus = 0;
         // the fetch is async now: navigate when it reports completion
         // (one-shot connection — reloadSubscriptionConfigs has its own signal)
         auto connection = QSharedPointer<QMetaObject::Connection>::create();
@@ -354,6 +406,13 @@ void CoreController::initControllers()
                 if (!success) {
                     return;
                 }
+                // New reload cycle: nothing has landed yet, so a failure that
+                // follows must not be suppressed by the previous cycle's success.
+                m_cardsLandedInBurst = false;
+                if (m_cardsFailureTimer) {
+                    m_cardsFailureTimer->stop();
+                }
+                m_pendingCardsFailureStatus = 0;
                 // The startup / periodic reload is the moment the cards of the
                 // shard are re-read: a revoked grant must drop its row even when
                 // the user never opens the subscription screen.

@@ -14,11 +14,19 @@ namespace
     const char cloudFlareNs1[] = "1.1.1.1";
     const char cloudFlareNs2[] = "1.0.0.1";
 
-    constexpr char gatewayEndpoint[] = "https://api.frkn.org/";
+    // Two entry points to the same api backend: nginx on the api host serves
+    // both names from one `server` block, so they answer identical data.
+    //
+    // Primary is the direct host (`api2.frkn.org`, Timeweb Moscow): it is the
+    // machine that runs the api, so a request has one hop. `api.frkn.org` is a
+    // relay in CZ that fronts the same backend — kept as the fallback, because
+    // when the relay is throttled or its route dies the direct name still
+    // works, and vice versa.
+    constexpr char gatewayEndpoint[] = "https://api2.frkn.org/";
     // Secondary API host, tried once when the primary one times out / is
     // unreachable (see GatewayController). Must serve the same backend with a
     // TLS certificate covering this name.
-    constexpr char gatewayEndpointFallback[] = "https://api2.frkn.org/";
+    constexpr char gatewayEndpointFallback[] = "https://api.frkn.org/";
 }
 
 Settings::Settings(QObject *parent) : QObject(parent), m_settings(ORGANIZATION_NAME, APPLICATION_NAME, this)

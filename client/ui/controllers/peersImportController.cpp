@@ -5,6 +5,7 @@
 #include <QFutureWatcher>
 #include <QHash>
 #include <QJsonObject>
+#include <QLocale>
 #include <QSysInfo>
 #include <QtConcurrent/QtConcurrent>
 
@@ -405,6 +406,76 @@ struct PoolGroup
     QVector<PoolCard> cards;
 };
 
+// Two shards provisioned from one template sell a pool of the same name, so a
+// subscription holding both would see "Netherlands" twice and have to open each
+// row to find out which shard it is. The api numbers such pools
+// (`Netherlands #1`, `Netherlands #2`); this is the client-side safety net for
+// an api that predates that, and for a pool whose translation arrived after the
+// grant. Same rule as the server's: a name that occurs once is never touched, and
+// the first shard keeps its plain name — only the second and later ones are
+// numbered. A single-shard subscription therefore sees exactly what it saw
+// before, and a lone survivor loses its suffix again.
+void disambiguateGroupNames(QVector<PoolGroup> &groups, const QLocale &locale)
+{
+    auto displayName = [&locale](const PoolGroup &group) {
+        const QJsonObject translation =
+                group.cards.isEmpty() ? QJsonObject {} : group.cards.first().poolTranslation;
+        return ServersModel::localizedPoolName(group.pool, translation, locale).trimmed();
+    };
+
+    QHash<QString, int> occurrences;
+    for (const auto &group : groups) {
+        const QString name = displayName(group).toLower();
+        if (!name.isEmpty()) {
+            occurrences[name] += 1;
+        }
+    }
+
+    // Number in `key` order (`<shard>:<pool>`), not in arrival order: the api
+    // does not promise the order of its cards, and a number that moves between
+    // two refreshes is worse than no number.
+    QVector<int> order;
+    order.reserve(groups.size());
+    for (int i = 0; i < groups.size(); ++i) {
+        order.append(i);
+    }
+    std::stable_sort(order.begin(), order.end(), [&groups](int a, int b) {
+        return groups[a].key < groups[b].key;
+    });
+
+    QHash<QString, int> seen;
+    for (const int groupIndex : order) {
+        auto &group = groups[groupIndex];
+        const QString name = displayName(group).toLower();
+        if (name.isEmpty() || occurrences.value(name) < 2) {
+            continue;
+        }
+        const int index = ++seen[name];
+        if (index == 1) {
+            // The first shard keeps the plain name: a subscriber who had only
+            // that shard must not see it renamed the day a second grant appears.
+            continue;
+        }
+        const QString suffix = QStringLiteral(" #%1").arg(index);
+        for (auto &card : group.cards) {
+            QJsonObject translation = card.poolTranslation;
+            if (translation.isEmpty()) {
+                // No translation at all: number the bare pool name, which is what
+                // the row would otherwise show.
+                for (const QString &lang :
+                     { QStringLiteral("en"), QStringLiteral("ru"), QStringLiteral("uk") }) {
+                    translation[lang] = group.pool + suffix;
+                }
+            } else {
+                for (auto it = translation.begin(); it != translation.end(); ++it) {
+                    it.value() = it.value().toString() + suffix;
+                }
+            }
+            card.poolTranslation = translation;
+        }
+    }
+}
+
 QVector<PoolGroup> groupCardsByPool(const QVector<PoolCard> &cards)
 {
     QVector<PoolGroup> groups;
@@ -767,6 +838,34 @@ bool PeersImportController::hasV2Cards(const QString &subscriptionId) const
     return m_cardsPerSubscription.value(subscriptionId, 0) > 0;
 }
 
+QString PeersImportController::connectionLinkForRow(const int serverIndex) const
+{
+    if (!m_serversModel) {
+        return {};
+    }
+    const QJsonObject row = m_serversModel->serverRow(serverIndex);
+    if (row.isEmpty()) {
+        return {};
+    }
+    const PoolCard card = cardFromRow(row);
+    if (card.kind.compare(QLatin1String("client_config"), Qt::CaseInsensitive) != 0) {
+        return {};
+    }
+    if (card.nodes.isEmpty()) {
+        return {};
+    }
+    // A client_config card is dialled at the same place from every node of the
+    // pool (the api hands the same payload shape per node), and the link is one
+    // server entry: the first node is the card.
+    // The name in the link is what the other client will list, so it is the
+    // pool's localized name — the same one this app shows on the row.
+    const QString name = m_settings
+            ? ServersModel::localizedPoolName(card.pool, card.poolTranslation,
+                                              m_settings->getAppLanguage())
+            : QString();
+    return PeerConfigBuilder::connectionLink(card, card.nodes.first(), name);
+}
+
 void PeersImportController::reloadCard(const int serverIndex)
 {
     if (!m_serversModel) {
@@ -833,7 +932,7 @@ void PeersImportController::buildCardRows(const QString &subscriptionId, bool ma
                         if (manualReload) {
                             emit cardReloadFinished(false, result.error);
                         } else {
-                            emit cardsFailed(httpStatus, result.error);
+                            emit cardsFailed(httpStatus, result.error, subscriptionId);
                         }
                         return;
                     }
@@ -858,7 +957,9 @@ void PeersImportController::buildCardRows(const QString &subscriptionId, bool ma
                 // One card per protocol in the answer, one row per pool in the
                 // list: "Russia" is one row with a protocol choice, not AWG and
                 // WireGuard side by side.
-                const auto groups = groupCardsByPool(cards);
+                auto groups = groupCardsByPool(cards);
+                disambiguateGroupNames(groups, m_settings ? m_settings->getAppLanguage()
+                                                          : QLocale());
                 for (const auto &group : groups) {
                     // `peerVariants` is the pool's fresh card set — one entry per
                     // protocol the pool serves, built every refresh from the api

@@ -1,9 +1,11 @@
 #ifndef SETTINGS_H
 #define SETTINGS_H
 
+#include <QDebug>
 #include <QObject>
 #include <QSettings>
 #include <QString>
+#include <QUuid>
 #include <QVariantMap>
 
 #include <QJsonArray>
@@ -704,19 +706,43 @@ public:
     // to live only in those rows — dropping them lost the subscription for good,
     // so the reload then answered "no subscription id found" and the list stayed
     // empty. The feed is the durable place for the handle.
+    //
+    // A subscription id is a UUID, and only UUIDs come back: the list used to
+    // keep whatever the import field was given, so a typo like `qwe` became a
+    // permanent entry. Every reload then asked the api for it, the api answered
+    // 400, and the app showed "Could not load servers (400)" underneath a mascot
+    // flying "Servers loaded" for the subscriptions that did answer.
     QStringList knownSubscriptions() const
     {
-        return m_settings.value("Conf/knownSubscriptions").toStringList();
+        const QStringList stored = m_settings.value("Conf/knownSubscriptions").toStringList();
+        QStringList valid;
+        valid.reserve(stored.size());
+        for (const QString &id : stored) {
+            if (isSubscriptionId(id)) {
+                valid.append(id);
+            }
+        }
+        return valid;
     }
 
     void rememberSubscription(const QString &id)
     {
-        if (id.isEmpty()) {
+        if (!isSubscriptionId(id)) {
+            if (!id.trimmed().isEmpty()) {
+                qWarning() << "[SUBSCRIPTIONS] not a subscription id, ignoring:" << id;
+            }
             return;
         }
         QStringList list = knownSubscriptions();
+        const QStringList stored = m_settings.value("Conf/knownSubscriptions").toStringList();
         if (!list.contains(id)) {
             list.append(id);
+            m_settings.setValue("Conf/knownSubscriptions", list);
+        } else if (list.size() != stored.size()) {
+            // the stored list carried a malformed entry: rewrite it without one,
+            // so the typo stops being asked for on every reload
+            qWarning() << "[SUBSCRIPTIONS] pruning malformed remembered ids:" << stored.size()
+                       << "->" << list.size();
             m_settings.setValue("Conf/knownSubscriptions", list);
         }
     }
@@ -902,6 +928,19 @@ signals:
 
 private:
     void setInstallationUuid(const QString &uuid);
+
+    // A subscription id is a UUID (`f76c2814-f9ed-4a40-a231-d34ec51f7584`). The
+    // import field takes free text, so a typo must be rejected at the door
+    // instead of being remembered and asked for on every reload.
+    static bool isSubscriptionId(const QString &id)
+    {
+        const QString trimmed = id.trimmed();
+        if (trimmed.isEmpty()) {
+            return false;
+        }
+        const QUuid uuid = QUuid::fromString(trimmed);
+        return !uuid.isNull();
+    }
 
     mutable SecureQSettings m_settings;
 

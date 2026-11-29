@@ -28,15 +28,34 @@ ListViewType {
     // the protocol the user just picked. Handled in the root scope because the
     // singleton is not resolvable inside the nested delegate.
     function protocolPillSelected(sourceIndex, cardId) {
+        // The pill picks the protocol the NEXT tunnel is built from. Switching it
+        // while a tunnel is up used to re-point the row and re-dial, which reads
+        // as "I changed the server" while the card still shows the old tunnel's
+        // state. Freeze it instead: the choice belongs to a connect, not to a
+        // live session.
+        if (ConnectionController.isConnected) {
+            PageController.showNotificationMessage(qsTr("Disconnect to switch the protocol"))
+            return
+        }
         if (!ServersModel.setPeerPoolProtocol(sourceIndex, cardId)) {
             return
         }
         HealthCheckController.startProbe(true)
-        if (ConnectionController.isConnected && root.selectedIndex === sourceIndex) {
-            ConnectionController.openConnection()
-        }
         // Same contract as tapping the row: the choice is made, go back home.
         root.serverSelected()
+    }
+
+    // "Czechia | Selfhosted" is a pool name plus the kind of the box it runs on.
+    // The suffix is a badge, not part of the name: at 24 px next to a flag the
+    // full string elided to "Czech…" and read as a broken row. Splitting keeps
+    // the name whole and shows the kind as a pill in the corner.
+    function splitPoolBadge(rawTitle) {
+        const text = ("" + rawTitle)
+        const idx = text.lastIndexOf(" | ")
+        if (idx <= 0 || idx + 3 >= text.length) {
+            return { name: text, badge: "" }
+        }
+        return { name: text.substring(0, idx).trim(), badge: text.substring(idx + 3).trim() }
     }
 
     function tapServerRow(sourceIndex) {
@@ -689,6 +708,12 @@ ListViewType {
 
                     property var variant: modelData
 
+                    // Pool name and the kind of box it runs on ("Czechia |
+                    // Selfhosted" → name + badge): the row title shows the name
+                    // only, the kind goes into a corner pill.
+                    readonly property var titleParts: root.splitPoolBadge(
+                        variant.rowTitle !== undefined ? variant.rowTitle : variant.name)
+
                     // A legacy v1 group collapsed renders one card per protocol: a
                     // later row of a protocol already on screen hides itself
                     // (layouts skip invisible children, so it takes no space). A
@@ -724,7 +749,7 @@ ListViewType {
 
                                 Layout.fillWidth: true
 
-                                text: variant.rowTitle !== undefined ? variant.rowTitle : variant.name
+                                text: variantDelegate.titleParts.name
                                 // One line, always: with ping digits on the right
                                 // a wrapped "Czechia | Selfhosted" pushed the row
                                 // to two lines. The name keeps its full size and
@@ -780,6 +805,35 @@ ListViewType {
 
                                 Keys.onEnterPressed: serverRadioButton.clicked()
                                 Keys.onReturnPressed: serverRadioButton.clicked()
+                            }
+
+                            // Kind of box the pool runs on ("Selfhosted",
+                            // "Premium"), taken out of the pool name and shown
+                            // as a quiet pill: a suffix inside the title elided
+                            // at 24 px next to the flag and looked like a bug.
+                            Rectangle {
+                                id: poolKindBadge
+
+                                Layout.alignment: Qt.AlignVCenter
+
+                                visible: variantDelegate.titleParts.badge !== ""
+                                implicitWidth: poolKindBadgeLabel.implicitWidth + 14
+                                implicitHeight: 20
+                                radius: 6
+
+                                color: "transparent"
+                                border.width: 1
+                                border.color: DopamineStyle.color.slateGray
+
+                                CaptionTextType {
+                                    id: poolKindBadgeLabel
+
+                                    anchors.centerIn: parent
+
+                                    text: variantDelegate.titleParts.badge
+                                    color: DopamineStyle.color.mutedGray
+                                    font.pixelSize: 11
+                                }
                             }
 
                             RowLayout {
