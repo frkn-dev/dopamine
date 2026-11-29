@@ -68,12 +68,45 @@ PageType {
         site
     ]
 
+    // iOS does not resize the window when the keyboard appears — it draws the
+    // keyboard over the app. A button placed at the end of this list therefore
+    // ended up underneath the keyboard, with no way to dismiss it: the form
+    // could not be submitted at all. `keyboardRectangle` is in window
+    // coordinates and the iOS platform plugin does report it.
+    // The send bar lives outside the ListView, so it cannot reach the form
+    // widgets by id (a footer delegate has its own scope). The field mirrors
+    // its text and the switch mirrors its state here.
+    property string draftText: ""
+    property bool attachReport: true
+
+    readonly property int keyboardInset: {
+        if (!Qt.inputMethod.visible) {
+            return 0
+        }
+        var h = Qt.inputMethod.keyboardRectangle.height
+        // A platform that reports an empty rect while the keyboard is up would
+        // leave the send bar underneath it again, so fall back to a height that
+        // is at least tall enough for the soft keyboards we ship on.
+        return h > 0 ? h : 300
+    }
+
+    onKeyboardInsetChanged: {
+        console.log("[SUPPORT] keyboardInset", keyboardInset)
+        if (sendBar) {
+            console.log("[SUPPORT] sendBar bottom", sendBar.y + sendBar.height,
+                        "window", height, "keyboard top", height - keyboardInset)
+        }
+    }
+
+    Component.onCompleted: console.log("[SUPPORT] page ready")
+
     ListViewType {
         id: listView
 
         anchors.fill: parent
         anchors.topMargin: 20 + SettingsController.safeAreaTopMargin
-        anchors.bottomMargin: 24
+        // Stop above the pinned send bar, which itself rides above the keyboard.
+        anchors.bottomMargin: 24 + sendBar.height + root.keyboardInset
 
         model: supportModel
 
@@ -141,6 +174,23 @@ PageType {
                     Layout.preferredHeight: 110
 
                     placeholderText: qsTr("What went wrong?")
+
+                    // Mirrored to the root: the send button is outside this
+                    // delegate's scope and cannot read the field directly.
+                    onTextAreaTextChanged: root.draftText = feedbackText.textAreaText
+                }
+
+                // The field must be visible above the keyboard once it opens:
+                // the list is the only thing that scrolls, and the footer with
+                // the form is its last item.
+                Connections {
+                    target: feedbackText.textArea
+
+                    function onActiveFocusChanged() {
+                        if (feedbackText.textArea.activeFocus) {
+                            listView.positionViewAtEnd()
+                        }
+                    }
                 }
 
                 SwitcherType {
@@ -152,40 +202,8 @@ PageType {
                     descriptionText: qsTr("Adds diagnostics: your addresses, handshake results, MTU and config. " +
                                           "No browsing history, no traffic contents.")
 
-                    checked: true
-                }
-
-                BasicButtonType {
-                    id: sendFeedbackButton
-
-                    Layout.fillWidth: true
-                    implicitHeight: 40
-
-                    defaultColor: DopamineStyle.color.richBrown
-                    hoveredColor: DopamineStyle.color.lightBrown
-                    pressedColor: DopamineStyle.color.lightBrown
-                    disabledColor: DopamineStyle.color.charcoalGray
-                    textColor: DopamineStyle.color.paleGray
-                    borderWidth: 0
-
-                    text: ConnectionReportController.feedbackState === "sending"
-                          ? qsTr("Sending…") : qsTr("Send feedback")
-                    enabled: ConnectionReportController.feedbackState !== "sending"
-
-                    onClicked: {
-                        ConnectionReportController.sendFeedback(feedbackText.textAreaText,
-                                                                attachReportSwitcher.checked)
-                    }
-                }
-
-                Text {
-                    Layout.fillWidth: true
-                    visible: ConnectionReportController.feedbackMessage !== ""
-                    text: ConnectionReportController.feedbackMessage
-                    color: ConnectionReportController.feedbackState === "error"
-                           ? DopamineStyle.color.richBrown : DopamineStyle.color.mutedGray
-                    font.pixelSize: 13
-                    wrapMode: Text.WordWrap
+                    checked: root.attachReport
+                    onCheckedChanged: root.attachReport = checked
                 }
             }
 
@@ -208,6 +226,98 @@ PageType {
                     PageController.showNotificationMessage(qsTr("Copied"))
                     if (!GC.isMobile()) {
                         this.rightButton.forceActiveFocus()
+                    }
+                }
+            }
+        }
+
+        // Send lives in a bar of its own. As the last row of the scrollable
+        // list it sat exactly where the keyboard is drawn, and the form could
+        // not be submitted. The bar is pinned to the bottom and lifts by
+        // `keyboardInset`, so it stays visible and tappable above the keyboard;
+        // while the keyboard is up a "Done" button next to it is the way out
+        // without sending.
+        Rectangle {
+            id: sendBar
+
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: root.keyboardInset
+
+            // Above the keyboard the home-indicator strip is hidden behind it,
+            // so the safe-area padding would only push the buttons further up.
+            height: sendColumn.implicitHeight + (root.keyboardInset > 0 ? 16 : 16 + SettingsController.safeAreaBottomMargin)
+
+            color: DopamineStyle.color.midnightBlack
+
+            ColumnLayout {
+                id: sendColumn
+
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.leftMargin: 16
+                anchors.rightMargin: 16
+                spacing: 6
+
+                // The outcome of the last attempt belongs here, next to the
+                // button that caused it: as the last row of the scrollable list
+                // it was off screen exactly when the user needed it, which read
+                // as "nothing happened at all".
+                Text {
+                    Layout.fillWidth: true
+                    visible: ConnectionReportController.feedbackMessage !== ""
+                    text: ConnectionReportController.feedbackMessage
+                    color: ConnectionReportController.feedbackState === "error"
+                           ? DopamineStyle.color.goldenApricot : DopamineStyle.color.mutedGray
+                    font.pixelSize: 13
+                    wrapMode: Text.WordWrap
+                    horizontalAlignment: Text.AlignHCenter
+                }
+
+                RowLayout {
+                    id: sendRow
+
+                    Layout.fillWidth: true
+                    spacing: 8
+
+                    BasicButtonType {
+                        id: doneButton
+
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 40
+
+                        visible: Qt.inputMethod.visible
+
+                        text: qsTr("Done")
+
+                        clickedFunc: function() {
+                            Qt.inputMethod.hide()
+                        }
+                    }
+
+                    BasicButtonType {
+                        id: sendFeedbackButton
+
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 40
+
+                        defaultColor: DopamineStyle.color.richBrown
+                        hoveredColor: DopamineStyle.color.deepBrown
+                        pressedColor: DopamineStyle.color.deepBrown
+                        disabledColor: DopamineStyle.color.charcoalGray
+                        textColor: DopamineStyle.color.paleGray
+                        borderWidth: 0
+
+                        text: ConnectionReportController.feedbackState === "sending"
+                              ? qsTr("Sending…") : qsTr("Send feedback")
+                        enabled: ConnectionReportController.feedbackState !== "sending"
+
+                        onClicked: {
+                            Qt.inputMethod.hide()
+                            ConnectionReportController.sendFeedback(root.draftText, root.attachReport)
+                        }
                     }
                 }
             }

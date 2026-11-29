@@ -306,24 +306,29 @@ the best server…</translation>
 <context>
     <name>ConnectionReportController</name>
     <message>
-        <location filename="../core/controllers/connectionReportController.cpp" line="+1531"/>
+        <location filename="../core/controllers/connectionReportController.cpp" line="+1552"/>
         <source>Type a message first</source>
         <translation>Type a message first</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+7"/>
         <source>Sign in to your subscription to send feedback</source>
         <translation>Sign in to your subscription to send feedback</translation>
     </message>
     <message>
-        <location line="+36"/>
+        <location line="+38"/>
         <source>No connection — we&apos;ll send it later</source>
         <translation>No connection — we&apos;ll send it later</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+12"/>
         <source>Send failed (http %1)</source>
         <translation>Send failed (http %1)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Send failed: %1</source>
+        <translation type="unfinished">Send failed: %1</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -2960,7 +2965,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Website</translation>
     </message>
     <message>
-        <location line="+35"/>
+        <location line="+68"/>
         <source>Support</source>
         <translation>Support</translation>
     </message>
@@ -2980,7 +2985,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>What went wrong?</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+25"/>
         <source>Attach connection report</source>
         <translation>Attach connection report</translation>
     </message>
@@ -2990,7 +2995,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Adds diagnostics: your addresses, handshake results, MTU and config. No browsing history, no traffic contents.</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+112"/>
         <source>Sending…</source>
         <translation>Sending…</translation>
     </message>
@@ -3000,17 +3005,22 @@ Already installed containers were found on the server. All installed containers 
         <translation>Send feedback</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="-21"/>
+        <source>Done</source>
+        <translation>Done</translation>
+    </message>
+    <message>
+        <location line="-77"/>
         <source>Support tag</source>
         <translation>Support tag</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+117"/>
         <source>Report copied — paste it into the support chat</source>
         <translation>Report copied — paste it into the support chat</translation>
     </message>
     <message>
-        <location line="-15"/>
+        <location line="-107"/>
         <source>Copied</source>
         <translation>Copied</translation>
     </message>

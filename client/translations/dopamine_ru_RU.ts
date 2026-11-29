@@ -320,24 +320,29 @@ for the best server...</source>
 <context>
     <name>ConnectionReportController</name>
     <message>
-        <location filename="../core/controllers/connectionReportController.cpp" line="+1531"/>
+        <location filename="../core/controllers/connectionReportController.cpp" line="+1552"/>
         <source>Type a message first</source>
         <translation>Сначала напишите сообщение</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+7"/>
         <source>Sign in to your subscription to send feedback</source>
         <translation>Войдите в подписку, чтобы отправить отзыв</translation>
     </message>
     <message>
-        <location line="+36"/>
+        <location line="+38"/>
         <source>No connection — we&apos;ll send it later</source>
         <translation>Связи нет — отправим позже</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+12"/>
         <source>Send failed (http %1)</source>
         <translation>Не удалось отправить (http %1)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Send failed: %1</source>
+        <translation type="unfinished">Не удалось отправить: %1</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -3230,7 +3235,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Веб-сайт</translation>
     </message>
     <message>
-        <location line="+35"/>
+        <location line="+68"/>
         <source>Support</source>
         <translation>Поддержка</translation>
     </message>
@@ -3250,7 +3255,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Что пошло не так?</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+25"/>
         <source>Attach connection report</source>
         <translation>Приложить отчёт о подключении</translation>
     </message>
@@ -3260,7 +3265,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Добавляет диагностику: ваши адреса, результаты рукопожатий, MTU и конфиг. Ни истории браузера, ни содержимого трафика.</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+112"/>
         <source>Sending…</source>
         <translation>Отправляем…</translation>
     </message>
@@ -3270,7 +3275,12 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Отправить отзыв</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="-21"/>
+        <source>Done</source>
+        <translation>Готово</translation>
+    </message>
+    <message>
+        <location line="-77"/>
         <source>Support tag</source>
         <translation>Тег поддержки</translation>
     </message>
@@ -3280,7 +3290,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Скопировано</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+107"/>
         <source>Report copied — paste it into the support chat</source>
         <translation>Отчёт скопирован — вставьте его в чат поддержки</translation>
     </message>

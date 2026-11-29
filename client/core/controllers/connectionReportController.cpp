@@ -1452,6 +1452,26 @@ QJsonObject ConnectionReportController::authData() const
     if (auth.isEmpty()) {
         auth = cfg.toJsonObject().value(QStringLiteral("auth_data")).toObject();
     }
+
+    // A v2 card carries `auth_data.api_key` (the subscription id) and nothing
+    // else, while the api's report/feedback endpoints read `auth_data.id`. A
+    // report sent from such a card was answered 401 unauthorized, so the
+    // support form silently failed for everyone on the peers plane. The id is
+    // known either from the row itself or from the api_key, which for a card is
+    // the subscription id — fill it in so both planes look the same upstream.
+    if (!auth.contains(QStringLiteral("id"))) {
+        QString subscriptionId =
+            m_serversModel->getServerData(index, QStringLiteral("peerSubscriptionId")).toString();
+        if (subscriptionId.isEmpty()) {
+            const QString apiKey = auth.value(QStringLiteral("api_key")).toString();
+            if (!QUuid(apiKey).isNull()) {
+                subscriptionId = apiKey;
+            }
+        }
+        if (!subscriptionId.isEmpty()) {
+            auth.insert(QStringLiteral("id"), subscriptionId);
+        }
+    }
     return auth;
 }
 
@@ -1528,15 +1548,18 @@ void ConnectionReportController::sendFeedback(const QString &message, bool attac
     // Контракт с бэкендом: 1…2000 символов после trim
     const QString text = message.trimmed().left(2000);
     if (text.isEmpty() && !attachReport) {
+        qWarning() << "[FEEDBACK] refused: empty text";
         setFeedbackState(QStringLiteral("error"), tr("Type a message first"));
         return;
     }
 
     const QJsonObject auth = authData();
     if (auth.isEmpty()) {
+        qWarning() << "[FEEDBACK] refused: no auth data";
         setFeedbackState(QStringLiteral("error"), tr("Sign in to your subscription to send feedback"));
         return;
     }
+    qWarning() << "[FEEDBACK] sending, auth keys:" << auth.keys() << "text len" << text.size();
 
     QJsonObject feedback;
     feedback.insert(QStringLiteral("feedback_id"), QUuid::createUuid().toString(QUuid::WithoutBraces));
@@ -1566,6 +1589,7 @@ void ConnectionReportController::postFeedbackPayload(const QJsonObject &payload)
     future.then(this, [this, gatewayController, payload](QPair<ErrorCode, QByteArray> result) {
         const auto [errorCode, response] = result;
         if (errorCode != ErrorCode::NoError) {
+            qWarning() << "[FEEDBACK] transport error" << int(errorCode) << response.left(120);
             // нет сети — в очередь: отправим при следующей попытке или запуске
             QJsonArray pending = m_settings->pendingFeedback();
             pending.append(payload);
@@ -1575,9 +1599,15 @@ void ConnectionReportController::postFeedbackPayload(const QJsonObject &payload)
         }
 
         const QJsonObject body = QJsonDocument::fromJson(response).object();
+        qWarning() << "[FEEDBACK] answer" << response.left(160);
         if (body.contains(QStringLiteral("status")) && body.value(QStringLiteral("status")).toInt() >= 400) {
+            const int status = body.value(QStringLiteral("status")).toInt();
+            // The api names the reason ("unauthorized", "empty_report", …); a bare
+            // http code leaves the user with nothing to do.
+            const QString reason = body.value(QStringLiteral("message")).toString();
             setFeedbackState(QStringLiteral("error"),
-                             tr("Send failed (http %1)").arg(body.value(QStringLiteral("status")).toInt()));
+                             reason.isEmpty() ? tr("Send failed (http %1)").arg(status)
+                                              : tr("Send failed: %1").arg(reason));
             return;
         }
         setFeedbackState(QStringLiteral("sent"), tr("Thanks — we got your message"));
