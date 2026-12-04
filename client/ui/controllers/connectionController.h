@@ -126,6 +126,9 @@ private:
     // Единая точка сбоя коннекта: при включённом «переподключаться до отмены»
     // уводит в цикл ожидания сети вместо показа ошибки.
     void failOrRetry(ErrorCode code);
+    // Dial the row a repair (resync or reprovision) was run for, rebinding by the
+    // card id because a list rebuild may have moved it. One place for both.
+    void retryPeerRow(int serverIndex);
     void resetRetryState();
     void recordAttempt(const QString &outcome, const QString &detail = QString());
     // Быстрый фейл старта туннеля (<1.5 c) — это гонка с остановкой прошлой
@@ -235,10 +238,18 @@ private:
     static constexpr int kBypassAttemptTimeoutMs = 8000;
     // Быстрый путь: не ответил за 6 с — уходим в алгоритм, не держим 20 с.
     static constexpr int kFastPathAttemptTimeoutMs = 6000;
-    // Пинг — только вето: адрес живой, но хуже лучшего на 150 мс и при этом
-    // медленнее 200 мс — не участвует в выборе (веса его не спасают).
+    // Ping is a veto, never a ranking: an address that is alive but worse than
+    // the best by 150 ms, and slower than 200 ms outright, does not take part in
+    // the draw (its weight does not save it).
     static constexpr int kPingVetoDeltaMs = 150;
     static constexpr int kPingVetoAbsoluteMs = 200;
+    // The draw happens inside a quality band — addresses within this much of the
+    // best one. Latency chooses the band; the weight chooses the address inside
+    // it, otherwise the fastest node of a pool collects every user.
+    static constexpr int kPingBandMs = 40;
+    // Utilisation from `/v1/nodes/load` at or above this is treated as full: the
+    // node stays as a last-resort fallback only.
+    static constexpr double kOverloadLoad = 0.6;
     // ---
 
     // --- auto server selection (Settings::isAutoServerSelection) ---
@@ -311,6 +322,10 @@ private:
     // a list rebuild during the call cannot land the retry on another row.
     bool m_peersReprovisionTried = false;
     QString m_peersReprovisionCardId;
+    // One re-announcement per user attempt, before the reprovision: the tunnel
+    // usually exists and only its announcement was lost, so repeating the
+    // message is both cheaper and more likely to help than allocating again.
+    bool m_peersResyncTried = false;
     // Current row of the pending card; -1 when the row no longer exists.
     int resolvePendingCardRow(int serverIndex) const;
     AutoPhase m_autoPhase = AutoPhase::None;

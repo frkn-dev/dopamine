@@ -38,10 +38,14 @@ public:
     Q_PROPERTY(QString shortCode READ getShortCode NOTIFY shortCodeChanged)
 
 
-    // Скоринг загрузки ноды (POST /v1/nodes/load). Данные живут 60 с и никогда не
-    // блокируют коннект: нет ответа — работаем по весам, как раньше.
+    // Occupancy of the pool behind a row (POST /v1/nodes/load): utilisation and
+    // live peers per endpoint address. Cached for 60 s and never blocks the
+    // connect — no answer means the picker works on declared weights alone.
     void refreshNodeLoad(int serverIndex);
-    double nodeLoadFor(const QString &nodeId) const; // -1 = неизвестно/протухло
+    // Keyed by endpoint address (`node_ips`) or node uuid, whichever the api
+    // echoed back. -1 = unknown/stale, never 0: 0 would read as "free".
+    double nodeLoadFor(const QString &key) const;
+    double nodePeersFor(const QString &key) const;
 
     // Событие успешного подключения: какой адрес/порт реально набрали (см. notifyConnected).
     void notifyConnected(const int serverIndex, const QString &endpoint, const int port);
@@ -176,8 +180,10 @@ private:
     // Which subscriptions still need the v1 plane (see setLegacyFetchAllowed).
     std::function<bool(QString)> m_legacyFetchAllowed;
 
-    // Кэш скоринга загрузки нод: node_id -> 0..1, живёт kNodeLoadTtlMs.
+    // Cache of /v1/nodes/load: address|uuid -> utilisation 0..1 and live peers,
+    // both alive for kNodeLoadTtlMs.
     QHash<QString, double> m_nodeLoad;
+    QHash<QString, double> m_nodePeers;
     qint64 m_nodeLoadAtMs = 0;
     bool m_nodeLoadInFlight = false;
     static constexpr qint64 kNodeLoadTtlMs = 60000;

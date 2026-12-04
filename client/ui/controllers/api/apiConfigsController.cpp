@@ -12,6 +12,7 @@
 #include "core/qrCodeUtils.h"
 #include "protocols/protocols_defs.h"
 #include "ui/controllers/systemController.h"
+#include "ui/models/node_endpoints.h"
 #include "version.h"
 #include <QClipboard>
 #include <QDateTime>
@@ -1716,14 +1717,33 @@ void ApiConfigsController::refreshNodeLoad(const int serverIndex)
         authData[apiDefs::key::apiKey] = authData.value(apiDefs::key::id);
     }
 
+    // Every address of the pool, not just the row's own node: a v2 card is one
+    // row with N entry addresses, and balancing needs all of them. `node_ips`
+    // is resolved to its node server-side and echoed back as the key we asked
+    // for, so the picker can look a load up by the address it is about to dial.
+    QStringList poolIps = NodeEndpoints::ips(serverConfig);
+    poolIps.removeDuplicates();
+    while (poolIps.size() > 50) { // api caps a request at 50 keys
+        poolIps.removeLast();
+    }
+
     const QString nodeId = apiConfig.value(QStringLiteral("node_id")).toString();
-    if (nodeId.isEmpty()) {
-        return; // без node_id нечего спрашивать
+    if (nodeId.isEmpty() && poolIps.isEmpty()) {
+        return; // ни uuid, ни адресов — спрашивать нечего
     }
 
     QJsonObject payload;
     payload.insert(configKey::authData, authData);
-    payload.insert(QStringLiteral("node_ids"), QJsonArray { nodeId });
+    if (!nodeId.isEmpty()) {
+        payload.insert(QStringLiteral("node_ids"), QJsonArray { nodeId });
+    }
+    if (!poolIps.isEmpty()) {
+        QJsonArray ips;
+        for (const QString &ip : poolIps) {
+            ips.append(ip);
+        }
+        payload.insert(QStringLiteral("node_ips"), ips);
+    }
     payload.insert(QStringLiteral("app_version"), QString(APP_VERSION));
     payload.insert(QStringLiteral("installation_uuid"), m_settings->getInstallationUuid(false));
 
@@ -1737,28 +1757,46 @@ void ApiConfigsController::refreshNodeLoad(const int serverIndex)
         }
         const QJsonObject root = QJsonDocument::fromJson(responseBody).object();
         const QJsonObject load = root.value(QStringLiteral("load")).toObject();
-        if (load.isEmpty()) {
+        const QJsonObject peers = root.value(QStringLiteral("peers")).toObject();
+        if (load.isEmpty() && peers.isEmpty()) {
             return;
         }
         m_nodeLoad.clear();
         for (auto it = load.constBegin(); it != load.constEnd(); ++it) {
             m_nodeLoad.insert(it.key(), qBound(0.0, it.value().toDouble(), 1.0));
         }
+        m_nodePeers.clear();
+        for (auto it = peers.constBegin(); it != peers.constEnd(); ++it) {
+            m_nodePeers.insert(it.key(), qMax(0.0, it.value().toDouble()));
+        }
         m_nodeLoadAtMs = QDateTime::currentMSecsSinceEpoch();
-        qDebug().noquote() << "[LOAD] node load:" << QString::fromUtf8(
-                QJsonDocument(load).toJson(QJsonDocument::Compact));
+        qDebug().noquote() << "[LOAD] utilisation:" << QString::fromUtf8(
+                QJsonDocument(load).toJson(QJsonDocument::Compact))
+                           << "peers:" << QString::fromUtf8(
+                QJsonDocument(peers).toJson(QJsonDocument::Compact));
     });
 }
 
-double ApiConfigsController::nodeLoadFor(const QString &nodeId) const
+double ApiConfigsController::nodeLoadFor(const QString &key) const
 {
-    if (nodeId.isEmpty() || m_nodeLoadAtMs == 0) {
+    if (key.isEmpty() || m_nodeLoadAtMs == 0) {
         return -1.0;
     }
     if (QDateTime::currentMSecsSinceEpoch() - m_nodeLoadAtMs > kNodeLoadTtlMs) {
         return -1.0;
     }
-    return m_nodeLoad.value(nodeId, -1.0);
+    return m_nodeLoad.value(key, -1.0);
+}
+
+double ApiConfigsController::nodePeersFor(const QString &key) const
+{
+    if (key.isEmpty() || m_nodeLoadAtMs == 0) {
+        return -1.0;
+    }
+    if (QDateTime::currentMSecsSinceEpoch() - m_nodeLoadAtMs > kNodeLoadTtlMs) {
+        return -1.0;
+    }
+    return m_nodePeers.value(key, -1.0);
 }
 
 void ApiConfigsController::notifyConnected(const int serverIndex, const QString &endpoint, const int port)

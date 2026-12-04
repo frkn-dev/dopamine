@@ -13,6 +13,8 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QRandomGenerator>
+
+#include "ui/controllers/pool_weighting.h"
 #include <QRegularExpression>
 #include <QSettings>
 #include <QSet>
@@ -741,27 +743,41 @@ void ConnectionController::setPeersImportController(PeersImportController *peers
     // fresh provision of the row's pool (see failOrRetry). The row is re-bound by
     // its card id: the list may have been rebuilt while the call was in flight.
     connect(m_peersImportController, &PeersImportController::peersReprovisioned, this,
+            [this](int serverIndex) { retryPeerRow(serverIndex); });
+    // The api re-announced the tunnel after a failed handshake: same retry, and
+    // the config the row already holds is still the right one — only the node was
+    // missing the peer, so nothing is rebuilt.
+    connect(m_peersImportController, &PeersImportController::peersResynced, this,
+            [this](int serverIndex) { retryPeerRow(serverIndex); });
+    // Nothing to re-announce: the tunnel is not on the api (recycled address, a
+    // deleted device). That is the one case a fresh provision can fix.
+    connect(m_peersImportController, &PeersImportController::peersResyncEmpty, this,
             [this](int serverIndex) {
-                const QString cardId = m_peersReprovisionCardId;
                 m_peersReprovisionCardId.clear();
-                int row = serverIndex;
-                if (!cardId.isEmpty() && m_serversModel) {
-                    const int resolved = m_serversModel->rowForIdentity(QStringLiteral("peer:") + cardId);
-                    if (resolved >= 0) {
-                        row = resolved;
+                if (!m_peersReprovisionTried && m_serversModel && m_peersImportController) {
+                    int row = serverIndex;
+                    if (row < 0 || row >= m_serversModel->getServersCount()) {
+                        row = currentPoolRow() >= 0 ? currentPoolRow() : m_serversModel->getProcessedServerIndex();
+                    }
+                    if (row >= 0 && row < m_serversModel->getServersCount()) {
+                        const QString cardId = m_serversModel->peerCardId(row);
+                        if (!cardId.isEmpty()) {
+                            m_peersReprovisionTried = true;
+                            m_peersReprovisionCardId = cardId;
+                            if (m_peersImportController->reprovisionPeerRow(row, true)) {
+                                qDebug().noquote()
+                                        << QStringLiteral("[PEERS] nothing to resync, provisioning %1").arg(cardId);
+                                m_connectionStateText = tr("Connecting...");
+                                m_isConnectionInProgress = true;
+                                emit connectionStateChanged();
+                                return;
+                            }
+                            m_peersReprovisionCardId.clear();
+                        }
                     }
                 }
-                if (row < 0 || !m_serversModel || row >= m_serversModel->getServersCount()) {
-                    qWarning() << "[PEERS] reprovisioned card" << cardId << "is no longer in the list";
-                    m_isConnectionInProgress = false;
-                    m_connectionStateText = tr("Connect");
-                    emit connectionStateChanged();
-                    return;
-                }
-                m_connectionStateText = tr("Connecting...");
-                m_isConnectionInProgress = true;
-                emit connectionStateChanged();
-                connectToServerIndex(row);
+                // Both repairs are spent: report the error that started this.
+                failOrRetry(getLastConnectionError());
             });
     connect(m_peersImportController, &PeersImportController::peersReprovisionFailed, this,
             [this](int, const QString &error) {
@@ -791,8 +807,9 @@ void ConnectionController::openConnection()
     m_fastPathConsumed = false;
     m_fastPathEndpoint.clear();
     m_fastPathPort = 0;
-    // New user attempt: a peer row earns one reprovision-and-retry again.
+    // New user attempt: a peer row earns one resync and one reprovision again.
     m_peersReprovisionTried = false;
+    m_peersResyncTried = false;
     m_peersReprovisionCardId.clear();
 
     // Плохая сеть: «Preparing»/«Probing» могут тянуться бесконечно. Через 7 с
@@ -1309,42 +1326,51 @@ void ConnectionController::connectToServerIndex(int serverIndex)
         }
     }
 
-    // ВЫБОР АДРЕСА: вес из node_weights + пинг как вето (а не множитель).
-    // 1) адрес с проваленной пробой уже отброшен выше;
-    // 2) среди оставшихся вычисляем min RTT и выбрасываем адреса, которые хуже
-    //    min+150 мс И при этом хуже 200 мс — «живой, но заведомо мёртвый по
-    //    задержке» не должен тянуть подключение;
-    // 3) дальше взвешенный случайный выбор: P(ip) = w / Σw;
-    // 4) адреса без замеров участвуют по весу (данных нет — просто пробуем).
+    // ADDRESS CHOICE: a quality band plus a weighted random draw.
+    //
+    // "Best ping first" is what made a pool lopsided: everybody with a good
+    // route lands on the same node, so one eu node carried 100 live peers while
+    // its neighbour carried 20, at equal declared weights. The rules now:
+    // 1) an address whose probe failed is already out (above);
+    // 2) ping is a VETO, not a multiplier — drop what is worse than the best by
+    //    more than kPingVetoDeltaMs and worse than kPingVetoAbsoluteMs;
+    // 3) latency picks the BAND (best + kPingBandMs), not the winner inside it:
+    //    the address is drawn at random, weighted by w_eff;
+    // 4) w_eff = declared weight x utilisation factor x pool-share factor. The
+    //    share part is what actually evens a pool out: the node holding most of
+    //    the pool's live peers is drawn less often, so the skew drains as
+    //    clients reconnect. Missing data is neutral, never 0;
+    // 5) everything else follows in rank/weight order as the failover sequence.
     if (pool.size() > 1) {
         struct Candidate
         {
             PoolEntry entry;
-            int rtt = -1;      // -1 = данных нет
-            int weight = 100;  // вес из node_weights
-            double load = -1;  // загрузка ноды 0..1 (-1 = неизвестна)
-            int weightEff = 100; // вес с учётом загрузки: w * (1 - load), не ниже 15% w
-            bool overloaded = false; // load >= 0.9 — пускаем последними
+            int rtt = -1;            // -1 = данных нет
+            int weight = 100;        // вес из node_weights
+            double load = -1.0;      // загрузка ноды 0..1 (-1 = неизвестна)
+            double peers = -1.0;     // живые пиры ноды (-1 = неизвестно)
+            double share = -1.0;     // доля живых пиров пула
+            double weightEff = 100.0; // итоговый вес розыгрыша
+            bool overloaded = false; // load >= kOverloadLoad — только фолбэком
+            int rank = 0;            // 0 полоса, 1 вне полосы, 2 вето, 3 перегруз
         };
         QList<Candidate> candidates;
         int minRtt = INT_MAX;
+        double peersSum = 0.0;
+        int peersKnown = 0;
         for (const PoolEntry &entry : pool) {
             Candidate candidate;
             candidate.entry = entry;
             candidate.weight = entry.ip.isEmpty() ? 100 : entry.weight;
             candidate.weightEff = candidate.weight;
             if (m_apiConfigsController && !entry.ip.isEmpty()) {
-                const QJsonObject rowApiConfig = m_serversModel->getServerConfig(entry.row)
-                                                         .value(QStringLiteral("api_config")).toObject();
-                const QString nodeId = rowApiConfig.value(QStringLiteral("node_id")).toString();
-                const double load = m_apiConfigsController->nodeLoadFor(nodeId);
-                if (load >= 0.0) {
-                    candidate.load = load;
-                    // Полностью загруженная нода не исчезает, но падает до 15 % веса.
-                    const double scaled = candidate.weight * (1.0 - load);
-                    const double floor = qMax(1.0, candidate.weight * 0.15);
-                    candidate.weightEff = qBound(1, static_cast<int>(qMax(scaled, floor)), candidate.weight);
-                    candidate.overloaded = load >= 0.9;
+                // Keyed by address: the api echoes back the key it was asked for,
+                // and the pool card is one row with N addresses.
+                candidate.load = m_apiConfigsController->nodeLoadFor(entry.ip);
+                candidate.peers = m_apiConfigsController->nodePeersFor(entry.ip);
+                if (candidate.peers >= 0.0) {
+                    peersSum += candidate.peers;
+                    ++peersKnown;
                 }
             }
             if (!entry.ip.isEmpty()) {
@@ -1358,84 +1384,96 @@ void ConnectionController::connectToServerIndex(int serverIndex)
             candidates.append(candidate);
         }
 
-        QList<Candidate> usable;
-        for (const Candidate &candidate : candidates) {
-            if (candidate.rtt >= 0 && minRtt != INT_MAX
-                && candidate.rtt > minRtt + kPingVetoDeltaMs
-                && candidate.rtt > kPingVetoAbsoluteMs) {
-                qDebug() << "[IPPOOL] ping veto:" << candidate.entry.ip << candidate.rtt
-                         << "ms vs best" << minRtt << "ms (weight" << candidate.weight << ")";
-                continue;
+        // w_eff: declared weight, damped by utilisation and by the node's own
+        // slice of the pool. A pool with a single known node has no share to
+        // compare against, so the factor stays neutral there.
+        for (Candidate &candidate : candidates) {
+            if (peersKnown > 1 && peersSum > 0.0 && candidate.peers >= 0.0) {
+                candidate.share = candidate.peers / peersSum;
             }
-            usable.append(candidate);
+            candidate.overloaded = candidate.load >= kOverloadLoad;
+            candidate.weightEff = PoolWeighting::effectiveWeight(
+                    candidate.weight, candidate.load, candidate.peers, peersSum, peersKnown);
+        }
+
+        QList<Candidate> usable; // the draw
+        QList<Candidate> rest;   // failover sequence
+        for (const Candidate &candidate : candidates) {
+            const bool veto = candidate.rtt >= 0 && minRtt != INT_MAX
+                    && candidate.rtt > minRtt + kPingVetoDeltaMs
+                    && candidate.rtt > kPingVetoAbsoluteMs;
+            const bool offBand = candidate.rtt >= 0 && minRtt != INT_MAX
+                    && candidate.rtt > minRtt + kPingBandMs;
+            Candidate ranked = candidate;
+            if (candidate.overloaded) {
+                ranked.rank = 3;
+            } else if (veto) {
+                ranked.rank = 2;
+            } else if (offBand) {
+                ranked.rank = 1;
+            }
+            if (ranked.rank == 0) {
+                usable.append(ranked);
+            } else {
+                rest.append(ranked);
+            }
         }
         if (usable.isEmpty()) {
+            // Nothing is in the band (or nothing is measured): draw from the
+            // whole pool rather than giving up on the weighting.
             usable = candidates;
+            rest.clear();
         }
 
-        // ЛУЧШИЙ АДРЕС — ПЕРВЫМ. Раньше здесь был взвешенный случайный выбор,
-        // и при смене карточки мы могли с первой попытки уйти в заведомо
-        // медленный/мёртвый адрес и ждать таймаут. Вес остаётся вторым
-        // критерием (для адресов без замеров) — распределение по весам
-        // обеспечивает пул, а не порядок перебора для конкретного юзера.
-        std::stable_sort(usable.begin(), usable.end(), [](const Candidate &a, const Candidate &b) {
-            if (a.overloaded != b.overloaded) {
-                return !a.overloaded; // загруженные (load >= 0.9) — последними
-            }
-            const bool aMeasured = a.rtt >= 0;
-            const bool bMeasured = b.rtt >= 0;
-            if (aMeasured != bMeasured) {
-                return aMeasured; // с замером — раньше, чем без него
-            }
-            if (aMeasured && bMeasured && a.rtt != b.rtt) {
-                return a.rtt < b.rtt; // лучший пинг — первым
-            }
-            return a.weightEff > b.weightEff; // равный пинг/нет данных — по весу с учётом загрузки
-        });
-        const int chosen = 0;
-
-        qDebug().noquote() << "[IPPOOL] pick" << (usable.at(chosen).entry.ip.isEmpty()
-                                                  ? QStringLiteral("hostName")
-                                                  : usable.at(chosen).entry.ip)
-                           << "weight" << usable.at(chosen).weight
-                           << "weightEff" << usable.at(chosen).weightEff
-                           << "load" << usable.at(chosen).load
-                           << "rtt" << usable.at(chosen).rtt
-                           << QStringLiteral("(candidates %1, best-first)").arg(candidates.size());
-
-        QList<PoolEntry> ordered;
-        ordered.append(usable.at(chosen).entry);
-        QList<Candidate> rest = usable;
-        rest.removeAt(chosen);
-        std::stable_sort(rest.begin(), rest.end(), [](const Candidate &a, const Candidate &b) {
-            if (a.overloaded != b.overloaded) {
-                return !a.overloaded;
-            }
-            const bool aM = a.rtt >= 0;
-            const bool bM = b.rtt >= 0;
-            if (aM != bM) {
-                return aM;
-            }
-            if (aM && bM && a.rtt != b.rtt) {
-                return a.rtt < b.rtt;
+        const auto byWeight = [](const Candidate &a, const Candidate &b) {
+            if (a.rank != b.rank) {
+                return a.rank < b.rank;
             }
             return a.weightEff > b.weightEff;
+        };
+        std::stable_sort(usable.begin(), usable.end(), [](const Candidate &a, const Candidate &b) {
+            return a.weightEff > b.weightEff;
         });
-        for (const Candidate &candidate : rest) {
-            ordered.append(candidate.entry);
+        std::stable_sort(rest.begin(), rest.end(), byWeight);
+
+        double total = 0.0;
+        for (const Candidate &candidate : usable) {
+            total += candidate.weightEff;
         }
-        // адреса, срезанные вето, всё равно пробуем последними
-        for (const Candidate &candidate : candidates) {
-            bool alreadyAdded = false;
-            for (const PoolEntry &entry : ordered) {
-                if (entry.row == candidate.entry.row && entry.ip == candidate.entry.ip) {
-                    alreadyAdded = true;
+        int chosen = usable.size() - 1;
+        if (total > 0.0) {
+            double pick = QRandomGenerator::global()->generateDouble() * total;
+            for (int i = 0; i < usable.size(); ++i) {
+                pick -= usable.at(i).weightEff;
+                if (pick < 0.0) {
+                    chosen = i;
                     break;
                 }
             }
-            if (!alreadyAdded) {
-                ordered.append(candidate.entry);
+        }
+
+        const Candidate &picked = usable.at(chosen);
+        qDebug().noquote() << "[IPPOOL] pick" << (picked.entry.ip.isEmpty()
+                                                  ? QStringLiteral("hostName")
+                                                  : picked.entry.ip)
+                           << "weight" << picked.weight
+                           << "weightEff" << picked.weightEff
+                           << "load" << picked.load
+                           << "peers" << picked.peers
+                           << "share" << picked.share
+                           << "rtt" << picked.rtt
+                           << QStringLiteral("(band %1 of %2, weighted random)")
+                                  .arg(usable.size()).arg(candidates.size());
+
+        QList<PoolEntry> ordered;
+        ordered.append(picked.entry);
+        for (int i = 0; i < usable.size(); ++i) {
+            if (i != chosen) {
+                ordered.append(usable.at(i).entry);
             }
+        }
+        for (const Candidate &candidate : rest) {
+            ordered.append(candidate.entry);
         }
         pool = ordered;
     }
@@ -1996,10 +2034,33 @@ void ConnectionController::failOrRetry(ErrorCode code)
         m_fastPathConsumed = false;
     }
 
-    // A peer row that just failed gets ONE fresh provision of its own pool and ONE
-    // retry: the address may have been recycled since the config was created, or
-    // the card's parameters may have moved. The guard keeps this from turning into
-    // a loop, and a second failure is reported as before.
+    // A peer row that just failed gets ONE repair attempt, in this order:
+    //   1. re-announce the tunnel (`POST /v1/peers/resync`) — the usual cause is
+    //      a node that never applied the announcement, and nothing has to be
+    //      allocated for that;
+    //   2. only when the api has no live tunnel to re-send, provision the pool
+    //      fresh (`prepare` + `POST /v1/peers`), which is what a recycled
+    //      address or moved card parameters need.
+    // Both are guarded, so a second failure is reported instead of looping.
+    if (m_peersImportController && m_serversModel) {
+        const int row = currentPoolRow() >= 0 ? currentPoolRow() : m_serversModel->getProcessedServerIndex();
+        if (row >= 0 && row < m_serversModel->getServersCount()) {
+            const QString cardId = m_serversModel->peerCardId(row);
+            if (!cardId.isEmpty() && !m_peersResyncTried) {
+                m_peersResyncTried = true;
+                m_peersReprovisionCardId = cardId;
+                if (m_peersImportController->resyncPeerRow(row)) {
+                    qDebug().noquote() << QStringLiteral("[PEERS] resync before retry %1").arg(cardId);
+                    m_connectionStateText = tr("Connecting...");
+                    m_isConnectionInProgress = true;
+                    emit connectionStateChanged();
+                    return;
+                }
+                m_peersReprovisionCardId.clear();
+            }
+        }
+    }
+
     if (!m_peersReprovisionTried && m_peersImportController && m_serversModel) {
         const int row = currentPoolRow() >= 0 ? currentPoolRow() : m_serversModel->getProcessedServerIndex();
         if (row >= 0 && row < m_serversModel->getServersCount()) {
@@ -2025,6 +2086,30 @@ void ConnectionController::failOrRetry(ErrorCode code)
         return;
     }
     emit connectionErrorOccurred(code);
+}
+
+void ConnectionController::retryPeerRow(int serverIndex)
+{
+    const QString cardId = m_peersReprovisionCardId;
+    m_peersReprovisionCardId.clear();
+    int row = serverIndex;
+    if (!cardId.isEmpty() && m_serversModel) {
+        const int resolved = m_serversModel->rowForIdentity(QStringLiteral("peer:") + cardId);
+        if (resolved >= 0) {
+            row = resolved;
+        }
+    }
+    if (row < 0 || !m_serversModel || row >= m_serversModel->getServersCount()) {
+        qWarning() << "[PEERS] repaired card" << cardId << "is no longer in the list";
+        m_isConnectionInProgress = false;
+        m_connectionStateText = tr("Connect");
+        emit connectionStateChanged();
+        return;
+    }
+    m_connectionStateText = tr("Connecting...");
+    m_isConnectionInProgress = true;
+    emit connectionStateChanged();
+    connectToServerIndex(row);
 }
 
 void ConnectionController::resetRetryState()
