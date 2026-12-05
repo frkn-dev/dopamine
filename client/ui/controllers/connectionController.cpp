@@ -744,41 +744,6 @@ void ConnectionController::setPeersImportController(PeersImportController *peers
     // its card id: the list may have been rebuilt while the call was in flight.
     connect(m_peersImportController, &PeersImportController::peersReprovisioned, this,
             [this](int serverIndex) { retryPeerRow(serverIndex); });
-    // The api re-announced the tunnel after a failed handshake: same retry, and
-    // the config the row already holds is still the right one — only the node was
-    // missing the peer, so nothing is rebuilt.
-    connect(m_peersImportController, &PeersImportController::peersResynced, this,
-            [this](int serverIndex) { retryPeerRow(serverIndex); });
-    // Nothing to re-announce: the tunnel is not on the api (recycled address, a
-    // deleted device). That is the one case a fresh provision can fix.
-    connect(m_peersImportController, &PeersImportController::peersResyncEmpty, this,
-            [this](int serverIndex) {
-                m_peersReprovisionCardId.clear();
-                if (!m_peersReprovisionTried && m_serversModel && m_peersImportController) {
-                    int row = serverIndex;
-                    if (row < 0 || row >= m_serversModel->getServersCount()) {
-                        row = currentPoolRow() >= 0 ? currentPoolRow() : m_serversModel->getProcessedServerIndex();
-                    }
-                    if (row >= 0 && row < m_serversModel->getServersCount()) {
-                        const QString cardId = m_serversModel->peerCardId(row);
-                        if (!cardId.isEmpty()) {
-                            m_peersReprovisionTried = true;
-                            m_peersReprovisionCardId = cardId;
-                            if (m_peersImportController->reprovisionPeerRow(row, true)) {
-                                qDebug().noquote()
-                                        << QStringLiteral("[PEERS] nothing to resync, provisioning %1").arg(cardId);
-                                m_connectionStateText = tr("Connecting...");
-                                m_isConnectionInProgress = true;
-                                emit connectionStateChanged();
-                                return;
-                            }
-                            m_peersReprovisionCardId.clear();
-                        }
-                    }
-                }
-                // Both repairs are spent: report the error that started this.
-                failOrRetry(getLastConnectionError());
-            });
     connect(m_peersImportController, &PeersImportController::peersReprovisionFailed, this,
             [this](int, const QString &error) {
                 m_peersReprovisionCardId.clear();
@@ -2034,33 +1999,7 @@ void ConnectionController::failOrRetry(ErrorCode code)
         m_fastPathConsumed = false;
     }
 
-    // A peer row that just failed gets ONE repair attempt, in this order:
-    //   1. re-announce the tunnel (`POST /v1/peers/resync`) — the usual cause is
-    //      a node that never applied the announcement, and nothing has to be
-    //      allocated for that;
-    //   2. only when the api has no live tunnel to re-send, provision the pool
-    //      fresh (`prepare` + `POST /v1/peers`), which is what a recycled
-    //      address or moved card parameters need.
-    // Both are guarded, so a second failure is reported instead of looping.
-    if (m_peersImportController && m_serversModel) {
-        const int row = currentPoolRow() >= 0 ? currentPoolRow() : m_serversModel->getProcessedServerIndex();
-        if (row >= 0 && row < m_serversModel->getServersCount()) {
-            const QString cardId = m_serversModel->peerCardId(row);
-            if (!cardId.isEmpty() && !m_peersResyncTried) {
-                m_peersResyncTried = true;
-                m_peersReprovisionCardId = cardId;
-                if (m_peersImportController->resyncPeerRow(row)) {
-                    qDebug().noquote() << QStringLiteral("[PEERS] resync before retry %1").arg(cardId);
-                    m_connectionStateText = tr("Connecting...");
-                    m_isConnectionInProgress = true;
-                    emit connectionStateChanged();
-                    return;
-                }
-                m_peersReprovisionCardId.clear();
-            }
-        }
-    }
-
+    // Reprovision a failed peer row once; report a second failure without looping.
     if (!m_peersReprovisionTried && m_peersImportController && m_serversModel) {
         const int row = currentPoolRow() >= 0 ? currentPoolRow() : m_serversModel->getProcessedServerIndex();
         if (row >= 0 && row < m_serversModel->getServersCount()) {
