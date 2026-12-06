@@ -104,7 +104,7 @@ bool ContainersModel::isSupportedByCurrentPlatform(const int containerIndex)
 
 bool ContainersModel::isServiceContainer(const int containerIndex)
 {
-    return qvariant_cast<amnezia::ServiceType>(data(index(containerIndex), ServiceTypeRole) == ServiceType::Other);
+    return qvariant_cast<frkn::ServiceType>(data(index(containerIndex), ServiceTypeRole) == ServiceType::Other);
 }
 
 bool ContainersModel::hasInstalledServices()

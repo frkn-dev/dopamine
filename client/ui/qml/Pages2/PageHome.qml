@@ -295,9 +295,39 @@ PageType {
                                 font.pixelSize: root.isTv ? 26 : 24
                                 font.weight: 600
 
+                                // Same title split as the server list: the country
+                                // reads as the title and the pool kind travels in
+                                // its pill — one server, one wording everywhere.
                                 text: SettingsController.autoServerSelection && !ConnectionController.isConnected
                                       ? qsTr("Auto-select")
-                                      : ServersModel.defaultServerName
+                                      : ServersModel.defaultServerTitleParts.name
+                            }
+
+                            // Pool kind ("Premium", "Super Duper", "Selfhosted")
+                            // next to the country, same quiet pill as the list row.
+                            Rectangle {
+                                Layout.alignment: Qt.AlignVCenter
+
+                                visible: !SettingsController.autoServerSelection
+                                         && !ConnectionController.isConnected
+                                         && ServersModel.defaultServerTitleParts.kind !== ""
+                                implicitWidth: homeKindLabel.implicitWidth + 14
+                                implicitHeight: 20
+                                radius: 6
+
+                                color: "transparent"
+                                border.width: 1
+                                border.color: DopamineStyle.color.slateGray
+
+                                CaptionTextType {
+                                    id: homeKindLabel
+
+                                    anchors.centerIn: parent
+
+                                    text: ServersModel.defaultServerTitleParts.kind
+                                    color: DopamineStyle.color.mutedGray
+                                    font.pixelSize: 11
+                                }
                             }
 
                             // Ping dot right next to the name: plain colour, no glow ring

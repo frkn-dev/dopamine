@@ -181,7 +181,7 @@ PageType {
                 return
             }
             PageController.busyOff()
-            PageController.showErrorMessage(qsTr("Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard/Amnezia config"))
+            PageController.showErrorMessage(qsTr("Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard config"))
         }
     }
 

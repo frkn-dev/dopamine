@@ -38,7 +38,7 @@ public:
 signals:
 
 private:
-    amnezia::PermittedProcess m_program = amnezia::PermittedProcess::Invalid;
+    frkn::PermittedProcess m_program = frkn::PermittedProcess::Invalid;
     QSharedPointer<QProcess> m_process;
 };
 

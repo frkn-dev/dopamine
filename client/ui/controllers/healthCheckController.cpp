@@ -591,26 +591,25 @@ void HealthCheckController::startNextPing()
         const int icmpTimeoutMs = kPingIcmpTimeoutMs;
         const int tcpTimeoutMs = kPingTcpTimeoutMs;
         const quint16 tcpPort = target.port > 0 ? target.port : kPingTcpPort;
-        const bool udpOnly = target.udpOnly;
-        watcher->setFuture(QtConcurrent::run([host, icmpTimeoutMs, tcpTimeoutMs, tcpPort, udpOnly]() {
+        watcher->setFuture(QtConcurrent::run([host, icmpTimeoutMs, tcpTimeoutMs, tcpPort]() {
             PingResult result;
             const QHostAddress address = resolveProbeAddress(host);
             if (address.isNull()) {
                 return result;
             }
             // real ICMP first: it measures the node itself and needs no open
-            // port. No ping socket or no answer -> TCP connect on 443.
+            // port. No ping socket or no answer -> TCP connect on the port the
+            // row dials (443 unless the endpoint says otherwise).
             const int icmpMs = icmpEchoRttMs(address, icmpTimeoutMs);
             if (icmpMs >= 0) {
                 result.rttMs = icmpMs;
                 result.viaIcmp = true;
                 return result;
             }
-            // A QUIC/UDP proxy port never completes a TCP handshake: the TCP
-            // fallback would report "no answer" for a perfectly live node.
-            if (udpOnly) {
-                return result;
-            }
+            // The QUIC port itself never completes a TCP handshake, so a bare
+            // `udpOnly` used to return "no answer" for a perfectly live node and
+            // its hysteria2 row showed nothing. Fall through to the row's own
+            // port instead and let a refused/timed-out connect speak for itself.
             result.rttMs = tcpConnectRttMs(address, tcpPort, tcpTimeoutMs);
             return result;
         }));

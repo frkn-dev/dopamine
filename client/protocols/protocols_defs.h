@@ -5,7 +5,7 @@
 #include <QMetaEnum>
 #include <QObject>
 
-namespace amnezia
+namespace frkn
 {
     // Backend protocol tags that are wire-compatible with a base protocol are
     // normalized for internal comparisons: the mobile AWG variant (tag
@@ -333,8 +333,8 @@ namespace amnezia
         static QString getProtocolVersion(const QJsonObject &protocolConfig);
         static QString getProtocolVersionString(const QJsonObject &protocolConfig);
     };
-} // namespace amnezia
+} // namespace frkn
 
-QDebug operator<<(QDebug debug, const amnezia::Proto &p);
+QDebug operator<<(QDebug debug, const frkn::Proto &p);
 
 #endif // PROTOCOLS_DEFS_H

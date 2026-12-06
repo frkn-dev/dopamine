@@ -181,6 +181,12 @@ void CoreController::initControllers()
                     m_cardsFailureTimer->stop();
                 }
                 m_pendingCardsFailureStatus = 0;
+                // Cards are the import's result: whatever the v1 half said,
+                // the user is not shown an error.
+                m_importProducedNothing = false;
+                if (m_importFailureTimer) {
+                    m_importFailureTimer->stop();
+                }
                 // Cards are the import's real result: leave the add-subscription
                 // screen even if the v1 fetch reported nothing to import.
                 if (m_pendingImportNavigation) {
@@ -215,9 +221,34 @@ void CoreController::initControllers()
             : tr("Could not load servers (%1)").arg(status);
         emit m_pageController->showNotificationMessage(text);
     });
+    // "Nothing happened" is the worst possible answer to a pasted id. An import
+    // that ends with no v1 configs AND no shard cards gets one clear line, with
+    // the most common causes named: the plan is not active, the traffic is used
+    // up, or the account has no server assigned. The delay covers the card fetch
+    // that runs next to the v1 one — a v2-only subscription must not be reported
+    // as broken just because its legacy half was empty.
+    m_importFailureTimer = new QTimer(this);
+    m_importFailureTimer->setSingleShot(true);
+    m_importFailureTimer->setInterval(4000);
+    connect(m_importFailureTimer, &QTimer::timeout, this, [this]() {
+        if (!m_importProducedNothing) {
+            return;
+        }
+        m_importProducedNothing = false;
+        m_pendingImportNavigation = false;
+        qWarning() << "[CORE] import produced no configs and no cards";
+        emit m_pageController->showErrorMessage(
+            tr("No servers for this subscription: the plan is not active, its traffic is used up, or no server is assigned to it yet."));
+    });
     connect(m_peersImportController.get(), &PeersImportController::cardsFailed, this,
             [this](int httpStatus, const QString &error, const QString &subscriptionId) {
                 qWarning() << "[PEERS] cards failed:" << httpStatus << error << subscriptionId;
+                // The card fetch failed on its own: its message is the specific
+                // one, so the generic "import produced nothing" line is dropped.
+                m_importProducedNothing = false;
+                if (m_importFailureTimer) {
+                    m_importFailureTimer->stop();
+                }
                 if (httpStatus == 404) {
                     // Stale id: the api has no such subscription. Nothing to retry
                     // and nothing to tell the user; the id is dropped by
@@ -272,7 +303,12 @@ void CoreController::initControllers()
             m_cardsFailureTimer->stop();
         }
         m_pendingCardsFailureStatus = 0;
-        // the fetch is async now: navigate when it reports completion
+        // Fresh import: the previous attempt's "nothing landed" verdict must
+        // not fire against this one.
+        m_importProducedNothing = false;
+        if (m_importFailureTimer) {
+            m_importFailureTimer->stop();
+        }
         // (one-shot connection — reloadSubscriptionConfigs has its own signal)
         auto connection = QSharedPointer<QMetaObject::Connection>::create();
         *connection = connect(m_apiConfigsController.get(), &ApiConfigsController::fetchSubscriptionConfigsFinished, this,
@@ -287,16 +323,35 @@ void CoreController::initControllers()
                                   // and gating the refresh on `success` kept the cards out.
                                   m_peersImportController->refreshCards(subscriptionId, true);
                                   if (!success) {
+                                      // Nothing came from the v1 plane. That is
+                                      // normal for a subscription served only by
+                                      // shard cards, so the verdict waits for
+                                      // them: if they land the import worked, if
+                                      // they do not the user is told instead of
+                                      // being left on a screen that did nothing.
+                                      m_importProducedNothing = true;
+                                      if (m_importFailureTimer) {
+                                          m_importFailureTimer->start();
+                                      }
                                       return;
                                   }
+                                  m_importProducedNothing = false;
                                   const int importedCount = m_apiConfigsController->installAllSubscriptionConfigs();
                                   qDebug() << "[CORE] imported all subscription configs:" << importedCount;
                                   if (importedCount > 0) {
                                       emit m_pageController->showNotificationMessage(
                                               tr("Imported %1 configurations").arg(importedCount));
+                                      m_pendingImportNavigation = false;
+                                      emit m_pageController->goToPageHome();
+                                      return;
                                   }
-                                  m_pendingImportNavigation = false;
-                                  emit m_pageController->goToPageHome();
+                                  // "Fetched fine, imported nothing" is the same
+                                  // empty screen as a failed fetch: wait for the
+                                  // cards, and say so if they do not come either.
+                                  m_importProducedNothing = true;
+                                  if (m_importFailureTimer) {
+                                      m_importFailureTimer->start();
+                                  }
                               });
         m_apiConfigsController->fetchSubscriptionConfigs(subscriptionId, shared);
     };
@@ -336,7 +391,12 @@ void CoreController::initControllers()
                                                          .toString();
                             }
                             if (!subscriptionId.isEmpty()) {
-                                // fetchSubscriptionConfigs keeps the busy indicator going
+                                // The short-code resolve armed one busy ref; the fetch
+                                // arms its own (fetchSubscriptionConfigs). Dropping ours
+                                // here keeps the counter balanced — chaining the two
+                                // busyOn without a busyOff left refs stuck at 1 and the
+                                // spinner on screen until the 30 s watchdog cut it.
+                                m_pageController->busyOff();
                                 fetchSubscriptionConfigs(subscriptionId);
                                 return;
                             }
@@ -369,9 +429,21 @@ void CoreController::initControllers()
                 m_keyActivationController->validateKey(code);
             });
 
-    connect(m_keyActivationController.get(), &KeyActivationController::keyAlreadyLinked, this, fetchSubscriptionConfigs);
+    connect(m_keyActivationController.get(), &KeyActivationController::keyAlreadyLinked, this,
+            [this, fetchSubscriptionConfigs](const QString &subscriptionId) {
+                // validateKey armed one busy ref; fetchSubscriptionConfigs arms its
+                // own. Close ours first or the counter stays at 1 and the spinner
+                // hangs on screen after the servers have loaded.
+                m_pageController->busyOff();
+                fetchSubscriptionConfigs(subscriptionId);
+            });
 
-    connect(m_keyActivationController.get(), &KeyActivationController::keyActivated, this, fetchSubscriptionConfigs);
+    connect(m_keyActivationController.get(), &KeyActivationController::keyActivated, this,
+            [this, fetchSubscriptionConfigs](const QString &subscriptionId) {
+                // Same balance as keyAlreadyLinked above.
+                m_pageController->busyOff();
+                fetchSubscriptionConfigs(subscriptionId);
+            });
 
     connect(m_keyActivationController.get(), &KeyActivationController::keyErrorOccurred, this,
             [this](const QString &message) {

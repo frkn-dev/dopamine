@@ -1,6 +1,24 @@
 #include "errorstrings.h"
 
-using namespace amnezia;
+#include <QJsonDocument>
+#include <QJsonObject>
+
+using namespace frkn;
+
+QString apiFailureReason(const QString &body) {
+    const QJsonDocument doc = QJsonDocument::fromJson(body.toUtf8());
+    if (!doc.isObject()) {
+        return QString();
+    }
+    const QJsonObject root = doc.object();
+    QString reason = root.value(QStringLiteral("message")).toString();
+    const QJsonObject inner = root.value(QStringLiteral("response")).toObject();
+    const QJsonValue slug = inner.value(QStringLiteral("error"));
+    if (slug.isString() && !slug.toString().isEmpty()) {
+        reason = slug.toString();
+    }
+    return reason.trimmed().toLower();
+}
 
 QString errorString(ErrorCode code) {
     QString errorMessage;
@@ -69,7 +87,7 @@ QString errorString(ErrorCode code) {
     case (ErrorCode::ApiNotFoundError): errorMessage = QObject::tr("Error when retrieving configuration from API"); break;
     case (ErrorCode::ApiMigrationError): errorMessage = QObject::tr("A migration error has occurred. Please contact our technical support"); break;
     case (ErrorCode::ApiUpdateRequestError): errorMessage = QObject::tr("Please update the application to use this feature"); break;
-    case (ErrorCode::ApiSubscriptionExpiredError): errorMessage = QObject::tr("Your FRKN Premium subscription has expired.\n Please check your email for renewal instructions.\n If you haven't received an email, please contact our support."); break;
+    case (ErrorCode::ApiSubscriptionExpiredError): errorMessage = QObject::tr("Your FRKN subscription has expired.\n Please check your email for renewal instructions.\n If you haven't received an email, please contact our support."); break;
     case (ErrorCode::ApiPurchaseError): errorMessage = QObject::tr("Unable to process purchase"); break;
     case (ErrorCode::ApiLocalConfigMissingError):
         errorMessage = QObject::tr(
@@ -77,6 +95,12 @@ QString errorString(ErrorCode code) {
         break;
     case(ErrorCode::ApiPeersLimitError):
         errorMessage = QObject::tr("This device already has the maximum number of tunnels");
+        break;
+    case(ErrorCode::ApiDevicesLimitError):
+        errorMessage = QObject::tr("Too many devices on this subscription. Remove an old device in your account and try again");
+        break;
+    case(ErrorCode::ApiSubscriptionBlockedError):
+        errorMessage = QObject::tr("This subscription is blocked. Please contact support");
         break;
 
     // connection errors

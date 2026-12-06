@@ -6,7 +6,7 @@
 
 #include "protocols/vpnprotocol.h"
 
-using namespace amnezia;
+using namespace frkn;
 
 class AndroidController : public QObject
 {

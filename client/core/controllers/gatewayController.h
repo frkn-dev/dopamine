@@ -23,13 +23,13 @@ public:
                                const bool isStrictKillSwitchEnabled, QObject *parent = nullptr,
                                const QString &fallbackEndpoint = QString());
 
-    amnezia::ErrorCode post(const QString &endpoint, const QJsonObject apiPayload, QByteArray &responseBody);
-    QFuture<QPair<amnezia::ErrorCode, QByteArray>> postAsync(const QString &endpoint, const QJsonObject apiPayload);
+    frkn::ErrorCode post(const QString &endpoint, const QJsonObject apiPayload, QByteArray &responseBody);
+    QFuture<QPair<frkn::ErrorCode, QByteArray>> postAsync(const QString &endpoint, const QJsonObject apiPayload);
 
     // Same as post(), but keeps the HTTP status of the last attempt. Flows that
     // branch per status (402/403/409/503, e.g. the peers plane) need it; every
     // existing caller keeps the old behaviour untouched.
-    amnezia::ErrorCode postWithStatus(const QString &endpoint, const QJsonObject apiPayload, QByteArray &responseBody,
+    frkn::ErrorCode postWithStatus(const QString &endpoint, const QJsonObject apiPayload, QByteArray &responseBody,
                                       int &httpStatus);
 
 private:
@@ -40,7 +40,7 @@ private:
         QByteArray key;
         QByteArray iv;
         QByteArray salt;
-        amnezia::ErrorCode errorCode;
+        frkn::ErrorCode errorCode;
     };
 
     struct DecryptionResult
@@ -50,7 +50,7 @@ private:
     };
 
     EncryptedRequestData prepareRequest(const QString &endpoint, const QJsonObject &apiPayload);
-    amnezia::ErrorCode doPost(const QString &endpoint, const QJsonObject &apiPayload, QByteArray &responseBody,
+    frkn::ErrorCode doPost(const QString &endpoint, const QJsonObject &apiPayload, QByteArray &responseBody,
                               int *httpStatus = nullptr);
     DecryptionResult tryDecryptResponseBody(const QByteArray &encryptedResponseBody, QNetworkReply::NetworkError replyError,
                                             const QByteArray &key, const QByteArray &iv, const QByteArray &salt);

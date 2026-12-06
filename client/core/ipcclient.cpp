@@ -5,7 +5,7 @@
 
 IpcClient::IpcClient(QObject *parent) : QObject(parent)
 {
-    m_node.connectToNode(QUrl("local:" + amnezia::getIpcServiceUrl()));
+    m_node.connectToNode(QUrl("local:" + frkn::getIpcServiceUrl()));
     m_interface.reset(m_node.acquire<IpcInterfaceReplica>());
 }
 
@@ -23,7 +23,7 @@ QSharedPointer<IpcInterfaceReplica> IpcClient::Interface()
     // crash) — reconnect the node and re-acquire, otherwise every later
     // IPC call silently no-ops
     if (rep.isNull() || !rep->isReplicaValid()) {
-        self.m_node.connectToNode(QUrl("local:" + amnezia::getIpcServiceUrl()));
+        self.m_node.connectToNode(QUrl("local:" + frkn::getIpcServiceUrl()));
         rep.reset(self.m_node.acquire<IpcInterfaceReplica>());
         self.m_interface = rep;
     }
@@ -53,7 +53,7 @@ QSharedPointer<IpcProcessInterfaceReplica> IpcClient::CreatePrivilegedProcess()
         const int pid = createPrivilegedProcess.returnValue();
 
         auto* node = new QRemoteObjectNode();
-        node->connectToNode(QUrl(QString("local:%1").arg(amnezia::getIpcProcessUrl(pid))));
+        node->connectToNode(QUrl(QString("local:%1").arg(frkn::getIpcProcessUrl(pid))));
 
         QSharedPointer<IpcProcessInterfaceReplica> rep(
             node->acquire<IpcProcessInterfaceReplica>(),

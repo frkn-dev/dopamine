@@ -688,6 +688,27 @@ const QString ServersModel::getDefaultServerName()
     return qvariant_cast<QString>(data(m_defaultServerIndex, NameRole));
 }
 
+// Title and kind of the server the home card shows. The list row already
+// splits a pool name into the country and the kind pill ("Germany | Premium"
+// -> "Germany" + [Premium]); the home card must read the same way, so it
+// reuses the exact same split instead of printing the raw localized name.
+QVariantMap ServersModel::getDefaultServerTitleParts() const
+{
+    QVariantMap parts;
+    if (m_defaultServerIndex < 0 || m_defaultServerIndex >= m_servers.size()) {
+        return parts;
+    }
+    const QString full = qvariant_cast<QString>(data(m_defaultServerIndex, NameRole));
+    const int sep = full.lastIndexOf(QStringLiteral(" | "));
+    if (sep > 0 && sep + 3 < full.size()) {
+        parts[QStringLiteral("name")] = full.left(sep).trimmed();
+        parts[QStringLiteral("kind")] = full.mid(sep + 3).trimmed();
+    } else {
+        parts[QStringLiteral("name")] = full;
+    }
+    return parts;
+}
+
 // short human-readable protocol label for the home card plaque (small gray
 // text under the server name): honors raw backend variant tags (awg-mobile)
 // and falls back to the container name for self-hosted configs
@@ -1593,7 +1614,7 @@ void ServersModel::syncPeerCards(const QString &subscriptionId, const QJsonArray
             // a function of its payload: when the api drops the obfs, rotates the
             // auth token or moves sni/port, the cached tunnel is wrong and is
             // dropped below instead of being dialled.
-            const QString freshHash = amnezia::peers::payloadFingerprint(variant.value(QStringLiteral("nodes")).toArray());
+            const QString freshHash = frkn::peers::payloadFingerprint(variant.value(QStringLiteral("nodes")).toArray());
             if (!variantCard.isEmpty() && !freshHash.isEmpty()) {
                 payloadHashes.insert(variantCard, freshHash);
             }

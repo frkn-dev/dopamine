@@ -38,6 +38,13 @@ private:
     static QByteArray getSecTag(const QString &tag);
     static void setSecTag(const QString &tag, const QByteArray &data);
 
+    // Device identity keys survive a reinstall: stored in the Keychain
+    // (which outlives the app container on iOS), with the plist copy as a
+    // write-through mirror for devices where the Keychain read fails.
+    bool isKeychainKey(const QString &key) const;
+    QVariant keyValuechain(const QString &key) const;
+    void setKeyValuechain(const QString &key, const QVariant &value) const;
+
     QSettings m_settings;
 
     mutable QHash<QString, QVariant> m_cache;

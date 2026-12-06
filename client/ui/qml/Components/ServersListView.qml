@@ -109,13 +109,33 @@ ListViewType {
         return aliases[cc] !== undefined ? aliases[cc] : cc
     }
 
+    // The Slon row wears the elephant, not the country flag: the pool is the
+    // product, and its flag said "France" while the box actually fronts the
+    // traffic through the CDN entry point.
+    //
+    // `protocol` cannot carry it — every VLESS card is normalised to "vless",
+    // so `vless_xhttp_cdn` never matches it; the raw `proto` and the card id
+    // do.
     function isElephant(variant) {
-        if (variant.protocol === "vlessxhttpcdn") {
+        const proto = (variant.proto || "").toLowerCase()
+        if (proto === "vless_xhttp_cdn" || variant.protocol === "vlessxhttpcdn") {
+            return true
+        }
+        const cardId = (variant.peerCardId || variant.cardId || "").toLowerCase()
+        if (cardId.indexOf(":slony:") >= 0 || cardId.indexOf("vless_xhttp_cdn") >= 0) {
+            return true
+        }
+        // The env says it regardless of naming: every Slony card lives on bs0001,
+        // and legacy v1 rows carry a latin "slony" the word list below misses.
+        const env = (variant.env || "").toLowerCase()
+        if (env === "bs0001") {
             return true
         }
         const haystack = ((variant.name || "") + " " + (variant.groupName || "") + " " + (variant.pool || "")).toLowerCase()
         return haystack.indexOf("belyslon") >= 0
                 || haystack.indexOf("bely slon") >= 0
+                || haystack.indexOf("slony") >= 0
+                || haystack.indexOf("слоны") >= 0
                 || haystack.indexOf("белый слон") >= 0
                 || haystack.indexOf("білий слон") >= 0
     }
@@ -303,11 +323,14 @@ ListViewType {
         return proto !== "" && pooledBySubscription[sub][proto] === true
     }
 
-    // Title of one row. Both Amnezia rows of a v1 pool carry the same pool name,
-    // and the protocol subtitle is small: the wire-compatible variant names
-    // itself in the title ("… (AmneziaWG Mobile)") so the LTE row cannot be
-    // mistaken for the plain one. Other rows keep their plain name, and a peers
-    // pool is untouched — its protocol is a pill on the row.
+    // Title of one row: the pool's display name alone. The wire-compatible
+    // variant (AmneziaWG Mobile) used to append " (AmneziaWG Mobile)" here to
+    // tell the LTE row apart — that suffix is what made one row's title long
+    // enough to shrink its font and elide ("Nethe…"), while its neighbours kept
+    // the full size. The distinction lives in the subtitle already
+    // (descriptionText names the raw protocol for rows without pills), so the
+    // title stays the plain country/pool name and every row renders at the same
+    // font size.
     // The title is computed once per rebuild and stored on the variant: the row
     // delegate must not depend on the group it sits in.
     function applyVariantTitles(variants) {
@@ -315,21 +338,6 @@ ListViewType {
             const variant = variants[i]
             if (!variant) continue
             variant.rowTitle = variant.name
-            if (variant.isPeerPool) continue
-            const raw = root.protocolKeyOf(variant)
-            const canonical = root.canonicalProtocolKey(raw)
-            if (raw === "" || raw === canonical) continue
-            let plainSibling = false
-            for (let j = 0; j < variants.length; ++j) {
-                if (j !== i && root.protocolKeyOf(variants[j]) === canonical) {
-                    plainSibling = true
-                    break
-                }
-            }
-            if (plainSibling) {
-                const label = root.protocolLabel(raw)
-                variant.rowTitle = (variant.name !== "" ? variant.name : label) + " (" + label + ")"
-            }
         }
     }
     // Visibility of one row of a group. A legacy row that duplicates a pooled
@@ -465,11 +473,33 @@ ListViewType {
             groups.push(group)
         }
 
-        // Pool cards come first: they are what the user starts from. Inside a
-        // group the rest follow alphabetically.
+        // Tier of the card, from the badge of its pool title ("Czechia | Selfhosted"
+        // → Selfhosted) with the env of the group's variants as the fallback for
+        // pools whose translation carries no tier. The order is the product's:
+        // Selfhosted, Premium, Super Duper, and the shared core last.
+        function tierRank(group) {
+            const badge = splitPoolBadge(group.title).badge.toLowerCase()
+            if (badge.indexOf("selfhosted") >= 0) return 0
+            if (badge.indexOf("premium") >= 0) return 1
+            if (badge.indexOf("super duper") >= 0) return 2
+            const env = (group.variants.length ? (group.variants[0].env || "") : "").toLowerCase()
+            if (env === "private" || env.indexOf("custompersonal") === 0) return 0
+            if (env === "premium" || env.indexOf("premium") === 0) return 1
+            if (env.indexOf("super-duper") === 0 || env.indexOf("superduper") === 0) return 2
+            return 3
+        }
+
+        // Pool cards come first: they are the tiers the user bought, ranked
+        // Selfhosted → Premium → Super Duper → Core, alphabetical inside each
+        // tier. Legacy groups (no pool) keep the plain alphabetical order after.
         groups.sort(function(a, b) {
             if (a.isPool !== b.isPool) {
                 return a.isPool ? -1 : 1
+            }
+            const tierA = tierRank(a)
+            const tierB = tierRank(b)
+            if (tierA !== tierB) {
+                return tierA - tierB
             }
             return a.title.localeCompare(b.title) || a.key.localeCompare(b.key)
         })
@@ -750,10 +780,15 @@ ListViewType {
                                 Layout.fillWidth: true
 
                                 text: variantDelegate.titleParts.name
-                                // One line, always: with ping digits on the right
-                                // a wrapped "Czechia | Selfhosted" pushed the row
-                                // to two lines. The name keeps its full size and
-                                // elides instead of shrinking to unreadable text.
+                                // One line, always, at the SAME size on every
+                                // row: the per-row autofit (shrink to fit) made
+                                // neighbouring cards render at different font
+                                // sizes, and the rows it could not squeeze read
+                                // "Nethe…". The badge lives in its pill and the
+                                // protocol in the subtitle, so the title is a
+                                // short country name — 18 px fits it; a truly
+                                // overflowing name elides (rare) instead of
+                                // changing the type size.
                                 textMaximumLineCount: 1
                                 textAutoFit: false
                                 // The subtitle names the dialed protocol only
@@ -857,13 +892,14 @@ ListViewType {
                                     visible: variant.healthLatency !== -1
                                              && (variant.healthLatency >= 0
                                                  || !ConnectionController.isConnected)
-                                    // A proxy-protocol row carries a ping, not a
-                                    // tunnel handshake: a neutral dot, no verdict
-                                    // colour that would read as "tunnel is up".
+                                    // A proxy row is pinged like any other: same
+                                    // verdict colours as the handshake rows.
                                     // Unknown (-2, not probed yet) is neutral grey
                                     // instead of a missing dot.
                                     color: variant.healthPing
-                                           ? DopamineStyle.color.paleGray
+                                           ? (variant.healthLatency < 0
+                                              ? DopamineStyle.color.paleGray
+                                              : (variant.healthLatency < 120 ? "#34C759" : (variant.healthLatency < 300 ? "#FF9F0A" : "#FF453A")))
                                            : (variant.healthLatency < 0
                                               ? DopamineStyle.color.mutedGray
                                               : (variant.healthLatency < 120 ? "#34C759" : (variant.healthLatency < 300 ? "#FF9F0A" : "#FF453A")))
@@ -892,15 +928,16 @@ ListViewType {
                                     // row must not read "offline"
                                     visible: SettingsController.isServerPingTextVisible
                                              && variant.healthLatency !== -2
+                                    // One format for both kinds: a proxy row is a
+                                    // plain round trip too, and "ping 47 ms" next
+                                    // to "47 ms" read like two different metrics.
                                     text: variant.healthLatency >= 0
-                                          ? (variant.healthPing ? "ping " + variant.healthLatency + " ms"
-                                                                : variant.healthLatency + " ms")
+                                          ? variant.healthLatency + " ms"
                                           : qsTr("offline")
-                                    color: variant.healthPing
-                                           ? DopamineStyle.color.paleGray
-                                           : (variant.healthLatency >= 0
-                                              ? (variant.healthLatency < 120 ? "#34C759" : (variant.healthLatency < 300 ? "#FF9F0A" : "#FF453A"))
-                                              : DopamineStyle.color.vibrantRed)
+                                    // Same verdict colours for a ping and a handshake.
+                                    color: variant.healthLatency >= 0
+                                           ? (variant.healthLatency < 120 ? "#34C759" : (variant.healthLatency < 300 ? "#FF9F0A" : "#FF453A"))
+                                           : DopamineStyle.color.vibrantRed
                                 }
                             }
 

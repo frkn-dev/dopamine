@@ -16,7 +16,7 @@
 #include "core/defs.h"
 #include "secure_qsettings.h"
 
-using namespace amnezia;
+using namespace frkn;
 
 class QSettings;
 
@@ -213,11 +213,13 @@ public:
         m_settings.setValue("Conf/lastAutoReportAt", iso);
     }
 
-    // Разрешить юзеру выключать отдельные адреса пула. По умолчанию нет:
-    // в карточке сервера тумблеры эндпойнтов не показываем.
+    // Разрешить юзеру выключать отдельные адреса пула. По умолчанию да: подпись
+    // настройки обещает «On by default», и без этого тумблеров в карточке не
+    // видно вовсе — юзер не может отключить мёртвый адрес, который нашёл в
+    // спидтесте. Явное `false` от юзера сохраняется как есть.
     bool isEndpointTogglesAllowed() const
     {
-        return m_settings.value("Conf/endpointTogglesAllowed", false).toBool();
+        return m_settings.value("Conf/endpointTogglesAllowed", true).toBool();
     }
     void setEndpointTogglesAllowed(bool allowed)
     {

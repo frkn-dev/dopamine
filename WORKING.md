@@ -21,12 +21,21 @@
 
 ## Активные
 
-### deepseek-v4.1-flash · тишина при импорте ID (8381e512)
-- время: 03.12 22:45 МСК
+### glm-5.3-flash · спиннер импорта + пинг одиночного адреса + device-id переживает reinstall
+- время: 06.12 03:27 МСК (обновлено 05:10)
 - ветка: `dev` (общее дерево)
-- файлы: `client/core/controllers/coreController.{cpp,h}`, `client/translations/dopamine_{en_US,ru_RU,uk_UA}.ts`
-- что: импорт, не давший ни конфигов, ни карточек, теперь показывает ошибку вместо молчания (нет серверов / 402 / 404 / код ответа). Только `coreController` + переводы — чужие правки в `PageSetupWizard*`/`PageSettingsApiServerInfo` не трогал.
-- сборка: не собирал (в дереве чужие правки и чужой релиз 4.8.14.211), нужен прогон перед выкаткой
+- файлы: `client/core/controllers/coreController.cpp`, `client/ui/qml/Pages2/PageSettingsApiServerInfo.qml`, `client/ui/qml/Components/ServersListView.qml`, `client/secure_qsettings.{cpp,h}`, `client/core/deviceIdentity.cpp`
+- что: (1) спиннер импорта — дисбаланс busy-счётчика, добавлен busyOff перед fetchSubscriptionConfigs (keyActivated/keyAlreadyLinked/short-code-OK); (2) блок «адреса/пинг/статус» на карточке при одном endpoint (`nodeIps.length >= 1`); (3) сортировка карточек Selfhosted → Premium → Super Duper → Core, внутри по алфавиту; (4) единый кегль строк списка, суффикс «(AmneziaWG Mobile)» убран из заголовка; (5) пинг прокси-строк — вердикт-цвета как у AWG; (6) **device identity переживает reinstall**: peers/{device_uid,device_name,wg_private_key,wg_public_key} теперь пишутся в Keychain (SecureQSettings isKeychainKey: keychain + plist-mirror, миграция старого plist-значения в keychain при первом чтении) — раньше device_uid жил в plist и каждый reinstall с чистым контейнером минтил новый uuid (в базе у подписки уже 3 разных device_id);
+- сборка: iOS 4.8.14.217 (device-identity) и 4.8.14.218 установлены на iPhone 0B7AFF04… — версии подтверждены. 218 добавляет TTL 15 мин на кэш /status-лейблов в спидтесте (serverTestController: kBenchMapTtlMs + m_benchMapAtMs), иначе переименованные ноды не видны в заснувшем приложении. Серверно: super-duper ноды переименованы AT/TR SD0001-* (fnode config + рестарт), /status и БД проверены живьём; env/ai-tasks/new-node-deploy.md — схема лейблов обновлена. macOS/Android не собирала
+- **ждёт проверки юзера на телефоне**
+
+### deepseek-v4.1-flash · внятные ошибки API в клиенте
+- время: 04.12 20:40 МСК (блок открыт 03.12 22:45 под тишину при импорте ID)
+- ветка: `dev` (общее дерево)
+- файлы: `client/core/controllers/coreController.{cpp,h}`, `client/core/{defs.h,errorstrings.h,errorstrings.cpp}`, `client/ui/controllers/connectionController.cpp`, `client/translations/dopamine_{en_US,ru_RU,uk_UA}.ts`
+- что: (1) импорт, не давший ни конфигов, ни карточек, показывает ошибку вместо молчания (нет серверов / 402 / 404 / код ответа); (2) `apiFailureReason()` разбирает `response.error`, и 409 больше не показывается всегда как «maximum number of tunnels» — отдельно `peers_limit`, `devices_limit`, `subscription_blocked`, `no_subscription`. Новые коды `ApiDevicesLimitError`, `ApiSubscriptionBlockedError` в `defs.h`.
+- сборка: `errorstrings.cpp.o` и `connectionController.cpp.o` компилируются в `deploy/build`; полный билд не собирал — в дереве чужие правки и релиз 4.8.14.211
+- **не выкачено**
 
 ### agent-2 · спидтест (не заявлено самим агентом)
 - время: 30.11 00:39 (по mtime правок)

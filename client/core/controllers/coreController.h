@@ -134,6 +134,12 @@ private:
     bool m_cardsLandedInBurst = false;
     int m_pendingCardsFailureStatus = 0;
     QTimer *m_cardsFailureTimer = nullptr;
+    // An import that produced neither configs nor cards must say so. The v1
+    // fetch and the card fetch are two halves of one import: a v2-only shard
+    // legitimately returns nothing on v1, so the verdict waits for the cards
+    // (see the timer in the ctor) instead of failing the screen immediately.
+    bool m_importProducedNothing = false;
+    QTimer *m_importFailureTimer = nullptr;
     QSharedPointer<SubscriptionsInfoController> m_subscriptionsInfoController;
     QSharedPointer<AllowedDnsModel> m_allowedDnsModel;
     QSharedPointer<LocalSubnetExclusionsModel> m_localSubnetExclusionsModel;

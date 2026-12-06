@@ -35,7 +35,7 @@
 #include <QUrlQuery>
 #include "serialization.h"
 
-namespace amnezia::serialization::vless
+namespace frkn::serialization::vless
 {
 QJsonObject Deserialize(const QString &str, QString *alias, QString *errMessage)
 {

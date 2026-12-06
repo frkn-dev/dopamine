@@ -96,6 +96,9 @@ PageType {
     }
 
     function speedErrorLabel(code) {
+        if (code === "no_answer") {
+            return qsTr("no answer")
+        }
         if (code === "dns") {
             return qsTr("no DNS")
         }
@@ -117,8 +120,10 @@ PageType {
         return qsTr("failed")
     }
 
-    // thresholds mirror status.frkn.org: 4K ~50 Mbps per stream, HD ~10-25,
-    // below that it is browsing only; gaming is latency-bound at ~60 ms.
+    // thresholds: a 4K stream is ~25 Mbps and a household watching several of
+    // them needs ~100; HD is ~5-10; a video call is 1-2 and messengers need
+    // under half a megabit. The old ladder called 4 Mbps "messengers only",
+    // which is wrong: 4 Mbps carries a 1080p stream.
     // Latency and jitter veto a fast verdict: a path that moves 800 Mbps at
     // 527 ms with 1279 ms of jitter cannot hold a video call, so throughput
     // alone must not call it "great".
@@ -129,19 +134,19 @@ PageType {
         const jit = Math.max(0, jitter || 0)
         // one step per tier, best first: a high-latency path loses exactly one
         let step
-        if (mbps >= 150) {
+        if (mbps >= 100) {
             step = 0
-        } else if (mbps >= 100) {
-            step = 1
-        } else if (mbps >= 80) {
-            step = 2
         } else if (mbps >= 50) {
-            step = 3
+            step = 1
         } else if (mbps >= 25) {
-            step = 4
+            step = 2
         } else if (mbps >= 10) {
-            step = 5
+            step = 3
         } else if (mbps >= 5) {
+            step = 4
+        } else if (mbps >= 2) {
+            step = 5
+        } else if (mbps >= 0.5) {
             step = 6
         } else {
             step = 7
@@ -154,19 +159,23 @@ PageType {
         if (highLatency) {
             step = Math.min(7, step + 1)
         }
+        // Tags are pills on one line with the numbers, so they must stay short:
+        // "Great for 4K on several devices" wrapped the row into a mess. The
+        // number next to the pill already says how fast it is; the tag only has
+        // to say what that speed is good for.
         const verdicts = [
-            qsTr("Great for 8K on several devices"),
-            qsTr("Great for 8K video"),
-            qsTr("Great for 4K on several devices"),
-            qsTr("Great for 4K video"),
-            qsTr("Good for 4K video"),
-            qsTr("Great for HD video"),
-            qsTr("Good for HD video"),
-            qsTr("Web and messengers only"),
+            qsTr("4K multi"),
+            qsTr("4K"),
+            qsTr("Good 4K"),
+            qsTr("HD"),
+            qsTr("Good HD"),
+            qsTr("Calls"),
+            qsTr("Web"),
+            qsTr("Weak"),
         ]
         let verdict = verdicts[step]
         if (highLatency) {
-            verdict += "  ·  " + qsTr("high latency")
+            verdict += "  ·  " + qsTr("lag")
         } else if (rtt >= 0 && rtt <= 60 && jit <= 30) {
             verdict += "  ·  " + qsTr("gaming")
         }
@@ -616,6 +625,9 @@ PageType {
                     if (ServerTestController.status === "stoppedTunnel") {
                         return qsTr("Stopped: the tunnel came up, so speed was not measured - disconnect and measure again")
                     }
+                    if (ServerTestController.status === "stoppedBackground") {
+                        return qsTr("Stopped: the app went to the background, and iOS pauses it mid-test - keep this screen open and measure again")
+                    }
                     if (ConnectionController.isConnected) {
                         return qsTr("Disconnect first: with the tunnel up every probe goes through the exit")
                     }
@@ -758,17 +770,55 @@ PageType {
                             color: modelData.mbps > 0 ? DopamineStyle.color.paleGray : DopamineStyle.color.mutedGray
                         }
 
+                        // The verdict is a pill, not a caption: on the server card
+                        // the kind suffix is a bordered badge, and a bare grey
+                        // line here read as a second, unrelated value. Same
+                        // radius, height and border, tinted by the quality.
+                        Rectangle {
+                            Layout.alignment: Qt.AlignRight
+                            // A pill must never push the row wider than the
+                            // screen: the verdict is a tag, and a long
+                            // translation (or a future wording) elides here
+                            // instead of breaking the layout again.
+                            Layout.maximumWidth: 160
+
+                            readonly property bool hasVerdict: modelData.mbps > 0
+                            readonly property string verdict: hasVerdict
+                                ? root.qualityLabel(modelData.mbps, modelData.rtt, modelData.jitter) : ""
+
+                            visible: hasVerdict && verdict.length > 0
+                            implicitWidth: Math.min(verdictLabel.implicitWidth + 14, Layout.maximumWidth)
+                            implicitHeight: 20
+                            radius: 6
+
+                            color: "transparent"
+                            border.width: 1
+                            border.color: root.qualityColor(modelData.mbps, modelData.rtt, modelData.jitter)
+
+                            CaptionTextType {
+                                id: verdictLabel
+
+                                width: Math.min(implicitWidth, parent.width - 14)
+                                anchors.centerIn: parent
+
+                                text: parent.verdict
+                                color: root.qualityColor(modelData.mbps, modelData.rtt, modelData.jitter)
+                                font.pixelSize: 11
+                                elide: Text.ElideRight
+                            }
+                        }
+
                         CaptionTextType {
                             Layout.alignment: Qt.AlignRight
 
+                            visible: !(modelData.mbps > 0)
+
                             text: modelData.mbps > 0
-                                  ? root.qualityLabel(modelData.mbps, modelData.rtt, modelData.jitter)
+                                  ? ""
                                   : (modelData.speedErrorCode.length > 0
                                      ? root.speedErrorLabel(modelData.speedErrorCode)
                                      : (modelData.speedError.length > 0 ? qsTr("not measured") : ""))
-                            color: modelData.mbps > 0
-                                   ? root.qualityColor(modelData.mbps, modelData.rtt, modelData.jitter)
-                                   : DopamineStyle.color.mutedGray
+                            color: DopamineStyle.color.mutedGray
                         }
                     }
                 }

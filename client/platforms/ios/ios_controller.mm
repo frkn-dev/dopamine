@@ -170,8 +170,8 @@ constexpr int kStatusRequestTimeoutMs = 5000;
 // ~148 байт. Прежний порог 4096 ждал «настоящего» трафика, из-за чего UI висел
 // в Connecting ещё 5-6 секунд после того, как туннель уже работал.
 constexpr uint64_t kHandshakeRxThreshold = 64;
-bool isWireGuardBasedProto(amnezia::Proto proto) {
-    return proto == amnezia::Proto::WireGuard || proto == amnezia::Proto::Awg;
+bool isWireGuardBasedProto(frkn::Proto proto) {
+    return proto == frkn::Proto::WireGuard || proto == frkn::Proto::Awg;
 }
 
 uint64_t uint64FromResponse(NSDictionary *response, NSString *key, uint64_t fallback = 0) {
@@ -298,7 +298,7 @@ bool IosController::initialize()
     return ok;
 }
 
-bool IosController::connectVpn(amnezia::Proto proto, const QJsonObject& configuration)
+bool IosController::connectVpn(frkn::Proto proto, const QJsonObject& configuration)
 {
     m_proto = proto;
     m_rawConfig = configuration;
@@ -341,19 +341,19 @@ bool IosController::connectVpn(amnezia::Proto proto, const QJsonObject& configur
                 name:NEVPNStatusDidChangeNotification
                 object:m_currentTunnel.connection];
 
-        if (proto == amnezia::Proto::WireGuard) {
+        if (proto == frkn::Proto::WireGuard) {
             setupWireGuard();
             return;
         }
-        if (proto == amnezia::Proto::Awg) {
+        if (proto == frkn::Proto::Awg) {
             setupAwg();
             return;
         }
-        if (proto == amnezia::Proto::Xray) {
+        if (proto == frkn::Proto::Xray) {
             setupXray();
             return;
         }
-        if (proto == amnezia::Proto::SSXray) {
+        if (proto == frkn::Proto::SSXray) {
             setupSSXray();
             return;
         }
@@ -736,7 +736,7 @@ void IosController::vpnConfigurationDidChange(void *pNotification)
 
 bool IosController::setupWireGuard()
 {
-    QJsonObject config = m_rawConfig[ProtocolProps::key_proto_config_data(amnezia::Proto::WireGuard)].toObject();
+    QJsonObject config = m_rawConfig[ProtocolProps::key_proto_config_data(frkn::Proto::WireGuard)].toObject();
 
     {
         QString wgHost = config[config_key::hostName].toString();
@@ -843,7 +843,7 @@ bool IosController::setupWireGuard()
 
 bool IosController::setupXray()
 {
-    QJsonObject config = m_rawConfig[ProtocolProps::key_proto_config_data(amnezia::Proto::Xray)].toObject();
+    QJsonObject config = m_rawConfig[ProtocolProps::key_proto_config_data(frkn::Proto::Xray)].toObject();
     QString xrayConfigStr = config.value(config_key::config).toString();
     if (xrayConfigStr.isEmpty()) {
         // API/third-party form: config_data is the config object itself ({"outbounds": [...]})
@@ -916,7 +916,7 @@ bool IosController::setupXray()
 
 bool IosController::setupSSXray()
 {
-    QJsonObject config = m_rawConfig[ProtocolProps::key_proto_config_data(amnezia::Proto::SSXray)].toObject();
+    QJsonObject config = m_rawConfig[ProtocolProps::key_proto_config_data(frkn::Proto::SSXray)].toObject();
     QString ssXrayConfigStr = config.value(config_key::config).toString();
     if (ssXrayConfigStr.isEmpty()) {
         ssXrayConfigStr = QString(QJsonDocument(config).toJson(QJsonDocument::Compact));
@@ -935,7 +935,7 @@ bool IosController::setupSSXray()
 
 bool IosController::setupAwg()
 {
-    QJsonObject config = m_rawConfig[ProtocolProps::key_proto_config_data(amnezia::Proto::Awg)].toObject();
+    QJsonObject config = m_rawConfig[ProtocolProps::key_proto_config_data(frkn::Proto::Awg)].toObject();
 
     // For both regular and API configs the wg-quick/AWG INI string inside config.config is
     // the authoritative source of truth. Parse it and use its values, falling back to JSON

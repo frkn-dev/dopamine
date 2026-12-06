@@ -8,7 +8,7 @@
 
 #define IPC_SERVICE_URL "local:DopamineIpcInterface"
 
-namespace amnezia {
+namespace frkn {
 
 enum PermittedProcess {
     Invalid,
@@ -94,6 +94,6 @@ inline QStringList sanitizeArguments(PermittedProcess proc, const QStringList &a
     return sanitized;
 }
 
-} // namespace amnezia
+} // namespace frkn
 
 #endif // IPC_H

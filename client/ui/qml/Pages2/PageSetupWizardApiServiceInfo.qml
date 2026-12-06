@@ -187,7 +187,7 @@ PageType {
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
 
-                visible: (Qt.platform.os === "ios" || IsMacOsNeBuild) && ApiServicesModel.getSelectedServiceType() === "amnezia-premium"
+                visible: (Qt.platform.os === "ios" || IsMacOsNeBuild) && ApiServicesModel.isSelectedServicePremium()
                 spacing: 0
 
                 ButtonGroup {
@@ -244,7 +244,7 @@ PageType {
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
 
-                visible: (Qt.platform.os === "ios" || IsMacOsNeBuild) && ApiServicesModel.getSelectedServiceType() === "amnezia-premium"
+                visible: (Qt.platform.os === "ios" || IsMacOsNeBuild) && ApiServicesModel.isSelectedServicePremium()
 
                 horizontalAlignment: Text.AlignHCenter
                 textFormat: Text.PlainText
@@ -263,7 +263,7 @@ PageType {
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
 
-                text: ApiServicesModel.getSelectedServiceType() === "amnezia-premium" ? qsTr("Subscribe Now") : qsTr("Connect")
+                text: ApiServicesModel.isSelectedServicePremium() ? qsTr("Subscribe Now") : qsTr("Connect")
 
                 clickedFunc: function() {
                     PageController.busyOn()
@@ -286,7 +286,7 @@ PageType {
                 Layout.rightMargin: 16
                 Layout.bottomMargin: 32
 
-                visible: (Qt.platform.os === "ios" || IsMacOsNeBuild) && ApiServicesModel.getSelectedServiceType() === "amnezia-premium"
+                visible: (Qt.platform.os === "ios" || IsMacOsNeBuild) && ApiServicesModel.isSelectedServicePremium()
 
                 horizontalAlignment: Text.AlignHCenter
                 textFormat: Text.RichText

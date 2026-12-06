@@ -9,6 +9,7 @@
 #include <QFile>
 #include <QTextStream>
 #include <QFutureWatcher>
+#include <QGuiApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QMap>
@@ -37,16 +38,18 @@ namespace
 // state on the server and handshakes racing with the same key get dropped,
 // which would read as random loss.
 constexpr int kSamplesPerEndpoint = 3;
-// the whole download is repeated three times and averaged: one read measures TCP
-// ramp-up as much as the node
-constexpr int kSpeedRounds = 3;
 // one hanging probe must not stall the run: 3 tries * 2.5 s plus slack
 constexpr int kHandshakeWatchdogMs = 12000;
+// How long the cached /status map (labels, bench urls) stays fresh: the map is
+// refetched after this so a node renamed by ops reaches a backgrounded app.
+constexpr int kBenchMapTtlMs = 15 * 60 * 1000;
 // a sibling address is a guess: one quick try is enough
 constexpr int kFallbackTimeoutMs = 1500;
 // An address that missed twice is dead for this run: three full 4 s timeouts per
 // address made a pass over a whole pool outlast the app's own auto-connect.
-constexpr int kTimeoutsToGiveUp = 2;
+// Three tries, not two: a single dropped handshake on a busy node is normal, and
+// giving up after two turned one unlucky sample into a red "no answer".
+constexpr int kTimeoutsToGiveUp = 3;
 constexpr int kMaxParallelEndpoints = 5;
 constexpr int kSampleGapMs = 150;
 constexpr int kHandshakeTimeoutMs = 2500;
@@ -58,11 +61,23 @@ constexpr const char *kBenchPingPath = "/speedtest/ping.txt";
 constexpr const char *kBenchSmallPath = "/speedtest/1mb.test";
 constexpr const char *kBenchBigPath = "/speedtest/10mb.test";
 constexpr int kBenchPingTimeoutMs = 4000;
-constexpr int kBenchSmallTimeoutMs = 6000;
-constexpr int kBenchBigTimeoutMs = 12000;
-// Only escalate to 10 MB when 1 MB arrived fast enough for the bigger sample to
-// be more accurate instead of just slower.
-constexpr qint64 kBigFileThresholdMs = 900;
+constexpr int kBenchSmallTimeoutMs = 8000;
+// The big sample is the measurement, not an escalation: on a fast node 1 MB
+// mostly measures TCP ramp-up (measured 11 Mbps on a node that does 32), and on
+// a slow one it measures the hoster's burst allowance (7 Mbps for the first
+// megabyte, 1.4 afterwards). 25 s is enough for ~3 MB on a 1 Mbps path, and a
+// transfer that hits the deadline still yields the steady-state rate.
+constexpr int kBenchBigTimeoutMs = 25000;
+// Rounds per node: two big samples, median. Three was 3× the traffic for a
+// number the median already stabilises.
+constexpr int kSpeedRounds = 2;
+// Bytes ignored at the start of every transfer: connection warm-up, TCP slow
+// start and the hoster's burst allowance all live in the first chunk, and
+// including them is what made a throttled node look fast.
+constexpr qint64 kRampUpBytes = 512 * 1024;
+// Below this much traffic past the ramp-up window the sample is noise, not a
+// rate: keep the previous round instead of inventing a number.
+constexpr qint64 kMinMeasuredBytes = 256 * 1024;
 
 // Writes one line to the verification sink when DOPAMINE_SERVERTEST is set:
 // the app's own log only exists when the user enabled log saving, and a
@@ -175,7 +190,7 @@ QString rowProtocolOf(const QVariantMap &display)
 
 QString canonicalProtocolOf(const QString &protocol)
 {
-    return amnezia::canonicalServiceProtocol(protocol).toLower();
+    return frkn::canonicalServiceProtocol(protocol).toLower();
 }
 
 // Pool name of a row: `pool` is the name the list and the pool filter show.
@@ -340,6 +355,26 @@ ServerTestController::ServerTestController(const QSharedPointer<ServersModel> &s
     // string change "does not appear".
     m_buildTag = QStringLiteral(__DATE__ " " __TIME__);
 
+    // iOS suspends the process when the app goes to the background, which froze a
+    // run mid-node: the UI kept showing the last row as "measuring" forever and
+    // the results never arrived. Stop honestly instead, so the user sees why.
+    // The headless verification pass is exempt: it is launched by devicectl while
+    // the screen is locked, and stopping on `Inactive` would end it before the
+    // first probe.
+    if (auto *gui = qobject_cast<QGuiApplication *>(QCoreApplication::instance())) {
+        connect(gui, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {
+            if (state == Qt::ApplicationActive || !m_running) {
+                return;
+            }
+            if (qEnvironmentVariableIsSet("DOPAMINE_SERVERTEST")) {
+                return;
+            }
+            selftestLog(QStringLiteral("[SERVERTEST] app went to the background, stopping the pass"));
+            m_status = QStringLiteral("stoppedBackground");
+            stop();
+        });
+    }
+
     // Headless pass for verification on a device: DOPAMINE_SERVERTEST=1 runs the
     // pool test as soon as no tunnel is up, and reports through qDebug. The speed
     // pass can be skipped with DOPAMINE_SERVERTEST_NOSPEED=1.
@@ -403,6 +438,8 @@ void ServerTestController::setPeersImportController(PeersImportController *peers
     }
     connect(m_peers, &PeersImportController::poolProvisioned, this, &ServerTestController::onPoolProvisioned,
             Qt::UniqueConnection);
+    connect(m_peers, &PeersImportController::poolResynced, this, &ServerTestController::onPoolResynced,
+            Qt::UniqueConnection);
 }
 
 void ServerTestController::selectProtocol(const QString &protocol)
@@ -459,12 +496,39 @@ QString ServerTestController::subscriptionTail(const QString &subscriptionId)
     return cleaned.size() > 8 ? cleaned.right(8) : cleaned;
 }
 
+QString ServerTestController::nodeNameFor(const QString &ip)
+{
+    if (ip.isEmpty()) {
+        return {};
+    }
+    if (!m_benchMapFetched && !m_benchFetchInFlight) {
+        // The server card asks for names without ever running a test: fill the
+        // same map the pass uses, so both screens cannot disagree.
+        fetchBenchMap([]() {});
+    }
+    const QString label = m_nodeLabels.value(ip);
+    const QString pool = m_nodePools.value(ip);
+    // Same rule as the pass: a label equal to the pool title is no name at all.
+    if (!label.isEmpty() && label != pool) {
+        return label;
+    }
+    return m_nodeHostnames.value(ip);
+}
+
 void ServerTestController::fetchBenchMap(std::function<void()> then)
 {
-    if (m_benchMapFetched) {
+    // A node label lives in the fleet registry and is renamed by ops (the
+    // super-duper "SD0001" prefix rename is exactly that case). A map fetched
+    // once per process kept showing the old labels for as long as the app
+    // stayed backgrounded. Refresh it when the cached copy is older than
+    // 15 minutes; a running pass keeps the map it started with.
+    if (m_benchMapFetched
+        && m_benchMapAtMs != 0
+        && QDateTime::currentMSecsSinceEpoch() - m_benchMapAtMs < kBenchMapTtlMs) {
         then();
         return;
     }
+    m_benchFetchInFlight = true;
     QNetworkRequest request{ QUrl(QStringLiteral("https://api.frkn.org/status")) };
     request.setHeader(QNetworkRequest::UserAgentHeader, m_userAgent);
     request.setTransferTimeout(6000);
@@ -473,6 +537,7 @@ void ServerTestController::fetchBenchMap(std::function<void()> then)
     connect(reply, &QNetworkReply::finished, this, [this, reply, then]() {
         reply->deleteLater();
         if (reply->error() != QNetworkReply::NoError) {
+            m_benchFetchInFlight = false;
             selftestLog(QStringLiteral("[SERVERTEST] /status failed: %1").arg(reply->errorString()));
             then();
             return;
@@ -507,8 +572,38 @@ void ServerTestController::fetchBenchMap(std::function<void()> then)
             if (!statusHostname.isEmpty()) {
                 m_nodeHostnames.insert(address, statusHostname);
             }
+
+            // A node can publish several addresses, and the subscription card
+            // dials all of them. Only the first one is `address`; the rest live in
+            // `endpoints[]`. Registering just `address` left those siblings
+            // nameless — the row fell back to the bare ip ("132.243.203.31"
+            // instead of "NL 0001-01") and, worse, got no bench url at all, so a
+            // working node looked like a server with no speed to measure.
+            for (const QJsonValue &endpointValue : node.value(QStringLiteral("endpoints")).toArray()) {
+                const QString endpointIp = endpointValue.toObject().value(QStringLiteral("ip")).toString();
+                if (endpointIp.isEmpty() || endpointIp == address) {
+                    continue;
+                }
+                if (!isPoolRow && m_nodePools.contains(endpointIp) && !m_nodePools.value(endpointIp).isEmpty()) {
+                    continue; // a pool row already described this address
+                }
+                m_benchUrls.insert(endpointIp, node.value(QStringLiteral("speedtest_url")).toString());
+                m_nodeOnline.insert(endpointIp,
+                                    node.value(QStringLiteral("status")).toString() == QStringLiteral("Online"));
+                m_nodePools.insert(endpointIp, nodePool);
+                if (!nodeLabel.isEmpty()) {
+                    m_nodeLabels.insert(endpointIp, nodeLabel);
+                }
+                if (!statusHostname.isEmpty()) {
+                    m_nodeHostnames.insert(endpointIp, statusHostname);
+                }
+            }
         }
         m_benchMapFetched = true;
+        m_benchMapAtMs = QDateTime::currentMSecsSinceEpoch();
+        m_benchFetchInFlight = false;
+        ++m_nodeNamesRevision;
+        emit nodeNamesChanged();
         selftestLog(QStringLiteral("[SERVERTEST] /status: %1 nodes, %2 with a bench url")
                             .arg(nodes.size())
                             .arg([this]() {
@@ -727,6 +822,10 @@ void ServerTestController::runPoolTest(bool includeSpeed)
     // An explicit press may retry a prepare that failed on an earlier attempt; the
     // pass itself asks at most once (see onPoolProvisioned for the failed case).
     m_provisionTried = false;
+    // Same for the re-announcement: one per press, so a broken pool cannot turn
+    // every pass into an api call.
+    m_resyncTried = false;
+    m_resyncPending = false;
     m_running = true;
     m_pendingRun = false; // a released pass must not be started twice
     m_status.clear();
@@ -751,8 +850,52 @@ void ServerTestController::runPoolTest(bool includeSpeed)
         if (requestProvision(true)) {
             return; // resumes in onPoolProvisioned()
         }
+        if (requestResync()) {
+            return; // resumes in onPoolResynced()
+        }
         beginMeasurement(includeSpeed);
     });
+}
+
+// The node that must serve a tunnel answers a handshake only for a peer it
+// knows. When it missed the announcement (a restart, a bus hiccup) every probe
+// comes back empty and the screen would print «no answer» — indistinguishable
+// from a blocked path, which is exactly the verdict the user must be able to
+// trust. Repeating the message costs one api call and repairs the node.
+bool ServerTestController::requestResync()
+{
+    if (!m_peers || m_resyncTried || m_resyncPending || m_targets.isEmpty()) {
+        return false;
+    }
+    QString subscriptionId;
+    for (const Target &target : m_targets) {
+        if (!target.subscriptionId.isEmpty()) {
+            subscriptionId = target.subscriptionId;
+            break;
+        }
+    }
+    if (subscriptionId.isEmpty()) {
+        return false;
+    }
+    m_resyncTried = true;
+    m_resyncPending = true;
+    selftestLog(QStringLiteral("[SERVERTEST] resync %1: asking the api to re-announce the tunnels")
+                        .arg(subscriptionTail(subscriptionId)));
+    m_peers->resyncPool(subscriptionId, QString());
+    return true;
+}
+
+void ServerTestController::onPoolResynced(const QString &subscriptionId, const QString &poolKey, int published)
+{
+    Q_UNUSED(subscriptionId)
+    m_resyncPending = false;
+    selftestLog(QStringLiteral("[SERVERTEST] resync %1: published %2")
+                        .arg(poolKey.isEmpty() ? QStringLiteral("*") : poolKey)
+                        .arg(published));
+    if (!m_running) {
+        return;
+    }
+    beginMeasurement(m_includeSpeed);
 }
 
 void ServerTestController::beginMeasurement(bool includeSpeed)
@@ -881,6 +1024,7 @@ void ServerTestController::stop()
     invalidateProbes();
     m_handshakeInFlight = 0;
     m_speedIndex = m_targets.size();
+    m_speedWatchdog.stop();
     if (m_speedReply) {
         QNetworkReply *reply = m_speedReply;
         m_speedReply = nullptr;
@@ -1689,6 +1833,13 @@ void ServerTestController::measureNextSpeed()
         }
         if (target.okSamples > 0) {
             target.speedError = QStringLiteral("no node hostname");
+            target.speedErrorCode = QStringLiteral("error");
+        } else {
+            // No handshake answer: the download is skipped on purpose, but the
+            // row must say WHY. Leaving both fields empty printed a bare "—"
+            // with no caption, which reads as "the test is broken" instead of
+            // "this node did not answer the handshake".
+            target.speedErrorCode = QStringLiteral("no_answer");
         }
         ++m_speedIndex;
     }
@@ -1723,15 +1874,39 @@ void ServerTestController::requestBench(int index, const char *path, int timeout
     }
 
     m_speedRx = 0;
+    m_rampElapsedMs = -1;
     m_speedReply = m_network.get(request);
     if (!m_speedTimer.isValid() || m_speedStage != SpeedWarm) {
         m_speedTimer.start();
     }
 
-    // count bytes as they arrive: a 10 MB body does not need to be held in RAM
+    // Hard deadline for this transfer. `setTransferTimeout` above is supposed to
+    // do it, but a read that stalled after the first bytes kept the pass for
+    // three minutes — so the request is aborted by a timer we own. On the big
+    // sample the abort is not a failure: whatever arrived past the ramp-up window
+    // is a real rate, and `onBenchFinished` uses it.
+    m_speedWatchdog.stop();
+    m_speedWatchdog.setSingleShot(true);
+    m_speedWatchdog.setInterval(timeoutMs + 2000);
+    disconnect(&m_speedWatchdog, nullptr, this, nullptr);
+    connect(&m_speedWatchdog, &QTimer::timeout, this, [this]() {
+        if (m_speedReply) {
+            selftestLog(QStringLiteral("[SERVERTEST] speed watchdog: aborting a stalled transfer"));
+            m_speedReply->abort();
+        }
+    });
+    m_speedWatchdog.start();
+
+    // count bytes as they arrive: a 10 MB body does not need to be held in RAM.
+    // The moment the transfer passes `kRampUpBytes` is recorded: everything
+    // before it is connection warm-up, TCP slow start and the hoster's burst
+    // allowance, and counting it made a throttled node look fast.
     connect(m_speedReply, &QNetworkReply::readyRead, this, [this]() {
         if (m_speedReply) {
             m_speedRx += m_speedReply->readAll().size();
+            if (m_rampElapsedMs < 0 && m_speedRx >= kRampUpBytes && m_speedTimer.isValid()) {
+                m_rampElapsedMs = m_speedTimer.elapsed();
+            }
         }
     });
     connect(m_speedReply, &QNetworkReply::finished, this, [this]() { onBenchFinished(); });
@@ -1750,9 +1925,11 @@ void ServerTestController::onBenchFinished()
         return;
     }
     m_speedRx += reply->readAll().size(); // tail bytes, if any are still buffered
+    m_speedWatchdog.stop();
     const qint64 elapsedMs = m_speedTimer.isValid() ? m_speedTimer.elapsed() : -1;
     const bool ok = reply->error() == QNetworkReply::NoError;
     const QString errorString = ok ? QString() : reply->errorString();
+    const QString errorCode = ok ? QString() : speedErrorCode(reply->error());
     const qint64 received = m_speedRx;
     reply->deleteLater();
 
@@ -1773,17 +1950,21 @@ void ServerTestController::onBenchFinished()
     }
 
     if (!ok) {
-        if (m_speedStage == SpeedBig && target.mbps > 0.0) {
-            // keep the 1 MB number rather than losing the node entirely
-            selftestLog(QStringLiteral("[SERVERTEST] speed %1 10MB failed (%2), keeping 1MB sample")
-                                .arg(shortName, errorString));
+        // An aborted big sample still carries a rate: the deadline cut the
+        // transfer, not the path. Anything else is a real failure.
+        const bool measurable = m_speedStage == SpeedBig
+                && m_rampElapsedMs >= 0
+                && (received - kRampUpBytes) >= kMinMeasuredBytes;
+        if (!measurable) {
+            target.speedError = errorString;
+            target.speedErrorCode = errorCode;
+            selftestLog(QStringLiteral("[SERVERTEST] speed %1 failed (%2): %3").arg(shortName, errorCode, errorString));
             advanceSpeedPass();
             return;
         }
-        target.speedError = errorString;
-        selftestLog(QStringLiteral("[SERVERTEST] speed %1 failed: %2").arg(shortName, errorString));
-        advanceSpeedPass();
-        return;
+        selftestLog(QStringLiteral("[SERVERTEST] speed %1: %2 after %3 ms — using the rate of what arrived")
+                            .arg(shortName, errorString)
+                            .arg(elapsedMs));
     }
 
     if (m_speedStage == SpeedWarm) {
@@ -1796,29 +1977,72 @@ void ServerTestController::onBenchFinished()
         return;
     }
 
-    if (elapsedMs <= 0) {
-        target.speedError = QStringLiteral("bad timing");
-        advanceSpeedPass();
-        return;
-    }
-
-    const double sample = static_cast<double>(received) * 8.0 / (static_cast<double>(elapsedMs) * 1000.0);
-    target.speedSamples.append(sample);
-    double sum = 0.0;
-    for (const double value : target.speedSamples) {
-        sum += value;
-    }
-    target.mbps = sum / static_cast<double>(target.speedSamples.size());
-    target.speedBytes = received;
-    target.speedMs = elapsedMs;
-    emit resultsChanged();
-
-    if (m_speedStage == SpeedSmall && target.speedRound == 0 && elapsedMs < kBigFileThresholdMs) {
+    if (m_speedStage == SpeedSmall) {
+        // The 1 MB read only proves the file is served — it is not a sample. On a
+        // 1 MB body the ramp-up window is half the transfer, so its rate is
+        // mostly slow start; mixing it into the median would drag the number
+        // down exactly as the old code did. No threshold on its duration either:
+        // a slow node must still be measured, and the big sample's own deadline
+        // bounds the wait.
         m_speedStage = SpeedBig;
         requestBench(m_speedIndex, kBenchBigPath, kBenchBigTimeoutMs);
         return;
     }
-    if (target.speedRound + 1 < kSpeedRounds) {
+
+    if (elapsedMs <= 0) {
+        target.speedError = QStringLiteral("bad timing");
+        target.speedErrorCode = QStringLiteral("error");
+        advanceSpeedPass();
+        return;
+    }
+
+    // Steady-state rate: bytes and time past the ramp-up window. Counting from
+    // the first byte measured TCP slow start and the hoster's burst allowance
+    // instead of the link — a 1 MB read reported 11 Mbps on a node that sustains
+    // 32, and 7 Mbps on one that throttles to 1.4 after the first megabyte.
+    const qint64 steadyBytes = received - kRampUpBytes;
+    const qint64 steadyMs = (m_rampElapsedMs >= 0) ? (elapsedMs - m_rampElapsedMs) : -1;
+    const bool steady = steadyMs > 0 && steadyBytes >= kMinMeasuredBytes;
+
+    if (!steady) {
+        // Not enough traffic past the ramp-up window to call it a rate. On the
+        // big sample that means the path is too slow for the deadline; saying so
+        // is honest, inventing a number from two hundred kilobytes is not.
+        target.speedError = QStringLiteral("too slow to measure");
+        target.speedErrorCode = QStringLiteral("timeout");
+        selftestLog(QStringLiteral("[SERVERTEST] speed %1: %2 bytes in %3 ms, no steady-state sample")
+                            .arg(shortName)
+                            .arg(received)
+                            .arg(elapsedMs));
+        advanceSpeedPass();
+        return;
+    }
+
+    const double sample = static_cast<double>(steadyBytes) * 8.0 / (static_cast<double>(steadyMs) * 1000.0);
+    target.speedSamples.append(sample);
+    // Median, not mean: one round that hits a congested moment must not drag the
+    // verdict, and two rounds are enough for a median to be meaningful.
+    QList<double> sorted = target.speedSamples;
+    std::sort(sorted.begin(), sorted.end());
+    const int count = sorted.size();
+    target.mbps = (count % 2 == 1) ? sorted.at(count / 2)
+                                   : (sorted.at(count / 2 - 1) + sorted.at(count / 2)) / 2.0;
+    target.speedBytes = steadyBytes;
+    target.speedMs = steadyMs;
+    selftestLog(QStringLiteral("[SERVERTEST] speed %1 round %2: %3 MB in %4 ms after ramp-up = %5 Mbps (rounds: %6)")
+                        .arg(shortName)
+                        .arg(target.speedRound + 1)
+                        .arg(steadyBytes / (1024.0 * 1024.0), 0, 'f', 1)
+                        .arg(steadyMs)
+                        .arg(sample, 0, 'f', 1)
+                        .arg(target.speedSamples.size()));
+    emit resultsChanged();
+
+    // A second round on a slow node would spend another 10 MB to report the same
+    // rate: one sample is the answer there. Fast nodes get the second round,
+    // because that is where a single burst can lie.
+    const bool worthSecondRound = target.mbps >= 5.0;
+    if (worthSecondRound && target.speedRound + 1 < kSpeedRounds) {
         ++target.speedRound;
         m_speedStage = SpeedWarm;
         m_speedByIp = false;

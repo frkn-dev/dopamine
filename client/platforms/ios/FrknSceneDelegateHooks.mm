@@ -79,7 +79,7 @@ static void amnezia_scene_openURLContexts(id self, SEL _cmd, UIScene *scene, NSS
     }
 }
 
-@interface AmneziaSceneDelegateHooks : NSObject
+@interface FrknSceneDelegateHooks : NSObject
 @end
 
 // Shake detection via CoreMotion (accelerometer) — no runtime swizzling:
@@ -115,7 +115,7 @@ static void amnezia_startShakeDetection(void)
     }];
 }
 
-@implementation AmneziaSceneDelegateHooks
+@implementation FrknSceneDelegateHooks
 
 + (void)load
 {

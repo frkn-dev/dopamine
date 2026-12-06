@@ -275,3 +275,6 @@ xcrun altool --upload-app \
 | `Invalid product ID` during purchase | `frkn_premium_6_month` is missing in App Store Connect or not Cleared for Sale. |
 | `Metadata rejected` | Info.plist usage descriptions or app name still contain `FRKN` / `Amnezia VPN`. |
 | `Bundle ID already taken` | Another app in your account or globally uses `org.frkn.dopamine`. Use a different reverse-DNS identifier and update `client/CMakeLists.txt`. |
+| `fatal error: stat cache file ...SDKStatCaches.noindex/...sdkstatcache not found` on every compile | Stale Xcode caches. Delete `~/Library/Developer/Xcode/DerivedData` and `~/Library/Caches/com.apple.dt.Xcode`, then build once; the cache regenerates on the first pass. |
+| `exportArchive ... Copy failed` (log shows `rsync error: syntax or usage error`) | Xcode's IPA packaging calls `rsync` from `PATH`. Homebrew rsync 3.4.1 breaks it — run the export with `PATH=/usr/bin:/bin:/usr/sbin:/sbin` so Xcode uses the system openrsync. |
+| `ARCHIVE FAILED` with `ld: library 'qt6keychain' not found` | The Xcode project holds symlinks into `DerivedData`; wiping DerivedData leaves them dangling. Delete the dangling symlinks in the build dir (or reconfigure from scratch). |

@@ -124,18 +124,18 @@ void LocalSocketController::activate(const QJsonObject &rawConfig) {
   int splitTunnelType = rawConfig.value("splitTunnelType").toInt();
   QJsonArray splitTunnelSites = rawConfig.value("splitTunnelSites").toArray();
 
-  int appSplitTunnelType = rawConfig.value(amnezia::config_key::appSplitTunnelType).toInt();
-  QJsonArray splitTunnelApps = rawConfig.value(amnezia::config_key::splitTunnelApps).toArray();
-  QJsonArray allowedDns = rawConfig.value(amnezia::config_key::allowedDnsServers).toArray();
+  int appSplitTunnelType = rawConfig.value(frkn::config_key::appSplitTunnelType).toInt();
+  QJsonArray splitTunnelApps = rawConfig.value(frkn::config_key::splitTunnelApps).toArray();
+  QJsonArray allowedDns = rawConfig.value(frkn::config_key::allowedDnsServers).toArray();
 
   QJsonObject wgConfig = rawConfig.value(protocolName + "_config_data").toObject();
 
   QJsonObject json;
   json.insert("type", "activate");
   //  json.insert("hopindex", QJsonValue((double)hop.m_hopindex));
-  json.insert("privateKey", wgConfig.value(amnezia::config_key::client_priv_key));
-  json.insert("deviceIpv4Address", wgConfig.value(amnezia::config_key::client_ip));
-  m_deviceIpv4 = wgConfig.value(amnezia::config_key::client_ip).toString();
+  json.insert("privateKey", wgConfig.value(frkn::config_key::client_priv_key));
+  json.insert("deviceIpv4Address", wgConfig.value(frkn::config_key::client_ip));
+  m_deviceIpv4 = wgConfig.value(frkn::config_key::client_ip).toString();
 
   // set up IPv6 unique-local-address, ULA, with "fd00::/8" prefix, not globally routable.
   // this will be default IPv6 gateway, OS recognizes that IPv6 link is local and switches to IPv4.
@@ -146,27 +146,27 @@ void LocalSocketController::activate(const QJsonObject &rawConfig) {
   // simply "dead::1" is globally-routable, don't use it
   json.insert("deviceIpv6Address", "fd58:baa6:dead::1");
 
-  json.insert("serverPublicKey", wgConfig.value(amnezia::config_key::server_pub_key));
-  json.insert("serverPskKey", wgConfig.value(amnezia::config_key::psk_key));
-  json.insert("serverIpv4AddrIn", wgConfig.value(amnezia::config_key::hostName));
+  json.insert("serverPublicKey", wgConfig.value(frkn::config_key::server_pub_key));
+  json.insert("serverPskKey", wgConfig.value(frkn::config_key::psk_key));
+  json.insert("serverIpv4AddrIn", wgConfig.value(frkn::config_key::hostName));
   //  json.insert("serverIpv6AddrIn", QJsonValue(hop.m_server.ipv6AddrIn()));
-  json.insert("deviceMTU", wgConfig.value(amnezia::config_key::mtu));
+  json.insert("deviceMTU", wgConfig.value(frkn::config_key::mtu));
 
-  json.insert("serverPort", wgConfig.value(amnezia::config_key::port).toInt());
-  json.insert("serverIpv4Gateway", wgConfig.value(amnezia::config_key::hostName));
+  json.insert("serverPort", wgConfig.value(frkn::config_key::port).toInt());
+  json.insert("serverIpv4Gateway", wgConfig.value(frkn::config_key::hostName));
   //  json.insert("serverIpv6Gateway", QJsonValue(hop.m_server.ipv6Gateway()));
 
-  json.insert("primaryDnsServer", rawConfig.value(amnezia::config_key::dns1));
+  json.insert("primaryDnsServer", rawConfig.value(frkn::config_key::dns1));
 
   // We don't use secondary DNS if primary DNS is AmneziaDNS
-  if (!rawConfig.value(amnezia::config_key::dns1).toString().
-    contains(amnezia::protocols::dns::amneziaDnsIp)) {
-    json.insert("secondaryDnsServer", rawConfig.value(amnezia::config_key::dns2));
+  if (!rawConfig.value(frkn::config_key::dns1).toString().
+    contains(frkn::protocols::dns::amneziaDnsIp)) {
+    json.insert("secondaryDnsServer", rawConfig.value(frkn::config_key::dns2));
   }
 
   QJsonArray jsAllowedIPAddesses;
 
-  QJsonArray plainAllowedIP = wgConfig.value(amnezia::config_key::allowed_ips).toArray();
+  QJsonArray plainAllowedIP = wgConfig.value(frkn::config_key::allowed_ips).toArray();
   QJsonArray defaultAllowedIP = { "0.0.0.0/0", "::/0" };
 
   if (plainAllowedIP != defaultAllowedIP && !plainAllowedIP.isEmpty()) {
@@ -227,7 +227,7 @@ void LocalSocketController::activate(const QJsonObject &rawConfig) {
   json.insert("allowedIPAddressRanges", jsAllowedIPAddesses);
 
   QJsonArray jsExcludedAddresses;
-  jsExcludedAddresses.append(wgConfig.value(amnezia::config_key::hostName));
+  jsExcludedAddresses.append(wgConfig.value(frkn::config_key::hostName));
   if (splitTunnelType == 2) {
     for (auto v : splitTunnelSites) {
           QString ipRange = v.toString();
@@ -240,7 +240,7 @@ void LocalSocketController::activate(const QJsonObject &rawConfig) {
   // connection, whatever the site/app split tunneling says, so they are
   // appended here unconditionally. The daemon normalizes/validates them
   // again before touching the routing table.
-  for (auto v : rawConfig.value(amnezia::config_key::localSubnetExclusions).toArray()) {
+  for (auto v : rawConfig.value(frkn::config_key::localSubnetExclusions).toArray()) {
     const QString subnet = v.toString();
     if (!subnet.isEmpty()) {
       jsExcludedAddresses.append(subnet);
@@ -263,71 +263,71 @@ void LocalSocketController::activate(const QJsonObject &rawConfig) {
 
   json.insert("allowedDnsServers", allowedDns);
 
-  json.insert(amnezia::config_key::killSwitchOption, rawConfig.value(amnezia::config_key::killSwitchOption));
-  json.insert(amnezia::config_key::routeLanThroughVpn, rawConfig.value(amnezia::config_key::routeLanThroughVpn));
+  json.insert(frkn::config_key::killSwitchOption, rawConfig.value(frkn::config_key::killSwitchOption));
+  json.insert(frkn::config_key::routeLanThroughVpn, rawConfig.value(frkn::config_key::routeLanThroughVpn));
 
-  if (protocolName == amnezia::config_key::awg) {
-    json.insert(amnezia::config_key::junkPacketCount, wgConfig.value(amnezia::config_key::junkPacketCount));
-    json.insert(amnezia::config_key::junkPacketMinSize, wgConfig.value(amnezia::config_key::junkPacketMinSize));
-    json.insert(amnezia::config_key::junkPacketMaxSize, wgConfig.value(amnezia::config_key::junkPacketMaxSize));
-    json.insert(amnezia::config_key::initPacketJunkSize, wgConfig.value(amnezia::config_key::initPacketJunkSize));
-    json.insert(amnezia::config_key::responsePacketJunkSize, wgConfig.value(amnezia::config_key::responsePacketJunkSize));
-    json.insert(amnezia::config_key::cookieReplyPacketJunkSize, wgConfig.value(amnezia::config_key::cookieReplyPacketJunkSize));
-    json.insert(amnezia::config_key::transportPacketJunkSize, wgConfig.value(amnezia::config_key::transportPacketJunkSize));
-    json.insert(amnezia::config_key::initPacketMagicHeader, wgConfig.value(amnezia::config_key::initPacketMagicHeader));
-    json.insert(amnezia::config_key::responsePacketMagicHeader, wgConfig.value(amnezia::config_key::responsePacketMagicHeader));
-    json.insert(amnezia::config_key::underloadPacketMagicHeader, wgConfig.value(amnezia::config_key::underloadPacketMagicHeader));
-    json.insert(amnezia::config_key::transportPacketMagicHeader, wgConfig.value(amnezia::config_key::transportPacketMagicHeader));
-    json.insert(amnezia::config_key::specialJunk1, wgConfig.value(amnezia::config_key::specialJunk1));
-    json.insert(amnezia::config_key::specialJunk2, wgConfig.value(amnezia::config_key::specialJunk2));
-    json.insert(amnezia::config_key::specialJunk3, wgConfig.value(amnezia::config_key::specialJunk3));
-    json.insert(amnezia::config_key::specialJunk4, wgConfig.value(amnezia::config_key::specialJunk4));
-    json.insert(amnezia::config_key::specialJunk5, wgConfig.value(amnezia::config_key::specialJunk5));
-    json.insert(amnezia::config_key::randomTrailers, wgConfig.value(amnezia::config_key::randomTrailers));
-    json.insert(amnezia::config_key::disableCookies, wgConfig.value(amnezia::config_key::disableCookies));
-    json.insert(amnezia::config_key::headerProtectionKey, wgConfig.value(amnezia::config_key::headerProtectionKey));
-    json.insert(amnezia::config_key::contentPaddingAddition, wgConfig.value(amnezia::config_key::contentPaddingAddition));
-    json.insert(amnezia::config_key::rekeyAfterTime, wgConfig.value(amnezia::config_key::rekeyAfterTime));
-    json.insert(amnezia::config_key::rekeyTimeout, wgConfig.value(amnezia::config_key::rekeyTimeout));
-    json.insert(amnezia::config_key::rejectAfterTime, wgConfig.value(amnezia::config_key::rejectAfterTime));
-    json.insert(amnezia::config_key::keepaliveTimeout, wgConfig.value(amnezia::config_key::keepaliveTimeout));
-    json.insert(amnezia::config_key::maxHandshakeAttempts, wgConfig.value(amnezia::config_key::maxHandshakeAttempts));
-  } else if (!wgConfig.value(amnezia::config_key::junkPacketCount).isUndefined()
-             && !wgConfig.value(amnezia::config_key::junkPacketMinSize).isUndefined()
-             && !wgConfig.value(amnezia::config_key::junkPacketMaxSize).isUndefined()
-             && !wgConfig.value(amnezia::config_key::initPacketJunkSize).isUndefined()
-             && !wgConfig.value(amnezia::config_key::responsePacketJunkSize).isUndefined()
-             && !wgConfig.value(amnezia::config_key::cookieReplyPacketJunkSize).isUndefined()
-             && !wgConfig.value(amnezia::config_key::transportPacketJunkSize).isUndefined()
-             && !wgConfig.value(amnezia::config_key::initPacketMagicHeader).isUndefined()
-             && !wgConfig.value(amnezia::config_key::responsePacketMagicHeader).isUndefined()
-             && !wgConfig.value(amnezia::config_key::underloadPacketMagicHeader).isUndefined()
-             && !wgConfig.value(amnezia::config_key::transportPacketMagicHeader).isUndefined()) {
-    json.insert(amnezia::config_key::junkPacketCount, wgConfig.value(amnezia::config_key::junkPacketCount));
-    json.insert(amnezia::config_key::junkPacketMinSize, wgConfig.value(amnezia::config_key::junkPacketMinSize));
-    json.insert(amnezia::config_key::junkPacketMaxSize, wgConfig.value(amnezia::config_key::junkPacketMaxSize));
-    json.insert(amnezia::config_key::initPacketJunkSize, wgConfig.value(amnezia::config_key::initPacketJunkSize));
-    json.insert(amnezia::config_key::responsePacketJunkSize, wgConfig.value(amnezia::config_key::responsePacketJunkSize));
-    json.insert(amnezia::config_key::cookieReplyPacketJunkSize, wgConfig.value(amnezia::config_key::cookieReplyPacketJunkSize));
-    json.insert(amnezia::config_key::transportPacketJunkSize, wgConfig.value(amnezia::config_key::transportPacketJunkSize));
-    json.insert(amnezia::config_key::initPacketMagicHeader, wgConfig.value(amnezia::config_key::initPacketMagicHeader));
-    json.insert(amnezia::config_key::responsePacketMagicHeader, wgConfig.value(amnezia::config_key::responsePacketMagicHeader));
-    json.insert(amnezia::config_key::underloadPacketMagicHeader, wgConfig.value(amnezia::config_key::underloadPacketMagicHeader));
-    json.insert(amnezia::config_key::transportPacketMagicHeader, wgConfig.value(amnezia::config_key::transportPacketMagicHeader));
-    json.insert(amnezia::config_key::specialJunk1, wgConfig.value(amnezia::config_key::specialJunk1));
-    json.insert(amnezia::config_key::specialJunk2, wgConfig.value(amnezia::config_key::specialJunk2));
-    json.insert(amnezia::config_key::specialJunk3, wgConfig.value(amnezia::config_key::specialJunk3));
-    json.insert(amnezia::config_key::specialJunk4, wgConfig.value(amnezia::config_key::specialJunk4));
-    json.insert(amnezia::config_key::specialJunk5, wgConfig.value(amnezia::config_key::specialJunk5));
-    json.insert(amnezia::config_key::randomTrailers, wgConfig.value(amnezia::config_key::randomTrailers));
-    json.insert(amnezia::config_key::disableCookies, wgConfig.value(amnezia::config_key::disableCookies));
-    json.insert(amnezia::config_key::headerProtectionKey, wgConfig.value(amnezia::config_key::headerProtectionKey));
-    json.insert(amnezia::config_key::contentPaddingAddition, wgConfig.value(amnezia::config_key::contentPaddingAddition));
-    json.insert(amnezia::config_key::rekeyAfterTime, wgConfig.value(amnezia::config_key::rekeyAfterTime));
-    json.insert(amnezia::config_key::rekeyTimeout, wgConfig.value(amnezia::config_key::rekeyTimeout));
-    json.insert(amnezia::config_key::rejectAfterTime, wgConfig.value(amnezia::config_key::rejectAfterTime));
-    json.insert(amnezia::config_key::keepaliveTimeout, wgConfig.value(amnezia::config_key::keepaliveTimeout));
-    json.insert(amnezia::config_key::maxHandshakeAttempts, wgConfig.value(amnezia::config_key::maxHandshakeAttempts));
+  if (protocolName == frkn::config_key::awg) {
+    json.insert(frkn::config_key::junkPacketCount, wgConfig.value(frkn::config_key::junkPacketCount));
+    json.insert(frkn::config_key::junkPacketMinSize, wgConfig.value(frkn::config_key::junkPacketMinSize));
+    json.insert(frkn::config_key::junkPacketMaxSize, wgConfig.value(frkn::config_key::junkPacketMaxSize));
+    json.insert(frkn::config_key::initPacketJunkSize, wgConfig.value(frkn::config_key::initPacketJunkSize));
+    json.insert(frkn::config_key::responsePacketJunkSize, wgConfig.value(frkn::config_key::responsePacketJunkSize));
+    json.insert(frkn::config_key::cookieReplyPacketJunkSize, wgConfig.value(frkn::config_key::cookieReplyPacketJunkSize));
+    json.insert(frkn::config_key::transportPacketJunkSize, wgConfig.value(frkn::config_key::transportPacketJunkSize));
+    json.insert(frkn::config_key::initPacketMagicHeader, wgConfig.value(frkn::config_key::initPacketMagicHeader));
+    json.insert(frkn::config_key::responsePacketMagicHeader, wgConfig.value(frkn::config_key::responsePacketMagicHeader));
+    json.insert(frkn::config_key::underloadPacketMagicHeader, wgConfig.value(frkn::config_key::underloadPacketMagicHeader));
+    json.insert(frkn::config_key::transportPacketMagicHeader, wgConfig.value(frkn::config_key::transportPacketMagicHeader));
+    json.insert(frkn::config_key::specialJunk1, wgConfig.value(frkn::config_key::specialJunk1));
+    json.insert(frkn::config_key::specialJunk2, wgConfig.value(frkn::config_key::specialJunk2));
+    json.insert(frkn::config_key::specialJunk3, wgConfig.value(frkn::config_key::specialJunk3));
+    json.insert(frkn::config_key::specialJunk4, wgConfig.value(frkn::config_key::specialJunk4));
+    json.insert(frkn::config_key::specialJunk5, wgConfig.value(frkn::config_key::specialJunk5));
+    json.insert(frkn::config_key::randomTrailers, wgConfig.value(frkn::config_key::randomTrailers));
+    json.insert(frkn::config_key::disableCookies, wgConfig.value(frkn::config_key::disableCookies));
+    json.insert(frkn::config_key::headerProtectionKey, wgConfig.value(frkn::config_key::headerProtectionKey));
+    json.insert(frkn::config_key::contentPaddingAddition, wgConfig.value(frkn::config_key::contentPaddingAddition));
+    json.insert(frkn::config_key::rekeyAfterTime, wgConfig.value(frkn::config_key::rekeyAfterTime));
+    json.insert(frkn::config_key::rekeyTimeout, wgConfig.value(frkn::config_key::rekeyTimeout));
+    json.insert(frkn::config_key::rejectAfterTime, wgConfig.value(frkn::config_key::rejectAfterTime));
+    json.insert(frkn::config_key::keepaliveTimeout, wgConfig.value(frkn::config_key::keepaliveTimeout));
+    json.insert(frkn::config_key::maxHandshakeAttempts, wgConfig.value(frkn::config_key::maxHandshakeAttempts));
+  } else if (!wgConfig.value(frkn::config_key::junkPacketCount).isUndefined()
+             && !wgConfig.value(frkn::config_key::junkPacketMinSize).isUndefined()
+             && !wgConfig.value(frkn::config_key::junkPacketMaxSize).isUndefined()
+             && !wgConfig.value(frkn::config_key::initPacketJunkSize).isUndefined()
+             && !wgConfig.value(frkn::config_key::responsePacketJunkSize).isUndefined()
+             && !wgConfig.value(frkn::config_key::cookieReplyPacketJunkSize).isUndefined()
+             && !wgConfig.value(frkn::config_key::transportPacketJunkSize).isUndefined()
+             && !wgConfig.value(frkn::config_key::initPacketMagicHeader).isUndefined()
+             && !wgConfig.value(frkn::config_key::responsePacketMagicHeader).isUndefined()
+             && !wgConfig.value(frkn::config_key::underloadPacketMagicHeader).isUndefined()
+             && !wgConfig.value(frkn::config_key::transportPacketMagicHeader).isUndefined()) {
+    json.insert(frkn::config_key::junkPacketCount, wgConfig.value(frkn::config_key::junkPacketCount));
+    json.insert(frkn::config_key::junkPacketMinSize, wgConfig.value(frkn::config_key::junkPacketMinSize));
+    json.insert(frkn::config_key::junkPacketMaxSize, wgConfig.value(frkn::config_key::junkPacketMaxSize));
+    json.insert(frkn::config_key::initPacketJunkSize, wgConfig.value(frkn::config_key::initPacketJunkSize));
+    json.insert(frkn::config_key::responsePacketJunkSize, wgConfig.value(frkn::config_key::responsePacketJunkSize));
+    json.insert(frkn::config_key::cookieReplyPacketJunkSize, wgConfig.value(frkn::config_key::cookieReplyPacketJunkSize));
+    json.insert(frkn::config_key::transportPacketJunkSize, wgConfig.value(frkn::config_key::transportPacketJunkSize));
+    json.insert(frkn::config_key::initPacketMagicHeader, wgConfig.value(frkn::config_key::initPacketMagicHeader));
+    json.insert(frkn::config_key::responsePacketMagicHeader, wgConfig.value(frkn::config_key::responsePacketMagicHeader));
+    json.insert(frkn::config_key::underloadPacketMagicHeader, wgConfig.value(frkn::config_key::underloadPacketMagicHeader));
+    json.insert(frkn::config_key::transportPacketMagicHeader, wgConfig.value(frkn::config_key::transportPacketMagicHeader));
+    json.insert(frkn::config_key::specialJunk1, wgConfig.value(frkn::config_key::specialJunk1));
+    json.insert(frkn::config_key::specialJunk2, wgConfig.value(frkn::config_key::specialJunk2));
+    json.insert(frkn::config_key::specialJunk3, wgConfig.value(frkn::config_key::specialJunk3));
+    json.insert(frkn::config_key::specialJunk4, wgConfig.value(frkn::config_key::specialJunk4));
+    json.insert(frkn::config_key::specialJunk5, wgConfig.value(frkn::config_key::specialJunk5));
+    json.insert(frkn::config_key::randomTrailers, wgConfig.value(frkn::config_key::randomTrailers));
+    json.insert(frkn::config_key::disableCookies, wgConfig.value(frkn::config_key::disableCookies));
+    json.insert(frkn::config_key::headerProtectionKey, wgConfig.value(frkn::config_key::headerProtectionKey));
+    json.insert(frkn::config_key::contentPaddingAddition, wgConfig.value(frkn::config_key::contentPaddingAddition));
+    json.insert(frkn::config_key::rekeyAfterTime, wgConfig.value(frkn::config_key::rekeyAfterTime));
+    json.insert(frkn::config_key::rekeyTimeout, wgConfig.value(frkn::config_key::rekeyTimeout));
+    json.insert(frkn::config_key::rejectAfterTime, wgConfig.value(frkn::config_key::rejectAfterTime));
+    json.insert(frkn::config_key::keepaliveTimeout, wgConfig.value(frkn::config_key::keepaliveTimeout));
+    json.insert(frkn::config_key::maxHandshakeAttempts, wgConfig.value(frkn::config_key::maxHandshakeAttempts));
   }
 
   write(json);

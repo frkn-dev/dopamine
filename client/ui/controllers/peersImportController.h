@@ -15,10 +15,10 @@
 class ServersModel;
 class Settings;
 
-namespace amnezia::peers
+namespace frkn::peers
 {
 struct PoolCard;
-} // namespace amnezia::peers
+} // namespace frkn::peers
 
 // Peers plane → server list.
 //
@@ -92,6 +92,20 @@ public:
     // `peersReprovisionFailed` (report the original error, no loop here).
     bool reprovisionPeerRow(const int serverIndex, bool afterFailure);
 
+    // Re-announce the row's tunnel to the nodes of its pool (`POST /v1/peers/resync`).
+    //
+    // A failed handshake usually means the node that must serve the tunnel never
+    // applied the announcement: the api has the row and the client has the
+    // config, so nothing needs allocating — the message has to be repeated.
+    // `prepare` cannot do that (for a live peer it only returns the stored row),
+    // which is why this call exists.
+    //
+    // Ends in exactly one signal: `peersResynced` (the api re-sent at least one
+    // tunnel — dial again) or `peersResyncEmpty` (nothing to re-send, or the call
+    // failed — the caller falls back to reprovisionPeerRow). Returns false when
+    // the request was not even started (not a peer row, no device key).
+    bool resyncPeerRow(const int serverIndex);
+
     // Provision one pool (every protocol card it serves) through a single
     // `POST /v1/peers/prepare` and store each resulting tunnel under its card
     // id, without re-pointing the row at another variant.
@@ -102,6 +116,12 @@ public:
     // AWG on a pool that was only ever dialled over hysteria2 becomes testable
     // without the user connecting first.
     Q_INVOKABLE void provisionPool(const QString &subscriptionId, const QString &poolKey);
+
+    // Re-announce the tunnels this key already owns for `poolKey` (empty = every
+    // pool of the key). The speed test calls it before probing: a node that never
+    // applied the announcement answers nothing, and the pass would print the same
+    // "no answer" a blocked path produces.
+    Q_INVOKABLE void resyncPool(const QString &subscriptionId, const QString &poolKey = QString());
 
     // Rebuild the row's cached tunnel config for one of the card's endpoints:
     // every node carries its own server key and AWG obfuscation, so the address
@@ -136,12 +156,24 @@ signals:
     // no card of the pool could be prepared. Emitted from that call only.
     void poolProvisioned(const QString &subscriptionId, const QString &poolKey, bool ok, const QString &error);
 
+    // Completion of resyncPool(): `published` is how many tunnels the api
+    // re-announced (0 = nothing to re-send, or the request failed). Emitted from
+    // that call only.
+    void poolResynced(const QString &subscriptionId, const QString &poolKey, int published);
+
     // The row's pool was re-provisioned after a failed connect: the caller dials
     // the row again, once. Emitted only from reprovisionPeerRow().
     void peersReprovisioned(int serverIndex);
     // The same attempt failed again — report the original error, no further
     // retries (`ok` is false only for the reprovision request itself).
     void peersReprovisionFailed(int serverIndex, const QString &error);
+    // The api re-announced the row's tunnel (see resyncPeerRow): the caller dials
+    // the row again, once.
+    void peersResynced(int serverIndex);
+    // Nothing was re-announced — no live tunnel for this key, or the request
+    // failed. The caller falls back to a fresh provision; this is not an error
+    // the user sees.
+    void peersResyncEmpty(int serverIndex);
 
 private:
     // Cards the api handed out per subscription on the last refresh. `> 0`
@@ -157,7 +189,7 @@ private:
     // Connect-time check of a `client_config` row: the config is a function of
     // the card's payload, so a container built from an older payload is
     // rebuilt locally (no api, no peer slot) before the dial.
-    bool ensureClientConfigTunnel(const int serverIndex, const QJsonObject &row, const amnezia::peers::PoolCard &card);
+    bool ensureClientConfigTunnel(const int serverIndex, const QJsonObject &row, const frkn::peers::PoolCard &card);
 
     // (subscription_id, peer_id) pairs whose revocation must reach the api.
     void revokePeers(const QVector<QPair<QString, QString>> &peers);

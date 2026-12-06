@@ -83,6 +83,19 @@ public:
     int measuredCount() const;
     int targetCount() const;
     QString status() const { return m_status; }
+    // Node name for an address, exactly as the speed test shows it (api /status
+    // `label`, falling back to the hostname). The server card lists bare ips for
+    // the user to switch off, and without the name a bad node from the speed test
+    // cannot be matched to the address that has to be disabled.
+    //
+    // Fetches /status on first use, so the card works without running a test;
+    // returns "" until the answer lands (then `nodeNamesChanged` fires and the
+    // binding re-evaluates).
+    Q_INVOKABLE QString nodeNameFor(const QString &ip);
+    // Bumped whenever the name map changes; bindings read it to re-evaluate.
+    int nodeNamesRevision() const { return m_nodeNamesRevision; }
+    Q_PROPERTY(int nodeNamesRevision READ nodeNamesRevision NOTIFY nodeNamesChanged)
+
     QString buildTag() const { return m_buildTag; }
 
     // A handshake probe roams the peer endpoint on the server side, so a pass
@@ -106,6 +119,8 @@ signals:
     void runningChanged();
     void resultsChanged();
     void filtersChanged();
+    // The address→node-name map changed (a /status answer landed).
+    void nodeNamesChanged();
     void finished(const QString &report);
 
 private:
@@ -192,6 +207,12 @@ private:
     // pass once the config is stored.
     bool requestProvision(bool thenRun);
     void onPoolProvisioned(const QString &subscriptionId, const QString &poolKey, bool ok, const QString &error);
+    // Ask the api to re-announce this key's tunnels before the handshake pass.
+    // A node that missed the announcement answers nothing, and the pass would
+    // report the same "no answer" a blocked path produces — the one confusion
+    // this screen must not make. Runs at most once per pass.
+    bool requestResync();
+    void onPoolResynced(const QString &subscriptionId, const QString &poolKey, int published);
     // Handshake queue + speed pass after the target list is final.
     void beginMeasurement(bool includeSpeed);
     // Short tail of a subscription id, the same label the server list shows
@@ -227,6 +248,9 @@ private:
     // Peers plane, optional: only provisioning needs it.
     PeersImportController *m_peers = nullptr;
     bool m_provisionPending = false;
+    // One re-announcement per pass, before the handshake queue is filled.
+    bool m_resyncTried = false;
+    bool m_resyncPending = false;
     // One prepare per page/protocol selection: a pool the api refuses would
     // otherwise be asked again on every recollect.
     bool m_provisionTried = false;
@@ -244,6 +268,13 @@ private:
     QHash<QString, QString> m_nodePools;       // node address -> pool title as /status spells it
     QHash<QString, QString> m_nodeHostnames;   // node address -> node hostname as /status spells it
     bool m_benchMapFetched = false;
+    // When the /status map above was fetched: refetched after kBenchMapTtlMs so
+    // a renamed node label reaches a long-backgrounded app.
+    qint64 m_benchMapAtMs = 0;
+    // Guards a second /status request when the card asks for a name before the
+    // first answer arrived.
+    bool m_benchFetchInFlight = false;
+    int m_nodeNamesRevision = 0;
     QStringList m_allPools;
     QStringList m_allProtocols;
     QString m_poolFilter;
@@ -254,6 +285,15 @@ private:
     QNetworkAccessManager m_network;
     QNetworkReply *m_speedReply = nullptr;
     QElapsedTimer m_speedTimer;
+    // A transfer that neither finishes nor errors hangs the whole pass: the
+    // observed 1 MB read sat for 180 s on a node that stopped answering after
+    // the handshake. `setTransferTimeout` did not catch it, so the request gets
+    // an explicit abort deadline of its own.
+    QTimer m_speedWatchdog;
+    // When the current transfer passed the ramp-up window (`kRampUpBytes`), in ms
+    // from the start of the request. -1 = not reached yet. Everything before it
+    // is TCP slow start and the hoster's burst allowance, not the link.
+    qint64 m_rampElapsedMs = -1;
 
     int m_handshakeInFlight = 0;
     int m_speedIndex = 0;

@@ -67,13 +67,24 @@ PageType {
     // row (openedRow follows configRevision). When the card has no tunnel yet
     // — a peers card that was never connected — it is empty and the row below
     // stays hidden instead of opening an empty popup.
-    readonly property string routerConfigText: ApiConfigsController.serverConfigIniForIndex(root.openedRow)
+    // Both read through configRevision: an invokable call in a binding has no
+    // notifiable dependency, so the answer was frozen at page creation and a
+    // protocol switch (same row, different card) left the previous protocol's
+    // row on screen — an AWG card kept its INI row and never showed the
+    // hysteria2 link. Reading the revision first makes the binding re-run.
+    readonly property string routerConfigText: {
+        var revision = root.configRevision
+        return ApiConfigsController.serverConfigIniForIndex(root.openedRow)
+    }
 
     // A `client_config` card (hysteria2, vless) has no WireGuard INI to hand
     // out: the row used to build one from an empty xray payload and the popup
     // showed an Amnezia container dump nobody could import. What such a card
     // can offer is the protocol's own link, for another client that speaks it.
-    readonly property string connectionLinkText: PeersImportController.connectionLinkForRow(root.openedRow)
+    readonly property string connectionLinkText: {
+        var revision = root.configRevision
+        return PeersImportController.connectionLinkForRow(root.openedRow)
+    }
 
     // A peers pool serves one card per protocol; the row in the list names the
     // protocol in use and the switch lives here, on the card the gear opens.
@@ -779,7 +790,11 @@ PageType {
                 Layout.margins: 16
                 spacing: 0
 
-                visible: ServersModel.getProcessedServerData("nodeIps").length > 1
+                // Показываем и для одного адреса: раньше блок прятался, пока в
+                // пуле не два адреса, и карточка одиночного сервера не показывала
+                // ни пинг, ни статус доступности. Проба одного адреса работает
+                // так же, как у multi-IP: endpointHealthFor не смотрит на размер.
+                visible: ServersModel.getProcessedServerData("nodeIps").length >= 1
 
                 CaptionTextType {
                     Layout.fillWidth: true
@@ -843,28 +858,20 @@ PageType {
                         // с выбором юзера и позиции переключателей «плыли».
                         readonly property bool probeFailed: !userDisabled
                                                             && health.state === "unreachable"
-                        // Визуальное состояние: включён только если юзер не выключал
-                        // и проба не сказала «молчит»
-                        // Тумблер отражает ТОЛЬКО выбор юзера. Вердикт пробы —
-                        // это подпись, а не блокировка: иначе выключить адрес
-                        // было нельзя, тап запускал проверку вместо выключения.
-                        // Нет рукопожатия (или замера) — галочка выключена.
-                        // Это вердикт пробы, а не выбор юзера: в список выключенных
-                        // не пишем, при следующем замере галочка вернётся сама.
+                        // Визуальное состояние: тумблер отражает ТОЛЬКО выбор
+                        // юзера. Вердикт пробы — это подпись рядом («no
+                        // handshake»), а не блокировка: иначе мёртвый по мнению
+                        // пробы адрес выглядел выключенным и включить его было
+                        // нельзя, хотя юзер его не выключал.
                         // «Есть замер» — свежий или устаревший: устаревший тоже
                         // живой адрес, галочку из-за него гасить нельзя.
-                        readonly property bool hasValue: health.state === "ok" || health.rttLast >= 0
-                        // «Нет рукопожатия» — только когда проба реально стучалась
-                        // и не получила ответа. Пока идёт проверка или замера
-                        // ещё не было, адрес не считаем мёртвым.
-                        // «Нет рукопожатия» = замер был и он отрицательный —
-                        // свежий (state=unreachable) или из кэша (rtt -1).
-                        // Тумблер в этом состоянии выключен и неактивен: клиент
-                        // всё равно не пойдёт в этот адрес.
-                        readonly property bool noHandshake: !userDisabled
-                                                           && hasData
-                                                           && lastMs < 0
-                        readonly property bool addressEnabled: !userDisabled && !noHandshake
+                        // Адрес включён, пока юзер его не выключил. Пустой
+                        // `poolDisabledIps` = всё включено, то есть дефолт —
+                        // включённый тумблер. Вердикт пробы («unreachable»)
+                        // остаётся подписью в `statusText` и переключатель не
+                        // трогает: проба могла ошибиться, и запереть адрес в
+                        // выключенном состоянии было бы необратимо.
+                        readonly property bool addressEnabled: !userDisabled
 
                         readonly property bool inUse: ConnectionController.isConnected
                                                       && ConnectionController.currentEndpoint === modelData
@@ -954,6 +961,16 @@ PageType {
                             return inUse ? qsTr("in use") : qsTr("not measured yet")
                         }
 
+                        // The address alone does not say which node it is: the
+                        // user sees a bad row in the speed test and comes here to
+                        // switch that endpoint off, so the name the test showed
+                        // is printed next to the ip.
+                        readonly property string nodeName: {
+                            // Re-evaluate when the /status answer lands.
+                            var revision = ServerTestController.nodeNamesRevision
+                            return ServerTestController.nodeNameFor(modelData)
+                        }
+
                         SwitcherType {
                             id: endpointSwitch
 
@@ -963,7 +980,7 @@ PageType {
                             // прячем только сам тумблер
                             showIndicator: SettingsController.isEndpointTogglesAllowed
 
-                            text: modelData
+                            text: nodeName.length > 0 ? modelData + "  ·  " + nodeName : modelData
                             // пинги выключены в настройках — показываем точки, но
                             // структура строки та же (версия не «прыгает»)
                             descriptionText: SettingsController.isServerPingTextVisible ? statusText : dotText
@@ -975,9 +992,13 @@ PageType {
                             // отдаём только запись в настройки. checked ниже
                             // восстанавливается биндингом после записи.
                             checked: addressEnabled
-                            // выключено вердиктом пробы — руками не переключить;
-                            // при выключенной настройке тумблера нет вовсе
-                            enabled: SettingsController.isEndpointTogglesAllowed && !noHandshake
+                            // Вердикт пробы больше не блокирует переключатель:
+                            // он остаётся подписью. Тумблер доступен всегда,
+                            // когда настройка разрешает управлять адресами —
+                            // иначе включить «мёртвый» по мнению пробы адрес
+                            // нельзя, хотя проба могла ошибиться (адрес живой,
+                            // молчит только handshake с этого устройства).
+                            enabled: SettingsController.isEndpointTogglesAllowed
 
                             onToggled: function() {
 

@@ -63,8 +63,9 @@ QString DeviceIdentity::deviceUid()
         return stored;
     }
 
-    // Keychain-backed, so a reinstall on iOS finds it again. When the Keychain is
-    // wiped the api simply sees a new device — worse than a reset, never fatal.
+    // SecureQSettings keeps the peers/* keys in the Keychain (survives a
+    // reinstall); when both copies are gone the api simply sees a new device —
+    // worse than a reset, never fatal.
     const auto fresh = QUuid::createUuid().toString(QUuid::WithoutBraces);
     store().setValue(kDeviceUid, fresh);
     store().sync();

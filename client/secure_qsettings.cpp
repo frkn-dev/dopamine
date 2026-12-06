@@ -46,6 +46,28 @@ QVariant SecureQSettings::value(const QString &key, const QVariant &defaultValue
         return m_cache.value(key);
     }
 
+    // Device identity lives in the Keychain (survives a reinstall); the plist
+    // copy mirrors it for the case a Keychain read fails after an install.
+    if (isKeychainKey(key)) {
+        QVariant keychainValue = keyValuechain(key);
+        if (keychainValue.isValid() && !keychainValue.toString().isEmpty()) {
+            m_cache.insert(key, keychainValue);
+            return keychainValue;
+        }
+        // The plist copy below is the only place an upgrade from an older
+        // build still carries the identity: migrate it into the Keychain so
+        // the NEXT reinstall finds it there instead of minting a new device.
+        if (m_settings.contains(key)) {
+            QVariant retVal = m_settings.value(key);
+            if (retVal.isValid() && !retVal.toString().isEmpty()) {
+                setKeyValuechain(key, retVal);
+                m_cache.insert(key, retVal);
+                return retVal;
+            }
+        }
+        // fall through to the plist copy below
+    }
+
     if (!m_settings.contains(key))
         return defaultValue;
 
@@ -85,6 +107,17 @@ QVariant SecureQSettings::value(const QString &key, const QVariant &defaultValue
 void SecureQSettings::setValue(const QString &key, const QVariant &value)
 {
     QMutexLocker locker(&m_mutex);
+
+    if (isKeychainKey(key)) {
+        // Keychain first: it is the copy that survives a reinstall. The plist
+        // mirror keeps a readable fallback for a device whose Keychain read
+        // failed (and keeps the migration path: an older build still finds the
+        // value in the plist it always used).
+        setKeyValuechain(key, value);
+        m_settings.setValue(key, value);
+        m_cache.insert(key, value);
+        return;
+    }
 
     if (encryptionRequired() && encryptedKeys.contains(key)) {
         if (!getEncKey().isEmpty() && !getEncIv().isEmpty()) {
@@ -183,6 +216,43 @@ void SecureQSettings::clearSettings()
     QMutexLocker locker(&m_mutex);
     m_settings.clear();
     m_cache.clear();
+}
+
+bool SecureQSettings::isKeychainKey(const QString &key) const
+{
+    // The device identity: a fresh uuid per install must NOT be minted when the
+    // app container is wiped (reinstall/update) — the api counts tunnels per
+    // device uid, so a new uuid strands the old peers and burns the tunnel
+    // budget. The WireGuard keys belong to the same identity: a regenerated
+    // key makes every old peer unusable while it still counts.
+    static const QStringList keychainKeys {
+        QStringLiteral("peers/device_uid"),
+        QStringLiteral("peers/device_name"),
+        QStringLiteral("peers/wg_private_key"),
+        QStringLiteral("peers/wg_public_key"),
+    };
+    return keychainKeys.contains(key);
+}
+
+QVariant SecureQSettings::keyValuechain(const QString &key) const
+{
+    // The value travels as JSON text (a plain string in practice) — the same
+    // binary-blob channel the encryption key already uses, no new formats.
+    const QByteArray raw = getSecTag(key);
+    if (raw.isEmpty()) {
+        return {};
+    }
+    const QJsonDocument doc = QJsonDocument::fromJson(raw);
+    if (!doc.isObject()) {
+        return {};
+    }
+    return doc.object().value(QStringLiteral("v")).toVariant();
+}
+
+void SecureQSettings::setKeyValuechain(const QString &key, const QVariant &value) const
+{
+    const QJsonObject obj { { QStringLiteral("v"), QJsonValue::fromVariant(value) } };
+    setSecTag(key, QJsonDocument(obj).toJson(QJsonDocument::Compact));
 }
 
 QByteArray SecureQSettings::encryptText(const QByteArray &value) const

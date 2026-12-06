@@ -4,10 +4,10 @@
 #include <QObject>
 #include "containers/containers_defs.h"
 
-namespace amnezia {
+namespace frkn {
 namespace server {
-//QString getContainerName(amnezia::DockerContainer container);
-QString getDockerfileFolder(amnezia::DockerContainer container);
+//QString getContainerName(frkn::DockerContainer container);
+QString getDockerfileFolder(frkn::DockerContainer container);
 
 }
 }

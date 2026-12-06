@@ -16,7 +16,7 @@
 // The shard is a server-side detail: a card is handed out as `card_id`
 // ("<shard>:<pool>:<proto>") and echoed back when a tunnel is created, so no env
 // or raw plan name ever reaches the UI — only `planTitle` and `poolTranslation`.
-namespace amnezia::peers
+namespace frkn::peers
 {
 
 struct PoolNode
@@ -131,6 +131,17 @@ public:
     ErrorCode prepare(const QString &subscriptionId, const QString &deviceUid, const QString &publicKey,
                       const QString &deviceName, const QString &platform, const QStringList &pools,
                       QVector<PreparedPeer> &prepared, QVector<SkippedPool> &skipped);
+
+    // POST /v1/peers/resync: «the handshake failed, announce my tunnel again».
+    //
+    // The tunnel normally exists and the api has it; the node that must serve it
+    // never applied the announcement. `prepare` cannot repair that — for a live
+    // peer it only returns the stored row — so a failed connect asks for a
+    // re-announcement instead. `published` is how many tunnels were re-sent, and
+    // `peer_not_found` (404) means there is nothing to re-send: the caller then
+    // falls back to `prepare`, which allocates.
+    ErrorCode resync(const QString &subscriptionId, const QString &deviceUid, const QString &publicKey,
+                     const QStringList &pools, int &published);
     ErrorCode deletePeer(const QString &subscriptionId, const QString &peerId);
     ErrorCode renameDevice(const QString &subscriptionId, const QString &deviceId, const QString &name);
     ErrorCode deleteDevice(const QString &subscriptionId, const QString &deviceId);
@@ -147,6 +158,6 @@ private:
     QString m_lastError;
 };
 
-} // namespace amnezia::peers
+} // namespace frkn::peers
 
 #endif // PEERSCONTROLLER_H

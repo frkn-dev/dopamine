@@ -1,3 +1,4 @@
+#include "core/api/apiServiceTypes.h"
 #include "apiConfigsController.h"
 
 #include <algorithm>
@@ -173,11 +174,6 @@ namespace
         constexpr char isConnectEvent[] = "is_connect_event";
     }
 
-    namespace serviceType
-    {
-        constexpr char amneziaFree[] = "amnezia-free";
-        constexpr char amneziaPremium[] = "amnezia-premium";
-    }
 
     struct SubscriptionProductInfo
     {
@@ -1064,7 +1060,7 @@ bool ApiConfigsController::fillAvailableServices()
         QJsonArray services = data.value("services").toArray();
         for (int i = 0; i < services.size(); ++i) {
             QJsonObject service = services[i].toObject();
-            if (service.value(configKey::serviceType).toString() == serviceType::amneziaPremium) {
+            if (apiServiceTypes::isPremium(apiServiceTypes::planOrServiceType(service))) {
                 QJsonObject serviceInfo = service.value(configKey::serviceInfo).toObject();
                 QString formattedPrice = defaultPlanPrice;
                 if (!defaultPlanCurrency.isEmpty()) {
@@ -1096,7 +1092,7 @@ bool ApiConfigsController::importService()
     bool isIosOrMacOsNe = false;
 #endif
 
-    if (m_apiServicesModel->getSelectedServiceType() == serviceType::amneziaPremium) {
+    if (apiServiceTypes::isPremium(m_apiServicesModel->getSelectedServiceType())) {
         if (isIosOrMacOsNe) {
             importSerivceFromAppStore();
             return true;
@@ -1179,8 +1175,6 @@ bool ApiConfigsController::importSerivceFromAppStore()
 bool ApiConfigsController::restoreSerivceFromAppStore()
 {
 #if defined(Q_OS_IOS) || defined(MACOS_NE)
-    const QString premiumServiceType = QStringLiteral("amnezia-premium");
-
     if (!fillAvailableServices()) {
         qWarning().noquote() << "[IAP] Unable to fetch services list before restore";
         emit errorOccurred(ErrorCode::ApiServicesMissingError);
@@ -1196,7 +1190,7 @@ bool ApiConfigsController::restoreSerivceFromAppStore()
     bool premiumSelected = false;
     for (int i = 0; i < m_apiServicesModel->rowCount(); ++i) {
         m_apiServicesModel->setServiceIndex(i);
-        if (m_apiServicesModel->getSelectedServiceType() == premiumServiceType) {
+        if (apiServiceTypes::isPremium(m_apiServicesModel->getSelectedServiceType())) {
             premiumSelected = true;
             break;
         }
@@ -2914,8 +2908,8 @@ void ApiConfigsController::fetchSubscriptionFeed(const QString &subscriptionId,
                             (*configSlots)[index].ok = true;
                             *anySuccess = true;
                         }
-                    } else if (errorCode == amnezia::ErrorCode::ApiConfigDownloadError
-                               || errorCode == amnezia::ErrorCode::ApiConfigEmptyError) {
+                    } else if (errorCode == frkn::ErrorCode::ApiConfigDownloadError
+                               || errorCode == frkn::ErrorCode::ApiConfigEmptyError) {
                         // The shard still advertises a protocol the api has no
                         // config for (vless on a shard without xray). That is a
                         // property of the shard, not a broken subscription:

@@ -203,9 +203,9 @@ SubscriptionRow fetchSubscription(Settings &settings, const SubscriptionSource &
             settings.getGatewayEndpoint(source.isTestPurchase), settings.isDevGatewayEnv(source.isTestPurchase),
             apiDefs::requestTimeoutMsecs, false);
 
-    amnezia::peers::PeersController peers(gateway.get());
-    QVector<amnezia::peers::PoolCard> cards;
-    QVector<amnezia::peers::AccessInfo> access;
+    frkn::peers::PeersController peers(gateway.get());
+    QVector<frkn::peers::PoolCard> cards;
+    QVector<frkn::peers::AccessInfo> access;
     const auto code = peers.locations(source.id, cards, access);
     if (code == ErrorCode::NoError && !access.isEmpty()) {
         const auto &info = access.first();

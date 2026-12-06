@@ -89,6 +89,8 @@ public:
 
     Q_PROPERTY(int defaultIndex READ getDefaultServerIndex WRITE setDefaultServerIndex NOTIFY defaultServerIndexChanged)
     Q_PROPERTY(QString defaultServerName READ getDefaultServerName NOTIFY defaultServerNameChanged)
+    // Same title split as the server list: {"name": country, "kind": Premium/Super Duper/Selfhosted}
+    Q_PROPERTY(QVariantMap defaultServerTitleParts READ getDefaultServerTitleParts NOTIFY defaultServerNameChanged)
     Q_PROPERTY(QString defaultServerProtocolName READ getDefaultServerProtocolName NOTIFY defaultServerIndexChanged)
     Q_PROPERTY(QString defaultServerDefaultContainerName READ getDefaultServerDefaultContainerName NOTIFY defaultServerDefaultContainerChanged)
     Q_PROPERTY(QString defaultServerDescriptionCollapsed READ getDefaultServerDescriptionCollapsed NOTIFY defaultServerDefaultContainerChanged)
@@ -122,6 +124,7 @@ public slots:
     void setDefaultServerIndex(const int index);
     const int getDefaultServerIndex();
     const QString getDefaultServerName();
+    QVariantMap getDefaultServerTitleParts() const;
     const QString getDefaultServerProtocolName();
     const QString getDefaultServerDescriptionCollapsed();
     const QString getDefaultServerImagePathCollapsed();

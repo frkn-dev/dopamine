@@ -104,7 +104,7 @@ PageType {
 
         function onUnknownFormatDetected(rawInput) {
             PageController.busyOff()
-            PageController.showErrorMessage(qsTr("Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard/Amnezia config"))
+            PageController.showErrorMessage(qsTr("Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard config"))
         }
     }
 
@@ -258,7 +258,7 @@ PageType {
                 Layout.bottomMargin: 24
 
                 text: root.tvLayout ? qsTr("Press OK to type a frkn:// link or an activation key")
-                                    : qsTr("Insert a key or a WireGuard/Amnezia config, add a file, or scan the QR-code")
+                                    : qsTr("Insert a key or a WireGuard config, add a file, or scan the QR-code")
             }
 
             TextFieldWithHeaderType {

@@ -22,17 +22,17 @@ static const QString tunName = "tun2";
 
 XrayProtocol::XrayProtocol(const QJsonObject &configuration, QObject *parent) : VpnProtocol(configuration, parent)
 {
-    m_vpnGateway = amnezia::protocols::xray::defaultLocalAddr;
-    m_vpnLocalAddress = amnezia::protocols::xray::defaultLocalAddr;
+    m_vpnGateway = frkn::protocols::xray::defaultLocalAddr;
+    m_vpnLocalAddress = frkn::protocols::xray::defaultLocalAddr;
     m_routeGateway = NetworkUtilities::getGatewayAndIface().first;
 
-    m_routeMode = static_cast<Settings::RouteMode>(configuration.value(amnezia::config_key::splitTunnelType).toInt());
-    m_remoteAddress = NetworkUtilities::getIPAddress(m_rawConfig.value(amnezia::config_key::hostName).toString());
+    m_routeMode = static_cast<Settings::RouteMode>(configuration.value(frkn::config_key::splitTunnelType).toInt());
+    m_remoteAddress = NetworkUtilities::getIPAddress(m_rawConfig.value(frkn::config_key::hostName).toString());
 
-    const QString primaryDns = configuration.value(amnezia::config_key::dns1).toString();
+    const QString primaryDns = configuration.value(frkn::config_key::dns1).toString();
     m_dnsServers.push_back(QHostAddress(primaryDns));
-    if (primaryDns != amnezia::protocols::dns::amneziaDnsIp) {
-        const QString secondaryDns = configuration.value(amnezia::config_key::dns2).toString();
+    if (primaryDns != frkn::protocols::dns::amneziaDnsIp) {
+        const QString secondaryDns = configuration.value(frkn::config_key::dns2).toString();
         m_dnsServers.push_back(QHostAddress(secondaryDns));
     }
 
@@ -124,7 +124,7 @@ ErrorCode XrayProtocol::startTun2Socks()
     m_tun2socksProcess->setProgram(PermittedProcess::Tun2Socks);
     // the socks inbound port is chosen per-connect (random, see
     // vpnConfigurationController) — read it back from the config
-    int localProxyPort = QString(amnezia::protocols::xray::defaultLocalProxyPort).toInt();
+    int localProxyPort = QString(frkn::protocols::xray::defaultLocalProxyPort).toInt();
     const QJsonArray inbounds = m_xrayConfig.value(QStringLiteral("inbounds")).toArray();
     if (!inbounds.isEmpty()) {
         const int port = inbounds.first().toObject().value(QStringLiteral("port")).toInt();
@@ -178,7 +178,7 @@ ErrorCode XrayProtocol::setupRouting() {
 #ifdef Q_OS_WIN
         const int inetAdapterIndex = NetworkUtilities::AdapterIndexTo(QHostAddress(m_remoteAddress));
 #endif
-        auto createTun = iface->createTun(tunName, amnezia::protocols::xray::defaultLocalAddr);
+        auto createTun = iface->createTun(tunName, frkn::protocols::xray::defaultLocalAddr);
         if (!createTun.waitForFinished() || !createTun.returnValue()) {
             qCritical() << "Failed to assign IP address for TUN";
             return ErrorCode::InternalError;

@@ -38,6 +38,9 @@ public slots:
 
     QJsonObject getSelectedServiceInfo();
     QString getSelectedServiceType();
+    // QML asks this instead of comparing the raw service_type token, which is
+    // obfuscated in the binary (see core/api/apiServiceTypes.h).
+    bool isSelectedServicePremium();
     QString getSelectedServiceProtocol();
     QString getSelectedServiceName();
     QJsonArray getSelectedServiceCountries();

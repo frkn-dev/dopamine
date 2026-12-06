@@ -21,7 +21,7 @@
 #include "protocols/android_vpnprotocol.h"
 #endif
 
-using namespace amnezia;
+using namespace frkn;
 
 class VpnConnection : public QObject
 {
@@ -55,7 +55,7 @@ public slots:
 signals:
     void bytesChanged(quint64 receivedBytes, quint64 sentBytes);
     void connectionStateChanged(Vpn::ConnectionState state);
-    void vpnProtocolError(amnezia::ErrorCode error);
+    void vpnProtocolError(frkn::ErrorCode error);
 
     void serviceIsNotReady();
 

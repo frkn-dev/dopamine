@@ -3,6 +3,7 @@
 #include <QJsonObject>
 
 #include "logger.h"
+#include "core/api/apiServiceTypes.h"
 #include "protocols/protocols_defs.h"
 
 namespace
@@ -38,11 +39,6 @@ namespace
         constexpr char endDate[] = "end_date";
     }
 
-    namespace serviceType
-    {
-        constexpr char amneziaFree[] = "amnezia-free";
-        constexpr char amneziaPremium[] = "amnezia-premium";
-    }
 }
 
 ApiServicesModel::ApiServicesModel(QObject *parent) : QAbstractListModel(parent)
@@ -70,9 +66,9 @@ QVariant ApiServicesModel::data(const QModelIndex &index, int role) const
     }
     case CardDescriptionRole: {
         auto speed = apiServiceData.serviceInfo.speed;
-        if (serviceType == serviceType::amneziaPremium) {
+        if (apiServiceTypes::isPremium(serviceType)) {
             return apiServiceData.serviceInfo.cardDescription.arg(speed);
-        } else if (serviceType == serviceType::amneziaFree) {
+        } else if (apiServiceTypes::isFree(serviceType)) {
             QString description = apiServiceData.serviceInfo.cardDescription;
             if (!isServiceAvailable) {
                 description += tr("<p><a style=\"color: #EB5757;\">Not available in your region. If you have VPN enabled, disable it, "
@@ -85,7 +81,7 @@ QVariant ApiServicesModel::data(const QModelIndex &index, int role) const
         return apiServiceData.serviceInfo.description;
     }
     case IsServiceAvailableRole: {
-        if (serviceType == serviceType::amneziaFree) {
+        if (apiServiceTypes::isFree(serviceType)) {
             if (!isServiceAvailable) {
                 return false;
             }
@@ -119,9 +115,9 @@ QVariant ApiServicesModel::data(const QModelIndex &index, int role) const
         return QDateTime::fromString(apiServiceData.subscription.endDate, Qt::ISODate).toLocalTime().toString("d MMM yyyy");
     }
     case OrderRole: {
-        if (serviceType == serviceType::amneziaPremium) {
+        if (apiServiceTypes::isPremium(serviceType)) {
             return 0;
-        } else if (serviceType == serviceType::amneziaFree) {
+        } else if (apiServiceTypes::isFree(serviceType)) {
             return 1;
         }
     }
@@ -163,7 +159,7 @@ void ApiServicesModel::setServiceIndex(const int index)
 void ApiServicesModel::updateServicePrice(const QString &price)
 {
     for (int i = 0; i < m_services.size(); ++i) {
-        if (m_services.at(i).type == serviceType::amneziaPremium) {
+        if (apiServiceTypes::isPremium(m_services.at(i).type)) {
             m_services[i].serviceInfo.price = price;
             const QModelIndex modelIndex = createIndex(i, 0);
             emit dataChanged(modelIndex, modelIndex, { PriceRole });
@@ -182,6 +178,11 @@ QString ApiServicesModel::getSelectedServiceType()
 {
     auto service = m_services.at(m_selectedServiceIndex);
     return service.type;
+}
+
+bool ApiServicesModel::isSelectedServicePremium()
+{
+    return apiServiceTypes::isPremium(getSelectedServiceType());
 }
 
 QString ApiServicesModel::getSelectedServiceProtocol()
@@ -248,7 +249,9 @@ QHash<int, QByteArray> ApiServicesModel::roleNames() const
 ApiServicesModel::ApiServicesData ApiServicesModel::getApiServicesData(const QJsonObject &data)
 {
     auto serviceInfo = data.value(configKey::serviceInfo).toObject();
-    auto serviceType = data.value(configKey::serviceType).toString();
+    // `plan` is the current name of the product; `service_type` is the
+    // historical token older servers still send.
+    auto serviceType = apiServiceTypes::planOrServiceType(data);
     auto serviceProtocol = data.value(configKey::serviceProtocol).toString();
     auto availableCountries = data.value(configKey::availableCountries).toArray();
     auto serviceDescription = data.value(configKey::serviceDescription).toObject();

@@ -2,6 +2,7 @@
 #include <QNetworkInformation>
 #include "connectionController.h"
 
+#include "core/errorstrings.h"
 #include "ui/models/node_endpoints.h"
 
 #include <QDateTime>
@@ -719,12 +720,34 @@ void ConnectionController::setPeersImportController(PeersImportController *peers
                 m_peersPendingCardId.clear();
                 qWarning() << "[PEERS] cannot prepare the tunnel:" << httpStatus << error;
                 m_isConnectionInProgress = false;
-                // 409 `peers_limit`: this device already holds the maximum number
-                // of tunnels, so no new peer can be created. The api rejects the
-                // creation explicitly — say so instead of a generic download error.
-                if (httpStatus == 409 || error.contains(QLatin1String("peers_limit"))) {
+                // The api wraps every failure in {status, message, response} and
+                // names the reason in `response.error`. A 409 alone cannot say
+                // which cap was hit, and they need different words: this
+                // device's tunnel count, the subscription's device slots (stale
+                // rows left by reinstalls), or a support block.
+                const QString reason = apiFailureReason(error);
+                if (reason == QLatin1String("peers_limit")) {
                     m_connectionStateText = tr("This device already has the maximum number of tunnels");
                     emit connectionErrorOccurred(ErrorCode::ApiPeersLimitError);
+                    emit connectionStateChanged();
+                    return;
+                }
+                if (reason == QLatin1String("devices_limit")) {
+                    m_connectionStateText =
+                            tr("Too many devices on this subscription. Remove an old device in your account and try again");
+                    emit connectionErrorOccurred(ErrorCode::ApiDevicesLimitError);
+                    emit connectionStateChanged();
+                    return;
+                }
+                if (reason == QLatin1String("subscription_blocked")) {
+                    m_connectionStateText = tr("This subscription is blocked. Please contact support");
+                    emit connectionErrorOccurred(ErrorCode::ApiSubscriptionBlockedError);
+                    emit connectionStateChanged();
+                    return;
+                }
+                if (reason == QLatin1String("no_subscription")) {
+                    m_connectionStateText = tr("Subscription not found. Re-add it in the app");
+                    emit connectionErrorOccurred(ErrorCode::ApiNotFoundError);
                     emit connectionStateChanged();
                     return;
                 }

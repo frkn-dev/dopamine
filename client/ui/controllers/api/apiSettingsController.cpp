@@ -1,3 +1,4 @@
+#include "core/api/apiServiceTypes.h"
 #include "apiSettingsController.h"
 
 #include "core/api/apiUtils.h"
@@ -62,10 +63,10 @@ bool ApiSettingsController::getAccountInfo(bool reload, bool forceRefresh)
         localAccountInfo[apiDefs::key::supportedProtocols] = apiConfig.value(apiDefs::key::supportedProtocols).toArray();
 
         QString serviceType = apiConfig.value(configKey::serviceType).toString();
-        if (serviceType == "amnezia-free") {
+        if (apiServiceTypes::isFree(serviceType)) {
             localAccountInfo[apiDefs::key::subscriptionDescription] = "FRKN Free subscription";
-        } else if (serviceType == "amnezia-premium") {
-            localAccountInfo[apiDefs::key::subscriptionDescription] = "FRKN Premium subscription";
+        } else if (apiServiceTypes::isPremium(serviceType)) {
+            localAccountInfo[apiDefs::key::subscriptionDescription] = "FRKN subscription";
         } else if (serviceType == "external-premium") {
             localAccountInfo[apiDefs::key::subscriptionDescription] = "External Premium subscription";
         } else {

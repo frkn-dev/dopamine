@@ -7,7 +7,7 @@
 
 #include "core/controllers/peersController.h"
 
-namespace amnezia::peers
+namespace frkn::peers
 {
 
 // Builds the tunnel config of one peer from what the api handed out.
@@ -86,6 +86,6 @@ QString payloadFingerprint(const QVector<PoolNode> &nodes);
 // `nodes` of one `peerVariants` entry).
 QString payloadFingerprint(const QJsonArray &nodeJson);
 
-} // namespace amnezia::peers
+} // namespace frkn::peers
 
 #endif // PEERCONFIGBUILDER_H

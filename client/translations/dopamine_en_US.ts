@@ -76,16 +76,16 @@
 <context>
     <name>ApiConfigsController</name>
     <message>
-        <location filename="../ui/controllers/api/apiConfigsController.cpp" line="+1173"/>
-        <location line="+238"/>
+        <location filename="../ui/controllers/api/apiConfigsController.cpp" line="+1170"/>
+        <location line="+236"/>
         <location line="+25"/>
-        <location line="+378"/>
+        <location line="+415"/>
         <location line="+102"/>
         <source>%1 installed successfully.</source>
         <translation>%1 installed successfully.</translation>
     </message>
     <message>
-        <location line="-617"/>
+        <location line="-654"/>
         <source>Subscription restored successfully.</source>
         <translation>Subscription restored successfully.</translation>
     </message>
@@ -102,7 +102,7 @@
         <translation>Successfully changed the country of connection to %1</translation>
     </message>
     <message>
-        <location line="+212"/>
+        <location line="+249"/>
         <source>Shared connection</source>
         <translation>Shared connection</translation>
     </message>
@@ -110,7 +110,7 @@
 <context>
     <name>ApiServicesModel</name>
     <message>
-        <location filename="../ui/models/api/apiServicesModel.cpp" line="+78"/>
+        <location filename="../ui/models/api/apiServicesModel.cpp" line="+74"/>
         <source>&lt;p&gt;&lt;a style=&quot;color: #EB5757;&quot;&gt;Not available in your region. If you have VPN enabled, disable it, return to the previous screen, and try again.&lt;/a&gt;</source>
         <translation>&lt;p&gt;&lt;a style=&quot;color: #EB5757;&quot;&gt;Not available in your region. If you have VPN enabled, disable it, return to the previous screen, and try again.&lt;/a&gt;</translation>
     </message>
@@ -172,11 +172,11 @@
 <context>
     <name>ConnectionController</name>
     <message>
-        <location filename="../ui/controllers/connectionController.h" line="+354"/>
-        <location filename="../ui/controllers/connectionController.cpp" line="+322"/>
-        <location line="+435"/>
-        <location line="+1042"/>
-        <location line="+642"/>
+        <location filename="../ui/controllers/connectionController.h" line="+369"/>
+        <location filename="../ui/controllers/connectionController.cpp" line="+325"/>
+        <location line="+1535"/>
+        <location line="+268"/>
+        <location line="+421"/>
         <location line="+26"/>
         <location line="+47"/>
         <location line="+10"/>
@@ -190,19 +190,21 @@
         <translation>Connect</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/connectionController.cpp" line="-2159"/>
-        <location line="+1107"/>
-        <location line="+144"/>
-        <location line="+44"/>
+        <location filename="../ui/controllers/connectionController.cpp" line="-2235"/>
+        <location line="+1136"/>
+        <location line="+148"/>
+        <location line="+19"/>
+        <location line="+36"/>
+        <location line="+32"/>
         <location line="+20"/>
         <location line="+720"/>
         <source>Connecting...</source>
         <translation>Connecting...</translation>
     </message>
     <message>
-        <location line="-2144"/>
-        <location line="+1282"/>
-        <location line="+867"/>
+        <location line="-2249"/>
+        <location line="+1340"/>
+        <location line="+914"/>
         <source>Connected</source>
         <translation>Connected</translation>
     </message>
@@ -223,7 +225,7 @@ for the best server...</source>
 for the best server...</translation>
     </message>
     <message>
-        <location line="-2349"/>
+        <location line="-2454"/>
         <location line="+11"/>
         <source>Connected — no internet</source>
         <translation>Connected — no internet</translation>
@@ -234,13 +236,13 @@ for the best server...</translation>
         <translation>Reconnecting…</translation>
     </message>
     <message>
-        <location line="+152"/>
+        <location line="+155"/>
         <source>This device already has the maximum number of tunnels</source>
         <translation>This device already has the maximum number of tunnels</translation>
     </message>
     <message>
-        <location line="+11"/>
-        <location line="+258"/>
+        <location line="+30"/>
+        <location line="+273"/>
         <source>Could not prepare the tunnel</source>
         <translation>Could not prepare the tunnel</translation>
     </message>
@@ -256,7 +258,7 @@ for the best server...</translation>
     </message>
     <message>
         <location line="+293"/>
-        <location line="+226"/>
+        <location line="+247"/>
         <source>All addresses are turned off</source>
         <translation>All addresses are turned off</translation>
     </message>
@@ -276,10 +278,10 @@ for the best server...</translation>
         <translation>Connecting…</translation>
     </message>
     <message>
-        <location line="-842"/>
+        <location line="-863"/>
         <location line="+118"/>
-        <location line="+912"/>
-        <location line="+264"/>
+        <location line="+933"/>
+        <location line="+311"/>
         <location line="+598"/>
         <location line="+9"/>
         <location line="+30"/>
@@ -301,6 +303,21 @@ the best server…</translation>
     <message>
         <source>Settings updated successfully</source>
         <translation type="vanished">Settings updated successfully</translation>
+    </message>
+    <message>
+        <location line="-2279"/>
+        <source>Too many devices on this subscription. Remove an old device in your account and try again</source>
+        <translation>Too many devices on this subscription. Remove an old device in your account and try again</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>This subscription is blocked. Please contact support</source>
+        <translation>This subscription is blocked. Please contact support</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Subscription not found. Re-add it in the app</source>
+        <translation>Subscription not found. Re-add it in the app</translation>
     </message>
 </context>
 <context>
@@ -377,18 +394,23 @@ the best server…</translation>
 <context>
     <name>CoreController</name>
     <message>
-        <location filename="../core/controllers/coreController.cpp" line="+215"/>
-        <location line="+18"/>
+        <location filename="../core/controllers/coreController.cpp" line="+221"/>
+        <location line="+43"/>
         <source>Could not load servers (%1)</source>
         <translation>Could not load servers (%1)</translation>
     </message>
     <message>
-        <location line="-19"/>
+        <location line="-44"/>
         <source>Part of the servers did not refresh (%1)</source>
         <translation>Part of the servers did not refresh (%1)</translation>
     </message>
     <message>
-        <location line="+82"/>
+        <location line="+21"/>
+        <source>No servers for this subscription: the plan is not active, its traffic is used up, or no server is assigned to it yet.</source>
+        <translation>No servers for this subscription: the plan is not active, its traffic is used up, or no server is assigned to it yet.</translation>
+    </message>
+    <message>
+        <location line="+102"/>
         <source>Imported %1 configurations</source>
         <translation>Imported %1 configurations</translation>
     </message>
@@ -739,7 +761,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Dev gateway enabled</translation>
     </message>
     <message>
-        <location line="+222"/>
+        <location line="+252"/>
         <source>ms</source>
         <translation>ms</translation>
     </message>
@@ -752,7 +774,7 @@ Already installed containers were found on the server. All installed containers 
         <translation type="vanished">VPN protocol</translation>
     </message>
     <message>
-        <location line="-72"/>
+        <location line="-99"/>
         <source>Auto-select</source>
         <translation>Auto-select</translation>
     </message>
@@ -1524,17 +1546,17 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>PageServerTest</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageServerTest.qml" line="+611"/>
+        <location filename="../ui/qml/Pages2/PageServerTest.qml" line="+620"/>
         <source>Preparing the protocol, then the test starts</source>
         <translation>Preparing the protocol, then the test starts</translation>
     </message>
     <message>
-        <location line="+105"/>
+        <location line="+108"/>
         <source>speed only</source>
         <translation>speed only</translation>
     </message>
     <message>
-        <location line="-616"/>
+        <location line="-625"/>
         <source>no DNS</source>
         <translation>no DNS</translation>
     </message>
@@ -1569,44 +1591,44 @@ Already installed containers were found on the server. All installed containers 
         <translation>failed</translation>
     </message>
     <message>
-        <location line="+41"/>
-        <source>Great for 8K on several devices</source>
-        <translation>Great for 8K on several devices</translation>
+        <location line="+47"/>
+        <source>4K multi</source>
+        <translation>4K multi</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Great for 8K video</source>
-        <translation>Great for 8K video</translation>
+        <source>4K</source>
+        <translation>4K</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Great for 4K on several devices</source>
-        <translation>Great for 4K on several devices</translation>
+        <source>Good 4K</source>
+        <translation>Good 4K</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Great for 4K video</source>
-        <translation>Great for 4K video</translation>
+        <source>HD</source>
+        <translation>HD</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Good for 4K video</source>
-        <translation>Good for 4K video</translation>
+        <source>Good HD</source>
+        <translation>Good HD</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Great for HD video</source>
-        <translation>Great for HD video</translation>
+        <source>Calls</source>
+        <translation>Calls</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Good for HD video</source>
-        <translation>Good for HD video</translation>
+        <source>Web</source>
+        <translation>Web</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Web and messengers only</source>
-        <translation>Web and messengers only</translation>
+        <source>Weak</source>
+        <translation>Weak</translation>
     </message>
     <message>
         <location line="+6"/>
@@ -1614,18 +1636,18 @@ Already installed containers were found on the server. All installed containers 
         <translation>gaming</translation>
     </message>
     <message>
-        <location line="-20"/>
+        <location line="-24"/>
         <source>Unstable: messaging only</source>
         <translation>Unstable: messaging only</translation>
     </message>
     <message>
-        <location line="+18"/>
-        <source>high latency</source>
-        <translation>high latency</translation>
+        <location line="+22"/>
+        <source>lag</source>
+        <translation>lag</translation>
     </message>
     <message>
         <location line="+180"/>
-        <location filename="../ui/controllers/serverTestController.cpp" line="+362"/>
+        <location filename="../ui/controllers/serverTestController.cpp" line="+397"/>
         <source>Speed Test</source>
         <translation>Speed Test</translation>
     </message>
@@ -1645,7 +1667,12 @@ Already installed containers were found on the server. All installed containers 
         <translation>%1 of %2 measured</translation>
     </message>
     <message>
-        <location line="+227"/>
+        <location line="+29"/>
+        <source>Stopped: the app went to the background, and iOS pauses it mid-test - keep this screen open and measure again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+239"/>
         <source>Stop</source>
         <translation>Stop</translation>
     </message>
@@ -1660,7 +1687,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Measure</translation>
     </message>
     <message>
-        <location line="-215"/>
+        <location line="-256"/>
         <source>This subscription has no pooled nodes to test</source>
         <translation>This subscription has no pooled nodes to test</translation>
     </message>
@@ -1675,7 +1702,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Stopped: the tunnel came up, so speed was not measured - disconnect and measure again</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+6"/>
         <source>Disconnect first: with the tunnel up every probe goes through the exit</source>
         <translation>Disconnect first: with the tunnel up every probe goes through the exit</translation>
     </message>
@@ -1690,18 +1717,19 @@ Already installed containers were found on the server. All installed containers 
         <translation>%1 ms</translation>
     </message>
     <message>
-        <location line="-2"/>
+        <location line="-636"/>
+        <location line="+634"/>
         <source>no answer</source>
         <translation>no answer</translation>
     </message>
     <message>
-        <location line="-630"/>
+        <location line="-642"/>
         <source>Subscription</source>
         <translation>Subscription</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+603"/>
+        <location line="+615"/>
         <source>Subscription %1</source>
         <translation>Subscription %1</translation>
     </message>
@@ -1726,7 +1754,7 @@ Already installed containers were found on the server. All installed containers 
         <translation type="obsolete">Mbps</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+63"/>
         <source>not measured</source>
         <translation>not measured</translation>
     </message>
@@ -2372,7 +2400,7 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>PageSettingsApiServerInfo</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="+150"/>
+        <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="+161"/>
         <source>Servers reloaded</source>
         <translation>Servers reloaded</translation>
     </message>
@@ -2382,7 +2410,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Failed to reload servers</translation>
     </message>
     <message>
-        <location line="-119"/>
+        <location line="-130"/>
         <source>Subscription Status</source>
         <translation>Subscription Status</translation>
     </message>
@@ -2403,7 +2431,7 @@ Already installed containers were found on the server. All installed containers 
         <translation type="vanished">Cannot change protocol during active connection</translation>
     </message>
     <message>
-        <location line="+413"/>
+        <location line="+424"/>
         <source>Configurations have been updated for some countries. Download and install the updated configuration files</source>
         <translation>Configurations have been updated for some countries. Download and install the updated configuration files</translation>
     </message>
@@ -2429,7 +2457,7 @@ Already installed containers were found on the server. All installed containers 
         <translation type="vanished">Subscription Key</translation>
     </message>
     <message>
-        <location line="+466"/>
+        <location line="+476"/>
         <source>Configuration Files</source>
         <translation>Configuration Files</translation>
     </message>
@@ -2503,12 +2531,12 @@ Already installed containers were found on the server. All installed containers 
         <translation>Copied</translation>
     </message>
     <message>
-        <location line="-301"/>
+        <location line="-315"/>
         <source>checking…</source>
         <translation>checking…</translation>
     </message>
     <message>
-        <location line="+120"/>
+        <location line="+134"/>
         <source>Connection Link</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2586,7 +2614,7 @@ Already installed containers were found on the server. All installed containers 
         <translation type="vanished">Cannot remove server during active connection</translation>
     </message>
     <message>
-        <location line="-659"/>
+        <location line="-669"/>
         <source>Technical information</source>
         <translation>Technical information</translation>
     </message>
@@ -2656,7 +2684,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Report copied</translation>
     </message>
     <message>
-        <location line="+188"/>
+        <location line="+192"/>
         <source>VPN is on — turn it off to check all addresses. Address changes apply after you reconnect.</source>
         <translation>VPN is on — turn it off to check all addresses. Address changes apply after you reconnect.</translation>
     </message>
@@ -2666,7 +2694,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Pool addresses — all of them are used by default. Turn off the ones your operator blocks.</translation>
     </message>
     <message>
-        <location line="+75"/>
+        <location line="+67"/>
         <source>off</source>
         <translation>off</translation>
     </message>
@@ -2691,8 +2719,8 @@ Already installed containers were found on the server. All installed containers 
         <translation> ms · cached · in use</translation>
     </message>
     <message>
-        <location line="-539"/>
-        <location line="+559"/>
+        <location line="-535"/>
+        <location line="+555"/>
         <location line="+2"/>
         <source>in use</source>
         <translation>in use</translation>
@@ -2703,7 +2731,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>unreachable</translation>
     </message>
     <message>
-        <location line="+105"/>
+        <location line="+119"/>
         <source>Speed</source>
         <translation>Speed</translation>
     </message>
@@ -2718,7 +2746,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Copy technical information</translation>
     </message>
     <message>
-        <location line="-803"/>
+        <location line="-813"/>
         <source>Version</source>
         <translation>Version</translation>
     </message>
@@ -2798,7 +2826,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Same JSON as Send — paste it wherever you need</translation>
     </message>
     <message>
-        <location line="+197"/>
+        <location line="+201"/>
         <source>VPN is on — turn it off to check all addresses.</source>
         <translation>VPN is on — turn it off to check all addresses.</translation>
     </message>
@@ -2808,7 +2836,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Pool addresses — all of them are used by default.</translation>
     </message>
     <message>
-        <location line="+77"/>
+        <location line="+69"/>
         <location line="+35"/>
         <source>checking… · —</source>
         <translation>checking… · —</translation>
@@ -2856,7 +2884,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>unreachable · cached</translation>
     </message>
     <message>
-        <location line="+66"/>
+        <location line="+80"/>
         <source>Saved — applies after you reconnect the VPN</source>
         <translation>Saved — applies after you reconnect the VPN</translation>
     </message>
@@ -2887,7 +2915,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>A link for this server only, not the whole subscription</translation>
     </message>
     <message>
-        <location line="-658"/>
+        <location line="-668"/>
         <source>DNS (overridden)</source>
         <translation>DNS (overridden)</translation>
     </message>
@@ -4760,8 +4788,8 @@ Can&apos;t be disabled for current server</translation>
     </message>
     <message>
         <location line="+29"/>
-        <source>Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard/Amnezia config</source>
-        <translation type="unfinished">Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard/Amnezia config</translation>
+        <source>Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard config</source>
+        <translation type="unfinished">Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard config</translation>
     </message>
 </context>
 <context>
@@ -4855,8 +4883,8 @@ Can&apos;t be disabled for current server</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Insert a key or a WireGuard/Amnezia config, add a file, or scan the QR-code</source>
-        <translation>Insert a key or a WireGuard/Amnezia config, add a file, or scan the QR-code</translation>
+        <source>Insert a key or a WireGuard config, add a file, or scan the QR-code</source>
+        <translation>Insert a key or a WireGuard config, add a file, or scan the QR-code</translation>
     </message>
     <message>
         <source>Key or config</source>
@@ -4997,8 +5025,8 @@ Can&apos;t be disabled for current server</translation>
     </message>
     <message>
         <location line="-593"/>
-        <source>Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard/Amnezia config</source>
-        <translation>Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard/Amnezia config</translation>
+        <source>Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard config</source>
+        <translation>Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard config</translation>
     </message>
 </context>
 <context>
@@ -5791,7 +5819,7 @@ Can&apos;t be disabled for current server</translation>
         <translation>ChatGPT, Claude, Gemini, Perplexity, DeepSeek, Grok</translation>
     </message>
     <message>
-        <location filename="../core/errorstrings.cpp" line="+84"/>
+        <location filename="../core/errorstrings.cpp" line="+108"/>
         <source>The server did not respond in time. Try another server, or open the server card and tap Reload API config.</source>
         <translation>The server did not respond in time. Try another server, or open the server card and tap Reload API config.</translation>
     </message>
@@ -5949,7 +5977,7 @@ Can&apos;t be disabled for current server</translation>
         <translation>Can&apos;t find the colon separator between hostname and port</translation>
     </message>
     <message>
-        <location filename="../core/errorstrings.cpp" line="-73"/>
+        <location filename="../core/errorstrings.cpp" line="-79"/>
         <source>No error</source>
         <translation>No error</translation>
     </message>
@@ -6207,10 +6235,10 @@ Can&apos;t be disabled for current server</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Your FRKN Premium subscription has expired.
+        <source>Your FRKN subscription has expired.
  Please check your email for renewal instructions.
  If you haven&apos;t received an email, please contact our support.</source>
-        <translation>Your FRKN Premium subscription has expired.
+        <translation>Your FRKN subscription has expired.
  Please check your email for renewal instructions.
  If you haven&apos;t received an email, please contact our support.</translation>
     </message>
@@ -6230,7 +6258,7 @@ Can&apos;t be disabled for current server</translation>
         <translation>This device already has the maximum number of tunnels</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+17"/>
         <source>QFile error: The file could not be opened</source>
         <translation>QFile error: The file could not be opened</translation>
     </message>
@@ -6719,9 +6747,19 @@ For more detailed information, you can
         <translation>AmneziaWG Legacy is a outdated version of AmneziaWG protocol. To upgrade, install AmneziaWG and recreate users.</translation>
     </message>
     <message>
-        <location filename="../core/controllers/coreController.cpp" line="-240"/>
+        <location filename="../core/controllers/coreController.cpp" line="-287"/>
         <source>All configurations have already been added</source>
         <translation>All configurations have already been added</translation>
+    </message>
+    <message>
+        <location filename="../core/errorstrings.cpp" line="-26"/>
+        <source>Too many devices on this subscription. Remove an old device in your account and try again</source>
+        <translation>Too many devices on this subscription. Remove an old device in your account and try again</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>This subscription is blocked. Please contact support</source>
+        <translation>This subscription is blocked. Please contact support</translation>
     </message>
 </context>
 <context>
@@ -6756,17 +6794,17 @@ For more detailed information, you can
 <context>
     <name>ServersListView</name>
     <message>
-        <location filename="../ui/qml/Components/ServersListView.qml" line="+196"/>
+        <location filename="../ui/qml/Components/ServersListView.qml" line="+216"/>
         <source>All</source>
         <translation>All</translation>
     </message>
     <message>
-        <location line="-159"/>
+        <location line="-179"/>
         <source>Disconnect to switch the protocol</source>
         <translation>Disconnect to switch the protocol</translation>
     </message>
     <message>
-        <location line="+101"/>
+        <location line="+121"/>
         <source>Subscription</source>
         <translation>Subscription</translation>
     </message>
@@ -6791,7 +6829,7 @@ For more detailed information, you can
         <translation type="vanished">Private</translation>
     </message>
     <message>
-        <location line="+427"/>
+        <location line="+437"/>
         <source>Delete %1?</source>
         <translation>Delete %1?</translation>
     </message>
@@ -6811,12 +6849,12 @@ For more detailed information, you can
         <translation>Cancel</translation>
     </message>
     <message>
-        <location line="+330"/>
+        <location line="+338"/>
         <source>offline</source>
         <translation>offline</translation>
     </message>
     <message>
-        <location line="-300"/>
+        <location line="-308"/>
         <source>Auto-select</source>
         <translation>Auto-select</translation>
     </message>
@@ -6826,7 +6864,7 @@ For more detailed information, you can
         <translation>Fastest available server</translation>
     </message>
     <message>
-        <location line="-458"/>
+        <location line="-468"/>
         <source>Subscription %1</source>
         <translation>Subscription %1</translation>
     </message>
@@ -7030,14 +7068,25 @@ For more detailed information, you can
 <context>
     <name>amnezia::ContainerProps</name>
     <message>
+        <source>Automatic</source>
+        <translation type="vanished">Automatic</translation>
+    </message>
+    <message>
+        <source>AmneziaWG protocol will be installed. It provides high connection speed and ensures stable operation even in the most challenging network conditions.</source>
+        <translation type="vanished">AmneziaWG protocol will be installed. It provides high connection speed and ensures stable operation even in the most challenging network conditions.</translation>
+    </message>
+</context>
+<context>
+    <name>frkn::ContainerProps</name>
+    <message>
         <location filename="../containers/containers_defs.cpp" line="+109"/>
         <source>Automatic</source>
-        <translation>Automatic</translation>
+        <translation type="unfinished">Automatic</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>AmneziaWG protocol will be installed. It provides high connection speed and ensures stable operation even in the most challenging network conditions.</source>
-        <translation>AmneziaWG protocol will be installed. It provides high connection speed and ensures stable operation even in the most challenging network conditions.</translation>
+        <translation type="unfinished">AmneziaWG protocol will be installed. It provides high connection speed and ensures stable operation even in the most challenging network conditions.</translation>
     </message>
 </context>
 <context>

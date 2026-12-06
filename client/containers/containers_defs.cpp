@@ -3,7 +3,7 @@
 #include "QJsonObject"
 #include "QJsonDocument"
 
-QDebug operator<<(QDebug debug, const amnezia::DockerContainer &c)
+QDebug operator<<(QDebug debug, const frkn::DockerContainer &c)
 {
     QDebugStateSaver saver(debug);
     debug.nospace() << ContainerProps::containerToString(c);
@@ -11,7 +11,7 @@ QDebug operator<<(QDebug debug, const amnezia::DockerContainer &c)
     return debug;
 }
 
-amnezia::DockerContainer ContainerProps::containerFromString(const QString &container)
+frkn::DockerContainer ContainerProps::containerFromString(const QString &container)
 {
     QMetaEnum metaEnum = QMetaEnum::fromType<DockerContainer>();
     for (int i = 0; i < metaEnum.keyCount(); ++i) {
@@ -27,7 +27,7 @@ amnezia::DockerContainer ContainerProps::containerFromString(const QString &cont
     return DockerContainer::None;
 }
 
-QString ContainerProps::containerToString(amnezia::DockerContainer c)
+QString ContainerProps::containerToString(frkn::DockerContainer c)
 {
     if (c == DockerContainer::None)
         return "none";
@@ -41,7 +41,7 @@ QString ContainerProps::containerToString(amnezia::DockerContainer c)
     return "amnezia-" + containerKey.toLower();
 }
 
-QString ContainerProps::containerTypeToString(amnezia::DockerContainer c)
+QString ContainerProps::containerTypeToString(frkn::DockerContainer c)
 {
     if (c == DockerContainer::None)
         return "none";
@@ -55,7 +55,7 @@ QString ContainerProps::containerTypeToString(amnezia::DockerContainer c)
     return containerKey.toLower();
 }
 
-QVector<amnezia::Proto> ContainerProps::protocolsForContainer(amnezia::DockerContainer container)
+QVector<frkn::Proto> ContainerProps::protocolsForContainer(frkn::DockerContainer container)
 {
     switch (container) {
     case DockerContainer::None: return {};
@@ -176,7 +176,7 @@ QMap<DockerContainer, QString> ContainerProps::containerDetailedDescriptions()
     };
 }
 
-amnezia::ServiceType ContainerProps::containerService(DockerContainer c)
+frkn::ServiceType ContainerProps::containerService(DockerContainer c)
 {
     return ProtocolProps::protocolService(defaultProtocol(c));
 }

@@ -26,7 +26,7 @@
 
 namespace
 {
-using namespace amnezia::peers;
+using namespace frkn::peers;
 
 constexpr char kPeerCardId[] = "peerCardId";
 constexpr char kPeerSubscriptionId[] = "peerSubscriptionId";
@@ -680,7 +680,7 @@ struct LocationsResult
     bool grantHasCardProto = false;
 };
 
-amnezia::ErrorCode buildLocations(Settings &settings, const QString &subscriptionId, LocationsResult &out)
+frkn::ErrorCode buildLocations(Settings &settings, const QString &subscriptionId, LocationsResult &out)
 {
     auto gateway = QSharedPointer<GatewayController>::create(
             settings.getGatewayEndpoint(), settings.isDevGatewayEnv(), apiDefs::requestTimeoutMsecs, false);
@@ -804,7 +804,7 @@ TunnelResult buildTunnel(Settings &settings, const QString &subscriptionId, cons
     const auto code = peers.createPeer(subscriptionId, deviceUid, card.cardId, publicKey, QString(), peer);
     out.httpStatus = peers.lastHttpStatus();
     out.error = peers.lastError();
-    if (code != amnezia::ErrorCode::NoError || peer.address.isEmpty()) {
+    if (code != frkn::ErrorCode::NoError || peer.address.isEmpty()) {
         return out;
     }
 
@@ -1090,7 +1090,7 @@ struct ProvisionResult
     QVector<SkippedPool> skipped;
     int httpStatus = 0;
     QString error;
-    amnezia::ErrorCode code = amnezia::ErrorCode::NoError;
+    frkn::ErrorCode code = frkn::ErrorCode::NoError;
 };
 
 // Worker: one batched `POST /v1/peers/prepare`, plus the ready-to-store protocol
@@ -1108,7 +1108,7 @@ ProvisionResult provisionTunnels(Settings &settings, const QString &subscription
     out.code = peers.prepare(subscriptionId, deviceUid, publicKey, deviceName, platform, pools, prepared, out.skipped);
     out.httpStatus = peers.lastHttpStatus();
     out.error = peers.lastError();
-    if (out.code != amnezia::ErrorCode::NoError) {
+    if (out.code != frkn::ErrorCode::NoError) {
         return out;
     }
 
@@ -1144,6 +1144,14 @@ struct ReprovisionResult
     bool ok = false;
 };
 
+// Worker result of `resyncPeerRow()`: how many tunnels the api re-announced.
+struct ResyncResult
+{
+    int published = 0;
+    int httpStatus = 0;
+    QString error;
+};
+
 // Worker: refresh one pool's peer for the row's active card — `prepare` with the
 // single `<shard>:<pool>` handle, falling back to `POST /v1/peers` when the
 // batch did not hand this card back. Both are idempotent for the device key, so
@@ -1176,7 +1184,7 @@ ReprovisionResult reprovisionTunnel(Settings &settings, const QString &subscript
     const PoolCard *card = nullptr;
     QString address;
     QString peerId;
-    if (code == amnezia::ErrorCode::NoError) {
+    if (code == frkn::ErrorCode::NoError) {
         for (const auto &peer : prepared) {
             // The handle names one card per protocol, so a prepared entry of the
             // same pool but another protocol is not this row's tunnel.
@@ -1196,7 +1204,7 @@ ReprovisionResult reprovisionTunnel(Settings &settings, const QString &subscript
         PeerInfo peer;
         const auto createCode = peers.createPeer(subscriptionId, deviceUid, rowCard.cardId, publicKey, QString(), peer);
         out.httpStatus = peers.lastHttpStatus();
-        if (createCode != amnezia::ErrorCode::NoError || peer.address.isEmpty()) {
+        if (createCode != frkn::ErrorCode::NoError || peer.address.isEmpty()) {
             out.error = peers.lastError();
             if (out.error.isEmpty()) {
                 out.error = QStringLiteral("peer was not created");
@@ -1254,7 +1262,7 @@ void PeersImportController::provisionPeerConfigs(const QString &subscriptionId)
             [this, watcher, subscriptionId]() {
                 const ProvisionResult result = watcher->result();
                 watcher->deleteLater();
-                if (result.code != amnezia::ErrorCode::NoError) {
+                if (result.code != frkn::ErrorCode::NoError) {
                     // Non-fatal by design: the first connect creates the peer it
                     // needs, so a failed batch only costs that lazy call.
                     qWarning() << "[PEERS] prepare failed for" << subscriptionId << result.httpStatus
@@ -1315,7 +1323,7 @@ void PeersImportController::provisionPool(const QString &subscriptionId, const Q
             [this, watcher, subscriptionId, poolKey]() {
                 const ProvisionResult result = watcher->result();
                 watcher->deleteLater();
-                if (result.code != amnezia::ErrorCode::NoError) {
+                if (result.code != frkn::ErrorCode::NoError) {
                     qWarning() << "[PEERS] prepare pool" << poolKey << "failed" << result.httpStatus
                                << result.error;
                     emit poolProvisioned(subscriptionId, poolKey, false, result.error);
@@ -1423,6 +1431,117 @@ bool PeersImportController::reprovisionPeerRow(const int serverIndex, bool after
     return true;
 }
 
+void PeersImportController::resyncPool(const QString &subscriptionId, const QString &poolKey)
+{
+    if (!m_settings || subscriptionId.isEmpty()) {
+        emit poolResynced(subscriptionId, poolKey, 0);
+        return;
+    }
+    const QString deviceUid = DeviceIdentity::deviceUid();
+    const QString publicKey = DeviceIdentity::publicKey();
+    if (publicKey.isEmpty()) {
+        emit poolResynced(subscriptionId, poolKey, 0);
+        return;
+    }
+    auto settings = m_settings;
+
+    auto *watcher = new QFutureWatcher<ResyncResult>(this);
+    connect(watcher, &QFutureWatcher<ResyncResult>::finished, this,
+            [this, watcher, subscriptionId, poolKey]() {
+                const ResyncResult result = watcher->result();
+                watcher->deleteLater();
+                qDebug().noquote() << QStringLiteral("[PEERS] resync pool %1: published %2, status %3 %4")
+                                              .arg(poolKey.isEmpty() ? QStringLiteral("*") : poolKey)
+                                              .arg(result.published)
+                                              .arg(result.httpStatus)
+                                              .arg(result.error);
+                emit poolResynced(subscriptionId, poolKey, result.published);
+            });
+
+    watcher->setFuture(QtConcurrent::run([settings, subscriptionId, poolKey, deviceUid, publicKey]() {
+        ResyncResult out;
+        auto gateway = QSharedPointer<GatewayController>::create(
+                settings->getGatewayEndpoint(), settings->isDevGatewayEnv(), apiDefs::requestTimeoutMsecs, false);
+        PeersController peers(gateway.get());
+        QStringList pools;
+        if (!poolKey.isEmpty()) {
+            pools.append(poolKey);
+        }
+        const auto code = peers.resync(subscriptionId, deviceUid, publicKey, pools, out.published);
+        out.httpStatus = peers.lastHttpStatus();
+        if (code != frkn::ErrorCode::NoError) {
+            out.published = 0;
+            out.error = peers.lastError();
+        }
+        return out;
+    }));
+}
+
+bool PeersImportController::resyncPeerRow(const int serverIndex)
+{
+    if (!m_serversModel || !m_settings) {
+        return false;
+    }
+    const QJsonObject row = m_serversModel->serverRow(serverIndex);
+    const QString cardId = row.value(QLatin1String(kPeerCardId)).toString();
+    QString subscriptionId = row.value(QLatin1String(kPeerSubscriptionId)).toString();
+    if (subscriptionId.isEmpty()) {
+        subscriptionId = m_serversModel->subscriptionIdForRow(serverIndex);
+    }
+    if (cardId.isEmpty() || subscriptionId.isEmpty()) {
+        return false;
+    }
+    const PoolCard card = cardFromRow(row);
+    if (isClientConfigCard(card)) {
+        // Nothing on the shard is registered for a client_config card: there is
+        // no peer to re-announce, and a 404 would only add noise.
+        return false;
+    }
+    const QString poolKey = poolKeyOfCard(card, row);
+    const QString deviceUid = DeviceIdentity::deviceUid();
+    const QString publicKey = DeviceIdentity::publicKey();
+    if (publicKey.isEmpty()) {
+        return false;
+    }
+    auto settings = m_settings;
+
+    auto *watcher = new QFutureWatcher<ResyncResult>(this);
+    connect(watcher, &QFutureWatcher<ResyncResult>::finished, this,
+            [this, watcher, serverIndex, cardId]() {
+                const ResyncResult result = watcher->result();
+                watcher->deleteLater();
+                qDebug().noquote() << QStringLiteral("[PEERS] resync %1: published %2, status %3 %4")
+                                              .arg(cardId)
+                                              .arg(result.published)
+                                              .arg(result.httpStatus)
+                                              .arg(result.error);
+                if (result.published > 0) {
+                    emit peersResynced(serverIndex);
+                } else {
+                    emit peersResyncEmpty(serverIndex);
+                }
+            });
+
+    watcher->setFuture(QtConcurrent::run([settings, subscriptionId, poolKey, deviceUid, publicKey]() {
+        ResyncResult out;
+        auto gateway = QSharedPointer<GatewayController>::create(
+                settings->getGatewayEndpoint(), settings->isDevGatewayEnv(), apiDefs::requestTimeoutMsecs, false);
+        PeersController peers(gateway.get());
+        QStringList pools;
+        if (!poolKey.isEmpty()) {
+            pools.append(poolKey);
+        }
+        const auto code = peers.resync(subscriptionId, deviceUid, publicKey, pools, out.published);
+        out.httpStatus = peers.lastHttpStatus();
+        if (code != frkn::ErrorCode::NoError) {
+            out.published = 0;
+            out.error = peers.lastError();
+        }
+        return out;
+    }));
+    return true;
+}
+
 QString PeersImportController::peerIdOfRow(const QJsonObject &row)
 {
     const QJsonArray containers = row.value(config_key::containers).toArray();
@@ -1484,7 +1603,7 @@ void PeersImportController::revokePeers(const QVector<QPair<QString, QString>> &
                 apiDefs::requestTimeoutMsecs, false);
         PeersController controller(gateway.get());
         for (const auto &pair : peers) {
-            if (controller.deletePeer(pair.first, pair.second) != amnezia::ErrorCode::NoError) {
+            if (controller.deletePeer(pair.first, pair.second) != frkn::ErrorCode::NoError) {
                 failed.append(pair);
             }
         }

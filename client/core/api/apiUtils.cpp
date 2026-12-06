@@ -1,3 +1,4 @@
+#include "apiServiceTypes.h"
 #include "apiUtils.h"
 
 #include <QDateTime>
@@ -59,14 +60,14 @@ apiDefs::ConfigType apiUtils::getConfigType(const QJsonObject &serverConfigObjec
         }
     };
     case apiDefs::ConfigSource::AmneziaGateway: {
-        constexpr QLatin1String servicePremium("amnezia-premium");
-        constexpr QLatin1String serviceFree("amnezia-free");
+        const QString servicePremium = apiServiceTypes::premiumTier();
+        const QString serviceFree = apiServiceTypes::freeTier();
         constexpr QLatin1String serviceExternalPremium("external-premium");
 
         auto apiConfigObject = serverConfigObject.value(apiDefs::key::apiConfig).toObject();
-        auto serviceType = apiConfigObject.value(apiDefs::key::serviceType).toString();
+        auto serviceType = apiServiceTypes::planOrServiceType(apiConfigObject);
 
-        if (serviceType == servicePremium) {
+        if (serviceType == servicePremium || serviceType == apiServiceTypes::accessPlan()) {
             return apiDefs::ConfigType::AmneziaPremiumV2;
         } else if (serviceType == serviceFree) {
             return apiDefs::ConfigType::AmneziaFreeV3;
@@ -85,7 +86,7 @@ apiDefs::ConfigSource apiUtils::getConfigSource(const QJsonObject &serverConfigO
     return static_cast<apiDefs::ConfigSource>(serverConfigObject.value(apiDefs::key::configVersion).toInt());
 }
 
-amnezia::ErrorCode apiUtils::checkNetworkReplyErrors(const QList<QSslError> &sslErrors, const QString &replyErrorString,
+frkn::ErrorCode apiUtils::checkNetworkReplyErrors(const QList<QSslError> &sslErrors, const QString &replyErrorString,
                                                      const QNetworkReply::NetworkError &replyError, const int httpStatusCode,
                                                      const QByteArray &responseBody)
 {
@@ -95,16 +96,16 @@ amnezia::ErrorCode apiUtils::checkNetworkReplyErrors(const QList<QSslError> &ssl
 
     if (!sslErrors.empty()) {
         qDebug().noquote() << sslErrors;
-        return amnezia::ErrorCode::ApiConfigSslError;
+        return frkn::ErrorCode::ApiConfigSslError;
     } else if (replyError == QNetworkReply::NoError) {
-        return amnezia::ErrorCode::NoError;
+        return frkn::ErrorCode::NoError;
     } else if (replyError == QNetworkReply::NetworkError::OperationCanceledError
                || replyError == QNetworkReply::NetworkError::TimeoutError) {
         qDebug() << replyError;
-        return amnezia::ErrorCode::ApiConfigTimeoutError;
+        return frkn::ErrorCode::ApiConfigTimeoutError;
     } else if (replyError == QNetworkReply::NetworkError::OperationNotImplementedError) {
         qDebug() << replyError;
-        return amnezia::ErrorCode::ApiUpdateRequestError;
+        return frkn::ErrorCode::ApiUpdateRequestError;
     } else {
         qDebug() << QString::fromUtf8(responseBody);
         qDebug() << replyError;
@@ -125,17 +126,17 @@ amnezia::ErrorCode apiUtils::checkNetworkReplyErrors(const QList<QSslError> &ssl
         const int effectiveStatus = httpStatusFromBody > 0 ? httpStatusFromBody : httpStatusCode;
 
         if (effectiveStatus == httpStatusCodeConflict) {
-            return amnezia::ErrorCode::ApiConfigLimitError;
+            return frkn::ErrorCode::ApiConfigLimitError;
         } else if (effectiveStatus == httpStatusCodeNotFound || messageFromBody == QLatin1String("node_not_found")) {
-            return amnezia::ErrorCode::ApiNotFoundError;
+            return frkn::ErrorCode::ApiNotFoundError;
         } else if (effectiveStatus == httpStatusCodeNotImplemented) {
-            return amnezia::ErrorCode::ApiUpdateRequestError;
+            return frkn::ErrorCode::ApiUpdateRequestError;
         }
-        return amnezia::ErrorCode::ApiConfigDownloadError;
+        return frkn::ErrorCode::ApiConfigDownloadError;
     }
 
     qDebug() << "something went wrong";
-    return amnezia::ErrorCode::InternalError;
+    return frkn::ErrorCode::InternalError;
 }
 
 bool apiUtils::isPremiumServer(const QJsonObject &serverConfigObject)

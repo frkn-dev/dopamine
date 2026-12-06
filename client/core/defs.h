@@ -5,7 +5,7 @@
 #include <QObject>
 #include <QQmlEngine>
 
-namespace amnezia
+namespace frkn
 {
     struct ServerCredentials
     {
@@ -116,6 +116,11 @@ namespace amnezia
         // api rejected peer creation with 409 `peers_limit`: the device already
         // holds the maximum number of tunnels
         ApiPeersLimitError = 1115,
+        // 409 `devices_limit`: the subscription has used up its device slots
+        // (usually stale rows from reinstalls), so a new install cannot register
+        ApiDevicesLimitError = 1116,
+        // 409 `subscription_blocked`: the account was blocked by support
+        ApiSubscriptionBlockedError = 1117,
 
         // connection errors
         ServerConnectionTimeoutError = 1300,
@@ -139,8 +144,8 @@ namespace amnezia
 
     using ErrorCode = error_code_ns::ErrorCode;
 
-} // namespace amnezia
+} // namespace frkn
 
-Q_DECLARE_METATYPE(amnezia::ErrorCode)
+Q_DECLARE_METATYPE(frkn::ErrorCode)
 
 #endif // DEFS_H

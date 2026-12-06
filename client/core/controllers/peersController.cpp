@@ -5,7 +5,7 @@
 #include <QJsonObject>
 #include <QUrl>
 
-namespace amnezia::peers
+namespace frkn::peers
 {
 namespace
 {
@@ -302,6 +302,36 @@ ErrorCode PeersController::prepare(const QString &subscriptionId, const QString 
     return ErrorCode::NoError;
 }
 
+ErrorCode PeersController::resync(const QString &subscriptionId, const QString &deviceUid,
+                                  const QString &publicKey, const QStringList &pools, int &published)
+{
+    published = 0;
+    QJsonObject payload{ { "subscription_id", subscriptionId },
+                         { "public_key", publicKey } };
+    if (!deviceUid.isEmpty()) {
+        payload.insert("device_uid", deviceUid);
+    }
+    if (!pools.isEmpty()) {
+        QJsonArray handles;
+        for (const auto &pool : pools) {
+            if (!pool.trimmed().isEmpty()) {
+                handles.append(pool.trimmed());
+            }
+        }
+        if (!handles.isEmpty()) {
+            payload.insert("pools", handles);
+        }
+    }
+
+    QJsonObject reply;
+    const ErrorCode code = call("%1v1/peers/resync", payload, reply);
+    if (code != ErrorCode::NoError) {
+        return code;
+    }
+    published = reply.value("published").toInt(0);
+    return ErrorCode::NoError;
+}
+
 ErrorCode PeersController::deletePeer(const QString &subscriptionId, const QString &peerId)
 {
     QJsonObject reply;
@@ -332,4 +362,4 @@ ErrorCode PeersController::supportTag(const QString &subscriptionId, const QStri
     return ErrorCode::NoError;
 }
 
-} // namespace amnezia::peers
+} // namespace frkn::peers

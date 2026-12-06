@@ -53,7 +53,7 @@ QString scalarValue(const QJsonValue &value)
 }
 } // namespace
 
-namespace amnezia::peers
+namespace frkn::peers
 {
 
 QString PeerConfigBuilder::canonicalObfuscationKey(const QString &apiKey)
@@ -518,4 +518,4 @@ QString payloadFingerprint(const QJsonArray &nodeJson)
     return fingerprintOfPayloads(payloads);
 }
 
-} // namespace amnezia::peers
+} // namespace frkn::peers

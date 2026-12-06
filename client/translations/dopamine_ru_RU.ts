@@ -76,16 +76,16 @@
 <context>
     <name>ApiConfigsController</name>
     <message>
-        <location filename="../ui/controllers/api/apiConfigsController.cpp" line="+1173"/>
-        <location line="+238"/>
+        <location filename="../ui/controllers/api/apiConfigsController.cpp" line="+1170"/>
+        <location line="+236"/>
         <location line="+25"/>
-        <location line="+378"/>
+        <location line="+415"/>
         <location line="+102"/>
         <source>%1 installed successfully.</source>
         <translation>%1 установлено успешно.</translation>
     </message>
     <message>
-        <location line="-617"/>
+        <location line="-654"/>
         <source>Subscription restored successfully.</source>
         <translation>Подписка успешно восстановлена.</translation>
     </message>
@@ -102,7 +102,7 @@
         <translation>Страна подключения изменена на %1</translation>
     </message>
     <message>
-        <location line="+212"/>
+        <location line="+249"/>
         <source>Shared connection</source>
         <translation>Общее подключение</translation>
     </message>
@@ -110,7 +110,7 @@
 <context>
     <name>ApiServicesModel</name>
     <message>
-        <location filename="../ui/models/api/apiServicesModel.cpp" line="+78"/>
+        <location filename="../ui/models/api/apiServicesModel.cpp" line="+74"/>
         <source>&lt;p&gt;&lt;a style=&quot;color: #EB5757;&quot;&gt;Not available in your region. If you have VPN enabled, disable it, return to the previous screen, and try again.&lt;/a&gt;</source>
         <translation>&lt;p&gt;&lt;a style=&quot;color: #EB5757;&quot;&gt;Недоступно в вашем регионе. Если у вас включён VPN, отключите его, вернитесь на предыдущий экран и попробуйте снова.&lt;/a&gt;</translation>
     </message>
@@ -178,24 +178,26 @@
  Пожалуйста, установите протокол</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/connectionController.cpp" line="+761"/>
-        <location line="+1107"/>
-        <location line="+144"/>
-        <location line="+44"/>
+        <location filename="../ui/controllers/connectionController.cpp" line="+793"/>
+        <location line="+1136"/>
+        <location line="+148"/>
+        <location line="+19"/>
+        <location line="+36"/>
+        <location line="+32"/>
         <location line="+20"/>
         <location line="+720"/>
         <source>Connecting...</source>
         <translation>Подключение...</translation>
     </message>
     <message>
-        <location line="-2144"/>
-        <location line="+1282"/>
-        <location line="+867"/>
+        <location line="-2249"/>
+        <location line="+1340"/>
+        <location line="+914"/>
         <source>Connected</source>
         <translation>Подключено</translation>
     </message>
     <message>
-        <location line="-2248"/>
+        <location line="-2353"/>
         <location line="+11"/>
         <source>Connected — no internet</source>
         <translation>Подключено — интернета нет</translation>
@@ -206,21 +208,21 @@
         <translation>Переподключение…</translation>
     </message>
     <message>
-        <location line="+152"/>
+        <location line="+155"/>
         <source>This device already has the maximum number of tunnels</source>
         <translation>На этом устройстве уже максимум туннелей</translation>
     </message>
     <message>
-        <location line="+11"/>
-        <location line="+258"/>
+        <location line="+30"/>
+        <location line="+273"/>
         <source>Could not prepare the tunnel</source>
         <translation>Не удалось подготовить туннель</translation>
     </message>
     <message>
         <location line="-44"/>
         <location line="+118"/>
-        <location line="+912"/>
-        <location line="+264"/>
+        <location line="+933"/>
+        <location line="+311"/>
         <location line="+598"/>
         <location line="+9"/>
         <location line="+30"/>
@@ -230,7 +232,7 @@
 сервер…</translation>
     </message>
     <message>
-        <location line="-1938"/>
+        <location line="-2006"/>
         <source>Subscription expired</source>
         <translation>Подписка истекла</translation>
     </message>
@@ -241,7 +243,7 @@
     </message>
     <message>
         <location line="+293"/>
-        <location line="+226"/>
+        <location line="+247"/>
         <source>All addresses are turned off</source>
         <translation>Все адреса отключены</translation>
     </message>
@@ -261,7 +263,7 @@
         <translation>Подключение…</translation>
     </message>
     <message>
-        <location line="+759"/>
+        <location line="+806"/>
         <location line="+358"/>
         <source>Preparing...</source>
         <translation>Подготовка...</translation>
@@ -288,11 +290,11 @@
         <translation>Переподключение...</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/connectionController.h" line="+354"/>
-        <location filename="../ui/controllers/connectionController.cpp" line="-2532"/>
-        <location line="+435"/>
-        <location line="+1042"/>
-        <location line="+642"/>
+        <location filename="../ui/controllers/connectionController.h" line="+369"/>
+        <location filename="../ui/controllers/connectionController.cpp" line="-2637"/>
+        <location line="+1535"/>
+        <location line="+268"/>
+        <location line="+421"/>
         <location line="+26"/>
         <location line="+47"/>
         <location line="+10"/>
@@ -315,6 +317,21 @@
 for the best server...</source>
         <translation type="vanished">Поиск
 лучшего сервера...</translation>
+    </message>
+    <message>
+        <location line="-2273"/>
+        <source>Too many devices on this subscription. Remove an old device in your account and try again</source>
+        <translation>Слишком много устройств на этой подписке. Удалите старое устройство в личном кабинете и попробуйте снова</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>This subscription is blocked. Please contact support</source>
+        <translation>Эта подписка заблокирована. Обратитесь в поддержку</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Subscription not found. Re-add it in the app</source>
+        <translation>Подписка не найдена. Добавьте её в приложении заново</translation>
     </message>
 </context>
 <context>
@@ -391,15 +408,20 @@ for the best server...</source>
 <context>
     <name>CoreController</name>
     <message>
-        <location filename="../core/controllers/coreController.cpp" line="+215"/>
-        <location line="+18"/>
+        <location filename="../core/controllers/coreController.cpp" line="+221"/>
+        <location line="+43"/>
         <source>Could not load servers (%1)</source>
         <translation>Не удалось загрузить серверы (%1)</translation>
     </message>
     <message>
-        <location line="-19"/>
+        <location line="-44"/>
         <source>Part of the servers did not refresh (%1)</source>
         <translation>Часть серверов не обновилась (%1)</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>No servers for this subscription: the plan is not active, its traffic is used up, or no server is assigned to it yet.</source>
+        <translation>Для этой подписки нет серверов: тариф не активен, трафик исчерпан или сервер ещё не назначен.</translation>
     </message>
     <message numerus="yes">
         <source>Subscription added: %n server(s)</source>
@@ -410,7 +432,7 @@ for the best server...</source>
         </translation>
     </message>
     <message>
-        <location line="+82"/>
+        <location line="+102"/>
         <source>Imported %1 configurations</source>
         <translation>Импортировано конфигураций: %1</translation>
     </message>
@@ -790,7 +812,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Dev-шлюз включён</translation>
     </message>
     <message>
-        <location line="+222"/>
+        <location line="+252"/>
         <source>ms</source>
         <translation>мс</translation>
     </message>
@@ -803,7 +825,7 @@ Already installed containers were found on the server. All installed containers 
         <translation type="vanished">VPN-протокол</translation>
     </message>
     <message>
-        <location line="-72"/>
+        <location line="-99"/>
         <source>Auto-select</source>
         <translation>Автовыбор</translation>
     </message>
@@ -1598,72 +1620,37 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>PageServerTest</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageServerTest.qml" line="+611"/>
+        <location filename="../ui/qml/Pages2/PageServerTest.qml" line="+620"/>
         <source>Preparing the protocol, then the test starts</source>
         <translation>Готовим протокол, затем тест начнётся</translation>
     </message>
     <message>
-        <location line="+105"/>
+        <location line="+108"/>
         <source>speed only</source>
         <translation>только скорость</translation>
     </message>
     <message>
-        <location line="-558"/>
-        <source>Great for 8K on several devices</source>
-        <translation>Отлично для 8K на нескольких устройствах</translation>
+        <location line="-560"/>
+        <source>4K</source>
+        <translation>4K</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Great for 8K video</source>
-        <translation>Отлично для 8K</translation>
+        <location line="+2"/>
+        <source>HD</source>
+        <translation>HD</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Great for 4K on several devices</source>
-        <translation>Отлично для 4K на нескольких устройствах</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Great for 4K video</source>
-        <translation>Отлично для 4K</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Good for 4K video</source>
-        <translation>Хорошо для 4K</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Great for HD video</source>
-        <translation>Отлично для HD</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Good for HD video</source>
-        <translation>Хорошо для HD</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Web and messengers only</source>
-        <translation>Только веб и мессенджеры</translation>
-    </message>
-    <message>
-        <location line="+6"/>
+        <location line="+10"/>
         <source>gaming</source>
         <translation>гейминг</translation>
     </message>
     <message>
-        <location line="-20"/>
+        <location line="-24"/>
         <source>Unstable: messaging only</source>
         <translation>Нестабильно: только переписка</translation>
     </message>
     <message>
-        <location line="+18"/>
-        <source>high latency</source>
-        <translation>высокая задержка</translation>
-    </message>
-    <message>
-        <location line="+360"/>
+        <location line="+382"/>
         <source>All subscriptions — pick one in the server list to test only it</source>
         <translation>Все подписки — выберите одну в списке серверов, чтобы тестировать только её</translation>
     </message>
@@ -1706,23 +1693,23 @@ The test runs with the VPN off: through a tunnel every number would describe the
         <translation>Измерено %1 из %2</translation>
     </message>
     <message>
-        <location line="-491"/>
+        <location line="-497"/>
         <source>no DNS</source>
         <translation>нет DNS</translation>
     </message>
     <message>
-        <location line="-8"/>
+        <location line="-11"/>
         <source>Subscription</source>
         <translation>Подписка</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+603"/>
+        <location line="+615"/>
         <source>Subscription %1</source>
         <translation>Подписка %1</translation>
     </message>
     <message>
-        <location line="-595"/>
+        <location line="-604"/>
         <source>timeout</source>
         <translation>таймаут</translation>
     </message>
@@ -1750,6 +1737,41 @@ The test runs with the VPN off: through a tunnel every number would describe the
         <location line="+2"/>
         <source>failed</source>
         <translation>ошибка</translation>
+    </message>
+    <message>
+        <location line="+47"/>
+        <source>4K multi</source>
+        <translation type="unfinished">4K ×N</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Good 4K</source>
+        <translation type="unfinished">4K норм</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Good HD</source>
+        <translation type="unfinished">HD норм</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Calls</source>
+        <translation type="unfinished">Звонки</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Web</source>
+        <translation type="unfinished">Веб</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Weak</source>
+        <translation type="unfinished">Слабо</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>lag</source>
+        <translation type="unfinished">лаг</translation>
     </message>
     <message>
         <source>What this is
@@ -1796,8 +1818,8 @@ The test runs with the VPN off: through a tunnel both numbers would describe the
         <translation type="vanished">Все протоколы</translation>
     </message>
     <message>
-        <location line="+232"/>
-        <location filename="../ui/controllers/serverTestController.cpp" line="+362"/>
+        <location line="+180"/>
+        <location filename="../ui/controllers/serverTestController.cpp" line="+397"/>
         <source>Speed Test</source>
         <translation>Speed Test</translation>
     </message>
@@ -1806,7 +1828,7 @@ The test runs with the VPN off: through a tunnel both numbers would describe the
         <translation type="vanished">Реальный хендшейк до каждого адреса пула, затем скорость скачивания с самой ноды</translation>
     </message>
     <message>
-        <location line="+469"/>
+        <location line="+510"/>
         <source>Stop</source>
         <translation>Остановить</translation>
     </message>
@@ -1833,7 +1855,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="vanished">Что делает этот тест\n\nХендшейк — реальная попытка подключения к серверу тем же протоколом, которым ходит приложение. Он отвечает на вопрос «доступен ли этот сервер из твоей сети прямо сейчас», даже если статус-страница говорит, что сервер онлайн.\n\nСкорость — скачивание с самого сервера. Показывает канал, который ты получишь через этот сервер, а не скорость твоего провайдера.\n\nЗачем: быстрый сервер далеко может оказаться медленнее близкого, а сервер с открытым портом может вообще не принимать твой хендшейк. Поэтому тест показывает оба числа — и ты выбираешь, что важнее: миллисекунды для игр и звонков, мегабиты для видео.\n\nТест идёт с твоего устройства и с выключенным VPN — через туннель любое число описывает сервер-выход, а не путь до него.</translation>
     </message>
     <message>
-        <location line="-215"/>
+        <location line="-256"/>
         <source>This subscription has no pooled nodes to test</source>
         <translation>В этой подписке нет пуловых нод для теста</translation>
     </message>
@@ -1846,6 +1868,11 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <location line="+3"/>
         <source>Stopped: the tunnel came up, so speed was not measured - disconnect and measure again</source>
         <translation>Остановлено: включился туннель, скорость не измерялась — отключитесь и измерьте снова</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Stopped: the app went to the background, and iOS pauses it mid-test - keep this screen open and measure again</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+3"/>
@@ -1867,7 +1894,8 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>%1 мс</translation>
     </message>
     <message>
-        <location line="-2"/>
+        <location line="-636"/>
+        <location line="+634"/>
         <source>no answer</source>
         <translation>нет ответа</translation>
     </message>
@@ -1880,7 +1908,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="vanished">отвечает %1 из %2, скорость измерена %3</translation>
     </message>
     <message>
-        <location line="+46"/>
+        <location line="+86"/>
         <source>not measured</source>
         <translation>не измерилось</translation>
     </message>
@@ -1889,7 +1917,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="vanished">отвечает %1 из %2</translation>
     </message>
     <message>
-        <location line="-28"/>
+        <location line="-68"/>
         <location line="+3"/>
         <source>lost %1 of %2</source>
         <translation>потеря %1 из %2</translation>
@@ -2630,7 +2658,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
 <context>
     <name>PageSettingsApiServerInfo</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="+150"/>
+        <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="+161"/>
         <source>Servers reloaded</source>
         <translation>Серверы перезагружены</translation>
     </message>
@@ -2652,7 +2680,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="obsolete">Рабочий период</translation>
     </message>
     <message>
-        <location line="+870"/>
+        <location line="+880"/>
         <source>Speed</source>
         <translation>Скорость</translation>
     </message>
@@ -2668,7 +2696,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Скопировано</translation>
     </message>
     <message>
-        <location line="-1211"/>
+        <location line="-1232"/>
         <source>Subscription Status</source>
         <translation>Статус подписки</translation>
     </message>
@@ -2689,7 +2717,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="vanished">Невозможно сменить протокол во время активного подключения</translation>
     </message>
     <message>
-        <location line="+413"/>
+        <location line="+424"/>
         <source>Configurations have been updated for some countries. Download and install the updated configuration files</source>
         <translation>Конфигурации обновлены для некоторых стран. Скачайте и установите обновлённые файлы конфигурации</translation>
     </message>
@@ -2720,7 +2748,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="vanished">Ключ подписки</translation>
     </message>
     <message>
-        <location line="+466"/>
+        <location line="+476"/>
         <source>Configuration Files</source>
         <translation>Файлы конфигурации</translation>
     </message>
@@ -2851,7 +2879,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="vanished">Невозможно удалить сервер во время активного соединения</translation>
     </message>
     <message>
-        <location line="-659"/>
+        <location line="-669"/>
         <source>Technical information</source>
         <translation>Техническая информация</translation>
     </message>
@@ -2897,7 +2925,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="obsolete">Вторичный DNS</translation>
     </message>
     <message>
-        <location line="+235"/>
+        <location line="+245"/>
         <source>Saved — applies after you reconnect the VPN</source>
         <translation>Сохранено — применится после переподключения VPN</translation>
     </message>
@@ -2923,7 +2951,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Скопировать техническую информацию</translation>
     </message>
     <message>
-        <location line="-803"/>
+        <location line="-813"/>
         <source>Version</source>
         <translation>Версия</translation>
     </message>
@@ -2952,13 +2980,13 @@ The test measures from your device, with the VPN off - through a tunnel every nu
     </message>
     <message>
         <location line="-377"/>
-        <location line="+559"/>
+        <location line="+555"/>
         <location line="+2"/>
         <source>in use</source>
         <translation>Используется</translation>
     </message>
     <message>
-        <location line="-455"/>
+        <location line="-451"/>
         <source>Check available connections</source>
         <translation>Проверить доступные подключения</translation>
     </message>
@@ -3029,7 +3057,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Отчёт скопирован</translation>
     </message>
     <message>
-        <location line="+188"/>
+        <location line="+192"/>
         <source>VPN is on — turn it off to check all addresses. Address changes apply after you reconnect.</source>
         <translation>VPN включён — выключите его, чтобы проверить все адреса. Изменения адресов применятся после переподключения.</translation>
     </message>
@@ -3049,7 +3077,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Адреса пула — по умолчанию используются все.</translation>
     </message>
     <message>
-        <location line="+73"/>
+        <location line="+65"/>
         <source>off</source>
         <translation>выкл</translation>
     </message>
@@ -3132,7 +3160,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>проверяем…</translation>
     </message>
     <message>
-        <location line="+120"/>
+        <location line="+134"/>
         <source>Connection Link</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3157,7 +3185,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Ссылка только на этот сервер, не на всю подписку</translation>
     </message>
     <message>
-        <location line="-658"/>
+        <location line="-668"/>
         <source>DNS (overridden)</source>
         <translation>DNS (переопределён)</translation>
     </message>
@@ -5100,8 +5128,8 @@ Can&apos;t be disabled for current server</source>
     </message>
     <message>
         <location line="+29"/>
-        <source>Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard/Amnezia config</source>
-        <translation type="unfinished">Не удалось распознать ввод — вставьте ключ активации, frkn:// ссылку, UUID подписки, vless:// конфигурацию или конфиг WireGuard/Amnezia</translation>
+        <source>Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard config</source>
+        <translation type="unfinished">Не удалось распознать ввод — вставьте ключ активации, frkn:// ссылку, UUID подписки, vless:// конфигурацию или конфиг WireGuard</translation>
     </message>
 </context>
 <context>
@@ -5207,8 +5235,8 @@ Can&apos;t be disabled for current server</source>
     </message>
     <message>
         <location line="+1"/>
-        <source>Insert a key or a WireGuard/Amnezia config, add a file, or scan the QR-code</source>
-        <translation>Вставьте ключ или конфиг WireGuard/Amnezia, добавьте файл или отсканируйте QR-код</translation>
+        <source>Insert a key or a WireGuard config, add a file, or scan the QR-code</source>
+        <translation>Вставьте ключ или конфиг WireGuard, добавьте файл или отсканируйте QR-код</translation>
     </message>
     <message>
         <source>Key or config</source>
@@ -5341,8 +5369,8 @@ Can&apos;t be disabled for current server</source>
     </message>
     <message>
         <location line="-593"/>
-        <source>Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard/Amnezia config</source>
-        <translation>Не удалось распознать ввод — вставьте ключ активации, frkn:// ссылку, UUID подписки, vless:// конфигурацию или конфиг WireGuard/Amnezia</translation>
+        <source>Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard config</source>
+        <translation>Не удалось распознать ввод — вставьте ключ активации, frkn:// ссылку, UUID подписки, vless:// конфигурацию или конфиг WireGuard</translation>
     </message>
 </context>
 <context>
@@ -6191,12 +6219,12 @@ Can&apos;t be disabled for current server</source>
         <translation>ChatGPT, Claude, Gemini, Perplexity, DeepSeek, Grok</translation>
     </message>
     <message>
-        <location filename="../core/errorstrings.cpp" line="+84"/>
+        <location filename="../core/errorstrings.cpp" line="+108"/>
         <source>The server did not respond in time. Try another server, or open the server card and tap Reload API config.</source>
         <translation>Сервер не ответил вовремя. Попробуйте другой сервер или откройте карточку сервера и нажмите «Перезагрузить конфигурацию API».</translation>
     </message>
     <message>
-        <location line="-73"/>
+        <location line="-79"/>
         <source>No error</source>
         <translation>Нет ошибки</translation>
     </message>
@@ -6295,7 +6323,7 @@ Can&apos;t be disabled for current server</source>
         <translation>Данная конфигурация уже была добавлена в приложение</translation>
     </message>
     <message>
-        <location line="+41"/>
+        <location line="+47"/>
         <source>ErrorCode: %1. </source>
         <translation>Код ошибки: %1. </translation>
     </message>
@@ -6304,7 +6332,7 @@ Can&apos;t be disabled for current server</source>
         <translation type="vanished">Отсутствует конфигурация OpenVPN</translation>
     </message>
     <message>
-        <location line="-87"/>
+        <location line="-93"/>
         <source>The selected protocol is not supported on the current platform</source>
         <translation>Выбранный протокол не поддерживается на данном устройстве</translation>
     </message>
@@ -6461,10 +6489,10 @@ Can&apos;t be disabled for current server</source>
     </message>
     <message>
         <location line="+1"/>
-        <source>Your FRKN Premium subscription has expired.
+        <source>Your FRKN subscription has expired.
  Please check your email for renewal instructions.
  If you haven&apos;t received an email, please contact our support.</source>
-        <translation>Ваша подписка FRKN Premium истекла.
+        <translation>Ваша подписка FRKN истекла.
  Пожалуйста, проверьте свою электронную почту для получения инструкций по продлению.
  Если вы не получили письмо, пожалуйста, свяжитесь с нашей поддержкой.</translation>
     </message>
@@ -6484,7 +6512,7 @@ Can&apos;t be disabled for current server</source>
         <translation>На этом устройстве уже максимум туннелей</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+17"/>
         <source>QFile error: The file could not be opened</source>
         <translation>Ошибка QFile: не удалось открыть файл</translation>
     </message>
@@ -6987,7 +7015,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation>Нет совпадений</translation>
     </message>
     <message>
-        <location filename="../core/errorstrings.cpp" line="-87"/>
+        <location filename="../core/errorstrings.cpp" line="-93"/>
         <location filename="../3rd/qtkeychain/qtkeychain/keychain_unix.cpp" line="+5"/>
         <source>Unknown error</source>
         <translation>Неизвестная ошибка</translation>
@@ -7160,9 +7188,19 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation>AmneziaWG Legacy — устаревшая версия протокола AmneziaWG. Для обновления установите AmneziaWG и пересоздайте пользователей.</translation>
     </message>
     <message>
-        <location filename="../core/controllers/coreController.cpp" line="-240"/>
+        <location filename="../core/controllers/coreController.cpp" line="-287"/>
         <source>All configurations have already been added</source>
         <translation>Все конфигурации уже были добавлены</translation>
+    </message>
+    <message>
+        <location filename="../core/errorstrings.cpp" line="+70"/>
+        <source>Too many devices on this subscription. Remove an old device in your account and try again</source>
+        <translation>Слишком много устройств на этой подписке. Удалите старое устройство в личном кабинете и попробуйте снова</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>This subscription is blocked. Please contact support</source>
+        <translation>Эта подписка заблокирована. Обратитесь в поддержку</translation>
     </message>
 </context>
 <context>
@@ -7197,17 +7235,17 @@ This means that AmneziaWG keeps the fast performance of the original while addin
 <context>
     <name>ServersListView</name>
     <message>
-        <location filename="../ui/qml/Components/ServersListView.qml" line="+196"/>
+        <location filename="../ui/qml/Components/ServersListView.qml" line="+216"/>
         <source>All</source>
         <translation>Все</translation>
     </message>
     <message>
-        <location line="-159"/>
+        <location line="-179"/>
         <source>Disconnect to switch the protocol</source>
         <translation>Отключитесь, чтобы сменить протокол</translation>
     </message>
     <message>
-        <location line="+101"/>
+        <location line="+121"/>
         <source>Subscription</source>
         <translation>Подписка</translation>
     </message>
@@ -7232,7 +7270,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation type="vanished">Приватный</translation>
     </message>
     <message>
-        <location line="+427"/>
+        <location line="+437"/>
         <source>Delete %1?</source>
         <translation>Удалить %1?</translation>
     </message>
@@ -7252,12 +7290,12 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation>Отменить</translation>
     </message>
     <message>
-        <location line="+330"/>
+        <location line="+338"/>
         <source>offline</source>
         <translation>офлайн</translation>
     </message>
     <message>
-        <location line="-300"/>
+        <location line="-308"/>
         <source>Auto-select</source>
         <translation>Автовыбор</translation>
     </message>
@@ -7267,7 +7305,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation>Самый быстрый доступный сервер</translation>
     </message>
     <message>
-        <location line="-458"/>
+        <location line="-468"/>
         <source>Subscription %1</source>
         <translation>Подписка %1</translation>
     </message>
@@ -7507,14 +7545,12 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation type="vanished">Я хочу обойти блокировки. Этот вариант рекомендуется в большинстве случаев.</translation>
     </message>
     <message>
-        <location filename="../containers/containers_defs.cpp" line="+105"/>
         <source>Automatic</source>
-        <translation>Автоматическая</translation>
+        <translation type="vanished">Автоматическая</translation>
     </message>
     <message>
-        <location line="+8"/>
         <source>AmneziaWG protocol will be installed. It provides high connection speed and ensures stable operation even in the most challenging network conditions.</source>
-        <translation>Будет установлен протокол AmneziaWG. Обеспечивает высокую скорость подключения и стабильную работу даже в самых сложных сетевых условиях.</translation>
+        <translation type="vanished">Будет установлен протокол AmneziaWG. Обеспечивает высокую скорость подключения и стабильную работу даже в самых сложных сетевых условиях.</translation>
     </message>
 </context>
 <context>
@@ -7522,6 +7558,19 @@ This means that AmneziaWG keeps the fast performance of the original while addin
     <message>
         <source>Can&apos;t load config</source>
         <translation type="vanished">Невозможно загрузить конфигурацию</translation>
+    </message>
+</context>
+<context>
+    <name>frkn::ContainerProps</name>
+    <message>
+        <location filename="../containers/containers_defs.cpp" line="+105"/>
+        <source>Automatic</source>
+        <translation type="unfinished">Автоматическая</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>AmneziaWG protocol will be installed. It provides high connection speed and ensures stable operation even in the most challenging network conditions.</source>
+        <translation type="unfinished">Будет установлен протокол AmneziaWG. Обеспечивает высокую скорость подключения и стабильную работу даже в самых сложных сетевых условиях.</translation>
     </message>
 </context>
 <context>

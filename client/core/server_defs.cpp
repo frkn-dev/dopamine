@@ -1,6 +1,6 @@
 #include "server_defs.h"
 
-QString amnezia::server::getDockerfileFolder(amnezia::DockerContainer container)
+QString frkn::server::getDockerfileFolder(frkn::DockerContainer container)
 {
     return "/opt/amnezia/" + ContainerProps::containerToString(container);
 }
