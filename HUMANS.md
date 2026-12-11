@@ -6,8 +6,10 @@
   `hasV2Cards`, как и legacy-фетч), а сам маркер `hasV2Cards` персистентен (`Conf/peerV2Subscriptions`):
   legacy-фетч не перезапускает v1-строки на каждом старте приложения — источник «возвращения старых
   серверов» после миграции. Коммит `1524b7fe` в `dev` (не запушен).
-  Выложено: TestFlight 219 (**VALID**, delivery `5e0e0da2-…`), macOS PKG arm64 (нотаризован) + intel
-  (нотаризация в очереди, submission `0437e254-…`), APK arm64+v7a versionCode 2194 (серт совпадает
+  Выложено: TestFlight 219 (**VALID**, delivery `5e0e0da2-…`), macOS PKG arm64+intel (оба нотаризованы
+  и застейплены; intel завис на 6.5 ч In Progress из-за оборванного multipart upload — лечение resubmit
+  того же файла, новая submission `3dfd3dfb-…`; после stapler размер меняется — перезалить на сайт и
+  сверить sha256), APK arm64+v7a versionCode 2194 (серт совпадает
   с 218 побайтно), Linux .bin собран на build01 (`a94b8fae…`), сайт frkn.app RU+EN обновлён
   (бейджи, ссылки, нотесы; коммит `66496b0` в frkn.org feature/home-v2). iOS 219 установлен на iPhone
   владельца и проверен (org.frkn.dopamine, build 219). НЕ выложено: Windows MSI — win-бокс офлайн,
