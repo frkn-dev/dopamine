@@ -1,6 +1,26 @@
 # HUMANS.md
 
 ## Current
+- **11.12: релиз 4.8.14.219 выложен — «старые сервера не возвращаются».** Клиент: автоселект не выбирает
+  v1-строки подписок с v2-карточками (`buildAutoCandidates`/`installMissingConfigs` гейтит по
+  `hasV2Cards`, как и legacy-фетч), а сам маркер `hasV2Cards` персистентен (`Conf/peerV2Subscriptions`):
+  legacy-фетч не перезапускает v1-строки на каждом старте приложения — источник «возвращения старых
+  серверов» после миграции. Коммит `1524b7fe` в `dev` (не запушен).
+  Выложено: TestFlight 219 (**VALID**, delivery `5e0e0da2-…`), macOS PKG arm64 (нотаризован) + intel
+  (нотаризация в очереди, submission `0437e254-…`), APK arm64+v7a versionCode 2194 (серт совпадает
+  с 218 побайтно), Linux .bin собран на build01 (`a94b8fae…`), сайт frkn.app RU+EN обновлён
+  (бейджи, ссылки, нотесы; коммит `66496b0` в frkn.org feature/home-v2). iOS 219 установлен на iPhone
+  владельца и проверен (org.frkn.dopamine, build 219). НЕ выложено: Windows MSI — win-бокс офлайн,
+  страница осталась на 214.
+  Серверная пара релиза: api **0.7.86** (prune v1 не трогает env родителей-реселлеров —
+  `owned_envs`, коммит `0cf1776` в ffcore feature/peers), `prune_legacy_conns=true` в dry-run на проде.
+  Грабли сборки: tar-архив с мака несёт AppleDouble `._*` и ломает CMake на Linux (`._*.qm.rule
+  already has a custom rule`) — чистить `find . -name '._*' -delete` перед сборкой; `build_linux.sh`
+  детект Qt падает (`/opt/Qt/6.10.1/gcc_64/bin` имеет `qmake`, но авто-детект требует его первым) —
+  запускать с явным `QT_BIN_DIR=/opt/Qt/6.10.1/gcc_64/bin QT_VERSION=6.10.1`; iOS-архив печёт версию
+  из CMakeCache — после бампа `qt-cmake` переконфигурировать `build-ios-upload`, иначе архив едет со
+  старой версией (218 поймали до экспорта); перед экспорт IPA чистить диск (~2 ГБ нужно,
+  `ffcore/target/debug` + старые build-деревья).
 - **06.12: релиз 4.8.14.218 выложен.** Спиннер импорта (баланс busy-счётчика), сортировка списка по тирам
   (Selfhosted → Premium → Super Duper → Core), единый кегль строк без «…», пинги прокси в цветах AWG,
   пинг/статус на карточке с одним адресом, device-identity в Keychain (reinstall больше не теряет подписку),
