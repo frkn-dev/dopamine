@@ -185,19 +185,19 @@
         <location line="+36"/>
         <location line="+32"/>
         <location line="+20"/>
-        <location line="+720"/>
+        <location line="+737"/>
         <source>Connecting...</source>
         <translation>Подключение...</translation>
     </message>
     <message>
-        <location line="-2249"/>
+        <location line="-2266"/>
         <location line="+1340"/>
-        <location line="+914"/>
+        <location line="+931"/>
         <source>Connected</source>
         <translation>Подключено</translation>
     </message>
     <message>
-        <location line="-2353"/>
+        <location line="-2370"/>
         <location line="+11"/>
         <source>Connected — no internet</source>
         <translation>Подключено — интернета нет</translation>
@@ -222,7 +222,7 @@
         <location line="-44"/>
         <location line="+118"/>
         <location line="+933"/>
-        <location line="+311"/>
+        <location line="+328"/>
         <location line="+598"/>
         <location line="+9"/>
         <location line="+30"/>
@@ -232,7 +232,7 @@
 сервер…</translation>
     </message>
     <message>
-        <location line="-2006"/>
+        <location line="-2023"/>
         <source>Subscription expired</source>
         <translation>Подписка истекла</translation>
     </message>
@@ -263,7 +263,7 @@
         <translation>Подключение…</translation>
     </message>
     <message>
-        <location line="+806"/>
+        <location line="+823"/>
         <location line="+358"/>
         <source>Preparing...</source>
         <translation>Подготовка...</translation>
@@ -291,10 +291,10 @@
     </message>
     <message>
         <location filename="../ui/controllers/connectionController.h" line="+369"/>
-        <location filename="../ui/controllers/connectionController.cpp" line="-2637"/>
+        <location filename="../ui/controllers/connectionController.cpp" line="-2654"/>
         <location line="+1535"/>
         <location line="+268"/>
-        <location line="+421"/>
+        <location line="+438"/>
         <location line="+26"/>
         <location line="+47"/>
         <location line="+10"/>
@@ -319,7 +319,7 @@ for the best server...</source>
 лучшего сервера...</translation>
     </message>
     <message>
-        <location line="-2273"/>
+        <location line="-2290"/>
         <source>Too many devices on this subscription. Remove an old device in your account and try again</source>
         <translation>Слишком много устройств на этой подписке. Удалите старое устройство в личном кабинете и попробуйте снова</translation>
     </message>

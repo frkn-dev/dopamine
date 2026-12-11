@@ -176,7 +176,7 @@
         <location filename="../ui/controllers/connectionController.cpp" line="+325"/>
         <location line="+1535"/>
         <location line="+268"/>
-        <location line="+421"/>
+        <location line="+438"/>
         <location line="+26"/>
         <location line="+47"/>
         <location line="+10"/>
@@ -190,21 +190,21 @@
         <translation>Connect</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/connectionController.cpp" line="-2235"/>
+        <location filename="../ui/controllers/connectionController.cpp" line="-2252"/>
         <location line="+1136"/>
         <location line="+148"/>
         <location line="+19"/>
         <location line="+36"/>
         <location line="+32"/>
         <location line="+20"/>
-        <location line="+720"/>
+        <location line="+737"/>
         <source>Connecting...</source>
         <translation>Connecting...</translation>
     </message>
     <message>
-        <location line="-2249"/>
+        <location line="-2266"/>
         <location line="+1340"/>
-        <location line="+914"/>
+        <location line="+931"/>
         <source>Connected</source>
         <translation>Connected</translation>
     </message>
@@ -225,7 +225,7 @@ for the best server...</source>
 for the best server...</translation>
     </message>
     <message>
-        <location line="-2454"/>
+        <location line="-2471"/>
         <location line="+11"/>
         <source>Connected — no internet</source>
         <translation>Connected — no internet</translation>
@@ -281,7 +281,7 @@ for the best server...</translation>
         <location line="-863"/>
         <location line="+118"/>
         <location line="+933"/>
-        <location line="+311"/>
+        <location line="+328"/>
         <location line="+598"/>
         <location line="+9"/>
         <location line="+30"/>
@@ -305,7 +305,7 @@ the best server…</translation>
         <translation type="vanished">Settings updated successfully</translation>
     </message>
     <message>
-        <location line="-2279"/>
+        <location line="-2296"/>
         <source>Too many devices on this subscription. Remove an old device in your account and try again</source>
         <translation>Too many devices on this subscription. Remove an old device in your account and try again</translation>
     </message>

@@ -835,7 +835,15 @@ void PeersImportController::refreshCards(const QString &subscriptionId, bool pro
 
 bool PeersImportController::hasV2Cards(const QString &subscriptionId) const
 {
-    return m_cardsPerSubscription.value(subscriptionId, 0) > 0;
+    // The runtime mark wins: it is fresher than the persisted one. When the
+    // runtime map has never seen this subscription (fresh launch, cards not
+    // arrived yet), fall back to the persisted mark so the v1 fetch stays
+    // skipped across restarts — that persistence is what keeps a migrated
+    // subscription's stale v1 rows from being rebuilt on every launch.
+    if (m_cardsPerSubscription.contains(subscriptionId)) {
+        return m_cardsPerSubscription.value(subscriptionId) > 0;
+    }
+    return m_settings && m_settings->peerV2Subscription(subscriptionId);
 }
 
 QString PeersImportController::connectionLinkForRow(const int serverIndex) const
@@ -945,6 +953,9 @@ void PeersImportController::buildCardRows(const QString &subscriptionId, bool ma
                     // No cards = the subscription is still on the v1 plane (or
                     // lost its grant): the legacy fetch keeps running for it.
                     m_cardsPerSubscription.insert(subscriptionId, 0);
+                    if (m_settings) {
+                        m_settings->setPeerV2Subscription(subscriptionId, false);
+                    }
                     if (manualReload) {
                         emit cardReloadFinished(true, QString());
                     } else {
@@ -1024,6 +1035,9 @@ void PeersImportController::buildCardRows(const QString &subscriptionId, bool ma
                 // Cards landed: this subscription is served on the v2 plane, so
                 // the legacy per-protocol fetch must not run for it any more.
                 m_cardsPerSubscription.insert(subscriptionId, rows.size());
+                if (m_settings) {
+                    m_settings->setPeerV2Subscription(subscriptionId, true);
+                }
                 if (manualReload) {
                     emit cardReloadFinished(true, QString());
                 } else {
@@ -1557,6 +1571,11 @@ void PeersImportController::forgetSubscription(const QString &subscriptionId)
 {
     if (!m_serversModel || subscriptionId.isEmpty()) {
         return;
+    }
+    // The persisted v2 mark must not outlive the subscription, or a later
+    // re-import of the same id would start with the legacy fetch skipped.
+    if (m_settings) {
+        m_settings->setPeerV2Subscription(subscriptionId, false);
     }
 
     QVector<QPair<QString, QString>> doomed;

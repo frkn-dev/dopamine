@@ -2244,6 +2244,16 @@ QList<ConnectionController::AutoCandidate> ConnectionController::buildAutoCandid
             && m_serversModel->data(i, ServersModel::Roles::ConnectionEnvRole).toString() != envFilter) {
             continue;
         }
+        // One plane per subscription, same gate the legacy fetch uses: a
+        // subscription served by v2 cards must not auto-dial its stale v1
+        // rows (they are kept in the list only as a manual fallback — for
+        // builds below the cards threshold and until the server prunes the
+        // v1 connections).
+        if (m_serversModel->peerCardId(i).isEmpty() && m_peersImportController
+            && !m_peersImportController->hasV2Cards(
+                    m_serversModel->subscriptionIdForRow(i))) {
+            continue;
+        }
         DockerContainer container = qvariant_cast<DockerContainer>(m_serversModel->data(i, ServersModel::Roles::DefaultContainerRole));
         if (!m_containersModel->isSupportedByCurrentPlatform(container)) {
             continue;
@@ -2330,6 +2340,13 @@ void ConnectionController::installMissingConfigs()
         // there is no v1 proxy config to fetch for it, and asking would only
         // produce a failed request behind the user's back.
         if (!m_serversModel->peerCardId(i).isEmpty()) {
+            continue;
+        }
+        // Same plane gate as buildAutoCandidates: a v1 row of a subscription
+        // the api already serves with v2 cards must not trigger a legacy
+        // /v1/config install behind the user's back.
+        if (m_peersImportController
+            && m_peersImportController->hasV2Cards(m_serversModel->subscriptionIdForRow(i))) {
             continue;
         }
         DockerContainer container = qvariant_cast<DockerContainer>(m_serversModel->data(i, ServersModel::Roles::DefaultContainerRole));

@@ -355,6 +355,39 @@ public:
                             QString::fromUtf8(QJsonDocument(all).toJson(QJsonDocument::Compact)));
         m_settings.sync();
     }
+    // Subscriptions the api has served v2 cards for, persisted so the
+    // "one plane per subscription" gate (ApiConfigsController's legacy fetch
+    // skip) survives an app restart. Without this every launch re-ran the
+    // legacy per-protocol fetch for a migrated subscription and re-created
+    // its stale v1 rows. Mirrors the in-memory PeersImportController flag;
+    // the runtime value always wins when the two disagree (an empty answer
+    // clears the persisted mark as well).
+    QJsonObject peerV2Subscriptions() const
+    {
+        return QJsonDocument::fromJson(m_settings.value("Conf/peerV2Subscriptions").toString().toUtf8()).object();
+    }
+    bool peerV2Subscription(const QString &id) const
+    {
+        return peerV2Subscriptions().value(id).toBool();
+    }
+    void setPeerV2Subscription(const QString &id, bool hasCards)
+    {
+        if (!isSubscriptionId(id)) {
+            return;
+        }
+        QJsonObject all = peerV2Subscriptions();
+        if (all.value(id).toBool() == hasCards) {
+            return;
+        }
+        if (hasCards) {
+            all.insert(id, true);
+        } else {
+            all.remove(id);
+        }
+        m_settings.setValue("Conf/peerV2Subscriptions",
+                            QString::fromUtf8(QJsonDocument(all).toJson(QJsonDocument::Compact)));
+        m_settings.sync();
+    }
     void setSelectedIdentity(const QString &connectionUuid, const QString &nodeId,
                              const QString &pool = QString(), const QString &protocol = QString())
     {
