@@ -12,8 +12,10 @@
   сверить sha256), APK arm64+v7a versionCode 2194 (серт совпадает
   с 218 побайтно), Linux .bin собран на build01 (`a94b8fae…`), сайт frkn.app RU+EN обновлён
   (бейджи, ссылки, нотесы; коммит `66496b0` в frkn.org feature/home-v2). iOS 219 установлен на iPhone
-  владельца и проверен (org.frkn.dopamine, build 219). НЕ выложено: Windows MSI — win-бокс офлайн,
-  страница осталась на 214.
+  владельца и проверен (org.frkn.dopamine, build 219). Windows MSI **выкачен** (бокс вернулся на LAN
+  10.100.100.119, `win_build.sh` с `BOX=winbox-lan`; сборка 19 мин): `Dopamine-4.8.219-win64.msi`
+  sha256 `79691b39…`, на frkn.app 200, Content-Length совпадает, скачанный sha256 совпал; **NotSigned**
+  (SignTool без сертификата в ssh-сессии — как у 210/81, SmartScreen предупредит, не блокер).
   Серверная пара релиза: api **0.7.86** (prune v1 не трогает env родителей-реселлеров —
   `owned_envs`, коммит `0cf1776` в ffcore feature/peers), `prune_legacy_conns=true` в dry-run на проде.
   Грабли сборки: tar-архив с мака несёт AppleDouble `._*` и ломает CMake на Linux (`._*.qm.rule
