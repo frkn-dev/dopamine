@@ -323,9 +323,14 @@ the best server…</translation>
 <context>
     <name>ConnectionReportController</name>
     <message>
-        <location filename="../core/controllers/connectionReportController.cpp" line="+1552"/>
+        <location filename="../core/controllers/connectionReportController.cpp" line="+1553"/>
         <source>Type a message first</source>
         <translation>Type a message first</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Add an email or @telegram so we can reply</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+7"/>
@@ -333,7 +338,7 @@ the best server…</translation>
         <translation>Sign in to your subscription to send feedback</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+39"/>
         <source>No connection — we&apos;ll send it later</source>
         <translation>No connection — we&apos;ll send it later</translation>
     </message>
@@ -2993,7 +2998,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Website</translation>
     </message>
     <message>
-        <location line="+68"/>
+        <location line="+69"/>
         <source>Support</source>
         <translation>Support</translation>
     </message>
@@ -3008,7 +3013,17 @@ Already installed containers were found on the server. All installed containers 
         <translation>Write to us</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+13"/>
+        <source>Contact</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>email or @telegram</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
         <source>What went wrong?</source>
         <translation>What went wrong?</translation>
     </message>
@@ -3043,12 +3058,12 @@ Already installed containers were found on the server. All installed containers 
         <translation>Support tag</translation>
     </message>
     <message>
-        <location line="+117"/>
+        <location line="+121"/>
         <source>Report copied — paste it into the support chat</source>
         <translation>Report copied — paste it into the support chat</translation>
     </message>
     <message>
-        <location line="-107"/>
+        <location line="-111"/>
         <source>Copied</source>
         <translation>Copied</translation>
     </message>

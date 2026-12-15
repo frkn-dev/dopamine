@@ -337,9 +337,14 @@ for the best server...</source>
 <context>
     <name>ConnectionReportController</name>
     <message>
-        <location filename="../core/controllers/connectionReportController.cpp" line="+1552"/>
+        <location filename="../core/controllers/connectionReportController.cpp" line="+1553"/>
         <source>Type a message first</source>
         <translation>Сначала напишите сообщение</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Add an email or @telegram so we can reply</source>
+        <translation>Укажите email или @telegram — чтобы мы могли ответить</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -347,7 +352,7 @@ for the best server...</source>
         <translation>Войдите в подписку, чтобы отправить отзыв</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+39"/>
         <source>No connection — we&apos;ll send it later</source>
         <translation>Связи нет — отправим позже</translation>
     </message>
@@ -3263,7 +3268,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Веб-сайт</translation>
     </message>
     <message>
-        <location line="+68"/>
+        <location line="+69"/>
         <source>Support</source>
         <translation>Поддержка</translation>
     </message>
@@ -3278,7 +3283,17 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Напишите нам</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+13"/>
+        <source>Contact</source>
+        <translation>Контакт для связи</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>email or @telegram</source>
+        <translation>email или @telegram</translation>
+    </message>
+    <message>
+        <location line="+11"/>
         <source>What went wrong?</source>
         <translation>Что пошло не так?</translation>
     </message>
@@ -3318,7 +3333,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Скопировано</translation>
     </message>
     <message>
-        <location line="+107"/>
+        <location line="+111"/>
         <source>Report copied — paste it into the support chat</source>
         <translation>Отчёт скопирован — вставьте его в чат поддержки</translation>
     </message>

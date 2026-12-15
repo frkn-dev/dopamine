@@ -1536,7 +1536,8 @@ QJsonObject ConnectionReportController::minimalReport() const
     return report;
 }
 
-void ConnectionReportController::sendFeedback(const QString &message, bool attachReport)
+void ConnectionReportController::sendFeedback(const QString &message, const QString &contact,
+                                              bool attachReport)
 {
     if (!m_settings) {
         return;
@@ -1553,6 +1554,16 @@ void ConnectionReportController::sendFeedback(const QString &message, bool attac
         return;
     }
 
+    // Контакт обязателен: без него ответить некуда. Валидация мягкая —
+    // принимаем и email, и @username, и просто телефон.
+    const QString wayToReach = contact.trimmed().left(200);
+    if (wayToReach.isEmpty()) {
+        qWarning() << "[FEEDBACK] refused: empty contact";
+        setFeedbackState(QStringLiteral("error"),
+                         tr("Add an email or @telegram so we can reply"));
+        return;
+    }
+
     const QJsonObject auth = authData();
     if (auth.isEmpty()) {
         qWarning() << "[FEEDBACK] refused: no auth data";
@@ -1564,6 +1575,7 @@ void ConnectionReportController::sendFeedback(const QString &message, bool attac
     QJsonObject feedback;
     feedback.insert(QStringLiteral("feedback_id"), QUuid::createUuid().toString(QUuid::WithoutBraces));
     feedback.insert(QStringLiteral("message"), text);
+    feedback.insert(QStringLiteral("contact"), wayToReach);
     feedback.insert(QStringLiteral("lang"), m_settings->getAppLanguage().name().left(2));
     feedback.insert(QStringLiteral("attach_report"), attachReport);
 

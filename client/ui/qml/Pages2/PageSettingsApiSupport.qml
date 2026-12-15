@@ -77,6 +77,7 @@ PageType {
     // widgets by id (a footer delegate has its own scope). The field mirrors
     // its text and the switch mirrors its state here.
     property string draftText: ""
+    property string draftContact: ""
     property bool attachReport: true
 
     readonly property int keyboardInset: {
@@ -165,6 +166,19 @@ PageType {
                     color: DopamineStyle.color.paleGray
                     font.pixelSize: 16
                     wrapMode: Text.WordWrap
+                }
+
+                // Обратный контакт: обязателен, иначе сообщение в канале
+                // поддержки анонимно. Одно поле — email или @telegram.
+                TextFieldWithHeaderType {
+                    id: feedbackContact
+
+                    Layout.fillWidth: true
+
+                    headerText: qsTr("Contact")
+                    placeholderText: qsTr("email or @telegram")
+
+                    onInputTextChanged: root.draftContact = inputText
                 }
 
                 TextAreaType {
@@ -312,11 +326,15 @@ PageType {
 
                         text: ConnectionReportController.feedbackState === "sending"
                               ? qsTr("Sending…") : qsTr("Send feedback")
+                        // Контакт обязателен: без него кнопка неактивна, а
+                        // рядом стоит подсказка (см. feedbackMessage).
                         enabled: ConnectionReportController.feedbackState !== "sending"
+                                 && root.draftContact.trim() !== ""
 
                         onClicked: {
                             Qt.inputMethod.hide()
-                            ConnectionReportController.sendFeedback(root.draftText, root.attachReport)
+                            ConnectionReportController.sendFeedback(root.draftText, root.draftContact,
+                                                                    root.attachReport)
                         }
                     }
                 }

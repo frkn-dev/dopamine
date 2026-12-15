@@ -77,9 +77,11 @@ public:
     Q_INVOKABLE void copyReport();
 
     // Обратная связь из приложения: текст уходит тем же каналом, что отчётен
-    // (v1/report/block), с блоком feedback. attachReport — приложить отчёт
+    // (v1/report/block), с блоком feedback. contact — обязательный обратный
+    // контакт (email или @telegram): без него сообщение в канале поддержки
+    // анонимно и ответить некуда. attachReport — приложить отчёт
     // (свежий из сессии, иначе краткий без проб).
-    Q_INVOKABLE void sendFeedback(const QString &message, bool attachReport);
+    Q_INVOKABLE void sendFeedback(const QString &message, const QString &contact, bool attachReport);
     QString feedbackState() const { return m_feedbackState; }
     QString feedbackMessage() const { return m_feedbackMessage; }
     Q_PROPERTY(QString feedbackState READ feedbackState NOTIFY feedbackStateChanged)
