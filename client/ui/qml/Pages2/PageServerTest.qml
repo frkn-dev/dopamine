@@ -728,7 +728,7 @@ PageType {
                                     return qsTr("speed only")
                                 }
                                 if (modelData.rtt === -2) {
-                                    return "—"
+                                    return root.measuring ? qsTr("measuring…") : "—"
                                 }
                                 if (modelData.rtt < 0) {
                                     return qsTr("no answer")
@@ -766,7 +766,19 @@ PageType {
                         ParagraphTextType {
                             Layout.alignment: Qt.AlignRight
 
-                            text: modelData.mbps > 0 ? modelData.mbps.toFixed(1) + " Mbps" : "—"
+                            text: {
+                                if (modelData.mbps > 0) {
+                                    return modelData.mbps.toFixed(1) + " Mbps"
+                                }
+                                // While the pass is still running there is no
+                                // number yet — a bare dash read as "the test
+                                // did not run"; say that it is being measured.
+                                if (root.measuring && modelData.speedErrorCode.length === 0
+                                        && modelData.speedError.length === 0) {
+                                    return qsTr("measuring…")
+                                }
+                                return "—"
+                            }
                             color: modelData.mbps > 0 ? DopamineStyle.color.paleGray : DopamineStyle.color.mutedGray
                         }
 

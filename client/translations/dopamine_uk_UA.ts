@@ -1599,7 +1599,13 @@ Already installed containers were found on the server. All installed containers 
         <translation>Готуємо протокол, потім тест почнеться</translation>
     </message>
     <message>
-        <location line="+108"/>
+        <location line="+111"/>
+        <location line="+47"/>
+        <source>measuring…</source>
+        <translation>вимірюємо…</translation>
+    </message>
+    <message>
+        <location line="-50"/>
         <source>speed only</source>
         <translation>тільки швидкість</translation>
     </message>
@@ -1802,7 +1808,7 @@ The test runs with the VPN off: through a tunnel both numbers would describe the
         <translation type="vanished">Реальний хендшейк до кожної адреси пулу, потім швидкість завантаження з самої ноди</translation>
     </message>
     <message>
-        <location line="+510"/>
+        <location line="+522"/>
         <source>Stop</source>
         <translation>Зупинити</translation>
     </message>
@@ -1829,7 +1835,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="vanished">Що робить цей тест\n\nХендшейк — реальна спроба підключення до сервера тим самим протоколом, яким ходить застосунок. Він відповідає на питання «чи доступний цей сервер з твоєї мережі прямо зараз», навіть якщо сторінка статусу каже, що сервер онлайн.\n\nШвидкість — завантаження з самого сервера. Показує канал, який ти отримаєш через цей сервер, а не швидкість твого провайдера.\n\nНавіщо: швидкий сервер далеко може виявитися повільнішим за близький, а сервер із відкритим портом може взагалі не приймати твій хендшейк. Тому тест показує обидва числа — і ти обираєш, що важливіше: мілісекунди для ігор і дзвінків, мегабіти для відео.\n\nТест іде з твого пристрою і з вимкненим VPN — через тунель будь-яке число описує сервер-вихід, а не шлях до нього.</translation>
     </message>
     <message>
-        <location line="-256"/>
+        <location line="-268"/>
         <source>This subscription has no pooled nodes to test</source>
         <translation>У цій підписці немає пулових нод для тесту</translation>
     </message>
@@ -1882,7 +1888,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="vanished">відповідає %1 із %2, швидкість виміряна %3</translation>
     </message>
     <message>
-        <location line="+86"/>
+        <location line="+98"/>
         <source>not measured</source>
         <translation>не вимірялось</translation>
     </message>
@@ -1891,7 +1897,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="vanished">відповідає %1 із %2</translation>
     </message>
     <message>
-        <location line="-68"/>
+        <location line="-80"/>
         <location line="+3"/>
         <source>lost %1 of %2</source>
         <translation>втрата %1 із %2</translation>

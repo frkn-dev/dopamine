@@ -1556,7 +1556,13 @@ Already installed containers were found on the server. All installed containers 
         <translation>Preparing the protocol, then the test starts</translation>
     </message>
     <message>
-        <location line="+108"/>
+        <location line="+111"/>
+        <location line="+47"/>
+        <source>measuring…</source>
+        <translation>measuring…</translation>
+    </message>
+    <message>
+        <location line="-50"/>
         <source>speed only</source>
         <translation>speed only</translation>
     </message>
@@ -1677,7 +1683,7 @@ Already installed containers were found on the server. All installed containers 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+239"/>
+        <location line="+251"/>
         <source>Stop</source>
         <translation>Stop</translation>
     </message>
@@ -1692,7 +1698,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Measure</translation>
     </message>
     <message>
-        <location line="-256"/>
+        <location line="-268"/>
         <source>This subscription has no pooled nodes to test</source>
         <translation>This subscription has no pooled nodes to test</translation>
     </message>
@@ -1759,7 +1765,7 @@ Already installed containers were found on the server. All installed containers 
         <translation type="obsolete">Mbps</translation>
     </message>
     <message>
-        <location line="+63"/>
+        <location line="+75"/>
         <source>not measured</source>
         <translation>not measured</translation>
     </message>
