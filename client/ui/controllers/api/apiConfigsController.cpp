@@ -716,6 +716,26 @@ ApiConfigsController::ApiConfigsController(const QSharedPointer<ServersModel> &s
         plan[QStringLiteral("currency")] = QString();
         m_subscriptionPlans.append(plan);
     }
+
+    // A lost Keychain (reinstall, a new device, a differently signed build) makes
+    // the encrypted servers list unreadable, and the app used to behave like a
+    // fresh install and ask for the subscription id again. The ids themselves
+    // live in plain Conf/knownSubscriptions and survive that loss, and the api
+    // hands the whole config back for an id — so refetch instead of asking.
+    QTimer::singleShot(1500, this, [this]() {
+        if (!m_serversModel || !m_settings || m_serversModel->getServersCount() > 0) {
+            return;
+        }
+        const QStringList known = m_settings->knownSubscriptions();
+        if (known.isEmpty()) {
+            return;
+        }
+        qWarning() << "[RECOVERY] servers list is unreadable or empty, refetching"
+                   << known.size() << "known subscription(s)";
+        for (const QString &id : known) {
+            reloadSubscriptionConfigs(true, id);
+        }
+    });
 }
 
 QString ApiConfigsController::getSubscriptionId() const

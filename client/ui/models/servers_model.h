@@ -436,6 +436,13 @@ private:
     quint64 m_rowsGeneration = 0;
     void bumpRowsGeneration() { ++m_rowsGeneration; }
 
+    // A peers subscription (v2) replaces v1 rather than joining it: its rows
+    // carry `peerCardId`, legacy v1 rows do not. While at least one peer card is
+    // present the legacy rows are dropped from storage too, not only from the
+    // view — the whole code base indexes Settings by model index, so a view-only
+    // filter would remove the wrong row on the next add/remove.
+    void dropLegacyRowsIfV2Present();
+
     std::shared_ptr<Settings> m_settings;
 
     int m_defaultServerIndex = -1;

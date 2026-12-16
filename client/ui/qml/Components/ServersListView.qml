@@ -790,7 +790,11 @@ ListViewType {
                                 // overflowing name elides (rare) instead of
                                 // changing the type size.
                                 textMaximumLineCount: 1
-                                textAutoFit: false
+                                // Eliding the country name down to "Нидер…" reads
+                                // as a broken row, so the title gives up a couple of
+                                // font points first (18 → 13) and only a name that
+                                // still cannot fit is ellipsised.
+                                textAutoFit: true
                                 // The subtitle names the dialed protocol only
                                 // while the row has no protocol pills: with
                                 // pills the label is already on screen, so the
