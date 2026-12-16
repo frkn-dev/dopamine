@@ -207,6 +207,11 @@ private:
     QTimer *m_pingTimer = nullptr;
     QTcpSocket *m_pingSocket = nullptr;
     QElapsedTimer m_pingElapsed;
+    // A probe fired right after the tunnel comes up measures the tunnel's own
+    // setup (routes, DNS, the extension waking), not the network: it reports
+    // 1000-2000 ms once and then settles. The first samples are swallowed so
+    // nobody has to read that number.
+    QElapsedTimer m_pingWarmup;
     int m_pingHostIndex = 0;
     static constexpr int kLivePingIntervalMs = 3000;
     static constexpr int kLivePingTimeoutMs = 4000;

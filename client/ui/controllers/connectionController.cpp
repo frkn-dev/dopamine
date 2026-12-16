@@ -511,11 +511,15 @@ void ConnectionController::startLivePing()
         return;
     }
     m_pingTimer->start();
+    if (!m_pingWarmup.isValid()) {
+        m_pingWarmup.start();
+    }
     probeLivePing();
 }
 
 void ConnectionController::stopLivePing()
 {
+    m_pingWarmup.invalidate();
     if (m_pingTimer) {
         m_pingTimer->stop();
     }
@@ -656,6 +660,13 @@ void ConnectionController::finishLivePing(QTcpSocket *socket, bool ok)
             emit connectionStateChanged();
             qDebug() << "[LIVENESS] tunnel is passing traffic again";
         }
+    }
+
+    // Warm-up: the first probes after connect measure the tunnel coming up, and
+    // a 1500 ms reading scares people who then see 60 ms. Nothing is shown until
+    // the tunnel has had kWarmupMs to settle.
+    if (m_pingWarmup.isValid() && m_pingWarmup.elapsed() < 3000) {
+        return;
     }
 
     const QString text = QString::number(qMax(ms, 1));
