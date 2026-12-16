@@ -250,13 +250,15 @@ SubscriptionRow fetchSubscription(Settings &settings, const SubscriptionSource &
             QNetworkAccessManager manager;
             QNetworkRequest request(QUrl(QStringLiteral("https://api.frkn.org/subscription/") + source.id));
             request.setRawHeader("Accept", "application/json");
-            request.setTransferTimeout(10000);
+            // This wait blocks a worker thread, so its ceiling is the iOS
+            // watchdog budget, not a UX preference: a request still in flight at
+            // exit made QThreadPool::waitForDone() outlive the 5 s iOS grants and
+            // the app was SIGKILLed (0x8BADF00D) on the way out.
+            request.setTransferTimeout(2200);
             QNetworkReply *reply = manager.get(request);
             QEventLoop loop;
             QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
-            // Half the old 12 s: a dead subscription must not hold the whole
-            // page hostage behind the spinner.
-            QTimer::singleShot(6000, &loop, &QEventLoop::quit);
+            QTimer::singleShot(2200, &loop, &QEventLoop::quit);
             loop.exec();
             if (reply->error() == QNetworkReply::NoError) {
                 const QJsonObject sub = QJsonDocument::fromJson(reply->readAll()).object();
@@ -319,7 +321,7 @@ SubscriptionsInfoController::SubscriptionsInfoController(QSharedPointer<ServersM
     // when the Subscriptions page was opened — so a package that ran out stayed
     // silent until the user went looking. One delayed refresh after startup is
     // enough: it is also what feeds the local notification on a fresh launch.
-    QTimer::singleShot(4000, this, [this]() {
+    QTimer::singleShot(12000, this, [this]() {
         refresh();
     });
 }
