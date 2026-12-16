@@ -76,6 +76,98 @@ PageType {
             anchors.topMargin: (root.isTv ? 24 : 12) + SettingsController.safeAreaTopMargin
             anchors.bottomMargin: root.isTv ? 24 + SettingsController.safeAreaBottomMargin : 16
 
+            // Traffic / expiry warning. Fed by SubscriptionsInfoController:
+            // "trafficFull" and "expired" are red, the 90% / three-day ones are
+            // amber. Dismissable, and silenced entirely by the setting below.
+            Rectangle {
+                id: subscriptionAlert
+                objectName: "subscriptionAlert"
+
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Layout.topMargin: 4
+
+                visible: SubscriptionsInfoController.alertBannerVisible
+                implicitHeight: alertColumn.implicitHeight + 20
+                radius: 12
+
+                // Only tokens that exist in both palettes: a critical warning
+                // is red-tinted, a soft one uses the accent.
+                color: SubscriptionsInfoController.alertSeverity >= 2
+                       ? Qt.rgba(155/255, 1/255, 4/255, 0.16)
+                       : DopamineStyle.color.translucentRichBrown
+
+                ColumnLayout {
+                    id: alertColumn
+
+                    anchors.fill: parent
+                    anchors.margins: 10
+                    spacing: 4
+
+                    Text {
+                        Layout.fillWidth: true
+
+                        text: {
+                            switch (SubscriptionsInfoController.alertKind) {
+                            case "trafficFull":
+                                return qsTr("Package traffic is used up")
+                            case "traffic90":
+                                return qsTr("Package traffic is almost out")
+                            case "expired":
+                                return qsTr("Subscription ended")
+                            default:
+                                return qsTr("Subscription ends soon")
+                            }
+                        }
+
+                        color: DopamineStyle.color.midnightBlack
+                        font.pixelSize: 14
+                        font.weight: 600
+                        wrapMode: Text.WordWrap
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+
+                        text: {
+                            switch (SubscriptionsInfoController.alertKind) {
+                            case "trafficFull":
+                            case "traffic90":
+                                return qsTr("%1% of the package used. Buy more traffic.")
+                                        .arg(SubscriptionsInfoController.alertPercent)
+                            case "expired":
+                                return qsTr("Renew to get access back.")
+                            default:
+                                return qsTr("%1 day(s) left. Renew in advance.")
+                                        .arg(SubscriptionsInfoController.alertDaysLeft)
+                            }
+                        }
+
+                        color: DopamineStyle.color.mutedGray
+                        font.pixelSize: 13
+                        wrapMode: Text.WordWrap
+                    }
+
+                    Text {
+                        Layout.alignment: Qt.AlignRight
+
+                        text: qsTr("Dismiss")
+
+                        color: DopamineStyle.color.mutedGray
+                        font.pixelSize: 13
+                        font.weight: 600
+
+                        MouseArea {
+                            anchors.fill: parent
+                            anchors.margins: -6
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: SubscriptionsInfoController.dismissAlert()
+                        }
+                    }
+                }
+            }
+
             // Site-style slogan above the orb. Never translated (AGENTS.md),
             // so it is a plain literal rather than qsTr.
             Text {

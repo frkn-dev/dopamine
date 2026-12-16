@@ -33,8 +33,28 @@ public:
     explicit SubscriptionsInfoController(QSharedPointer<ServersModel> serversModel,
                                          std::shared_ptr<Settings> settings, QObject *parent = nullptr);
 
+    // Banner about the Super Duper traffic balance and about a subscription
+    // ending soon. The page composes the text from `alertKind`/`alertDaysLeft`
+    // so the wording stays in QML with the rest of the translations.
+    Q_PROPERTY(bool alertBannerVisible READ alertBannerVisible NOTIFY alertChanged)
+    Q_PROPERTY(QString alertKind READ alertKind NOTIFY alertChanged)
+    Q_PROPERTY(int alertSeverity READ alertSeverity NOTIFY alertChanged)
+    Q_PROPERTY(int alertDaysLeft READ alertDaysLeft NOTIFY alertChanged)
+    Q_PROPERTY(int alertPercent READ alertPercent NOTIFY alertChanged)
+    Q_PROPERTY(QString alertPlanTitle READ alertPlanTitle NOTIFY alertChanged)
+    Q_PROPERTY(bool alertsEnabled READ alertsEnabled WRITE setAlertsEnabled NOTIFY alertsEnabledChanged)
+
     QVariantList subscriptions() const { return m_subscriptions; }
     bool busy() const { return m_busy; }
+
+    bool alertBannerVisible() const { return m_alertVisible; }
+    QString alertKind() const { return m_alertKind; }
+    int alertSeverity() const { return m_alertSeverity; }
+    int alertDaysLeft() const { return m_alertDaysLeft; }
+    int alertPercent() const { return m_alertPercent; }
+    QString alertPlanTitle() const { return m_alertPlanTitle; }
+    bool alertsEnabled() const;
+    void setAlertsEnabled(bool enabled);
 
     Q_INVOKABLE void refresh();
     // Stops a refresh that is taking too long. The in-flight request finishes
@@ -42,11 +62,15 @@ public:
     // worker still returns is dropped — otherwise a dead subscription leaves
     // the page spinning with no way out.
     Q_INVOKABLE void cancel();
+    // Hides the banner until the next refresh re-evaluates the state.
+    Q_INVOKABLE void dismissAlert();
     Q_INVOKABLE void copyToClipboard(const QString &text);
 
 signals:
     void subscriptionsChanged();
     void busyChanged();
+    void alertChanged();
+    void alertsEnabledChanged();
 
 private:
     void setBusy(bool busy);
@@ -54,6 +78,17 @@ private:
 
     QSharedPointer<ServersModel> m_serversModel;
     std::shared_ptr<Settings> m_settings;
+
+    // Worst alert across the subscriptions, refreshed with every row set.
+    void updateAlerts(const QVariantList &rows);
+
+    bool m_alertVisible = false;
+    QString m_alertKind;
+    int m_alertSeverity = 0;
+    int m_alertDaysLeft = -1;
+    int m_alertPercent = -1;
+    QString m_alertPlanTitle;
+    QString m_alertKey;
 
     QVariantList m_subscriptions;
     bool m_busy = false;

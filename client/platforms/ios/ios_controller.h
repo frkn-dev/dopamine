@@ -46,6 +46,11 @@ class IosController : public QObject
 public:
     static IosController *Instance();
 
+    // A local notification (UNUserNotificationCenter) — the only channel that
+    // reaches the user with a traffic/expiry warning while the app is not in
+    // the foreground, and it needs no server-side push plumbing.
+    static void postLocalNotification(const QString &title, const QString &body);
+
     virtual ~IosController() override = default;
 
     bool initialize();

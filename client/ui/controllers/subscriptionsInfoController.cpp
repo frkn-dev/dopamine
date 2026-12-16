@@ -1,6 +1,11 @@
 #include "ui/controllers/subscriptionsInfoController.h"
 
+#if defined(Q_OS_IOS)
+#include "platforms/ios/ios_controller.h"
+#endif
+
 #include <QCoreApplication>
+#include <QLocale>
 
 #include <QClipboard>
 #include <QDateTime>
@@ -59,6 +64,13 @@ struct SubscriptionRow
     bool expired = false;
     bool hasDetails = false;
     bool hasTraffic = false;
+
+    // Numbers the alert banner works from: a volume package (Super Duper) burns
+    // a limit, a term subscription just runs out of days.
+    qint64 trafficLimit = -1; // -1 = no limit / unknown
+    qint64 usedBytes = 0;
+    QDateTime expiresAt;
+    bool isVolumePackage = false;
 };
 
 QString formatGb(qint64 bytes)
@@ -191,6 +203,11 @@ bool fetchAccountInfo(Settings &settings, QSharedPointer<GatewayController> &gat
     if (hasLimit) {
         row.limitText = limit > 0 ? formatGb(limit) : QString();
     }
+    row.usedBytes = used > 0 ? used : 0;
+    row.trafficLimit = limit;
+    row.expiresAt = expiresAt;
+    const QString planKind = info.value(QStringLiteral("plan_kind")).toString();
+    row.isVolumePackage = planKind.compare(QStringLiteral("lite"), Qt::CaseInsensitive) == 0;
 
     row.hasDetails = true;
     return true;
@@ -218,6 +235,12 @@ SubscriptionRow fetchSubscription(Settings &settings, const SubscriptionSource &
             row.expired = local < QDateTime::currentDateTime();
         }
         row.hasTraffic = true;
+        row.usedBytes = info.usedBytes > 0 ? info.usedBytes : 0;
+        row.trafficLimit = info.trafficLimit;
+        row.expiresAt = info.expiresAt;
+        const QString planName = info.plan.isEmpty() ? info.planTitle : info.plan;
+        row.isVolumePackage = planName.compare(QStringLiteral("lite"), Qt::CaseInsensitive) == 0
+                || planName.compare(QStringLiteral("super duper"), Qt::CaseInsensitive) == 0;
         // The peers plane counts used_bytes per grant per day — a few MB for a
         // fresh day. The cabinet shows the subscription's total, so the app
         // fetches the same `GET /subscription/{id}` and takes `downlink`+`uplink`
@@ -268,6 +291,10 @@ QVariantMap rowToMap(const SubscriptionRow &row)
     map[QStringLiteral("usedText")] = row.usedText;
     map[QStringLiteral("limitText")] = row.limitText;
     map[QStringLiteral("hasTraffic")] = row.hasTraffic;
+    map[QStringLiteral("trafficLimit")] = row.trafficLimit;
+    map[QStringLiteral("usedBytes")] = row.usedBytes;
+    map[QStringLiteral("expiresAt")] = row.expiresAt;
+    map[QStringLiteral("isVolumePackage")] = row.isVolumePackage;
     map[QStringLiteral("hasDetails")] = row.hasDetails;
     return map;
 }
@@ -287,6 +314,14 @@ SubscriptionsInfoController::SubscriptionsInfoController(QSharedPointer<ServersM
             m_cancelled->store(true);
         });
     }
+
+    // The home banner works off these rows, and the rows used to be loaded only
+    // when the Subscriptions page was opened — so a package that ran out stayed
+    // silent until the user went looking. One delayed refresh after startup is
+    // enough: it is also what feeds the local notification on a fresh launch.
+    QTimer::singleShot(4000, this, [this]() {
+        refresh();
+    });
 }
 
 void SubscriptionsInfoController::refresh()
@@ -388,6 +423,198 @@ void SubscriptionsInfoController::applyRows(const QVariantList &rows)
 {
     m_subscriptions = rows;
     emit subscriptionsChanged();
+    updateAlerts(rows);
+}
+
+bool SubscriptionsInfoController::alertsEnabled() const
+{
+    return m_settings && m_settings->isSubscriptionAlertsEnabled();
+}
+
+void SubscriptionsInfoController::setAlertsEnabled(bool enabled)
+{
+    if (!m_settings || alertsEnabled() == enabled) {
+        return;
+    }
+    m_settings->setSubscriptionAlertsEnabled(enabled);
+    emit alertsEnabledChanged();
+    // Turning the warnings back on should re-evaluate them right away, and the
+    // ones already announced must not fire again for the same state.
+    if (enabled) {
+        updateAlerts(m_subscriptions);
+    } else {
+        m_alertVisible = false;
+        emit alertChanged();
+    }
+}
+
+void SubscriptionsInfoController::dismissAlert()
+{
+    if (!m_alertVisible) {
+        return;
+    }
+    m_alertVisible = false;
+    emit alertChanged();
+}
+
+namespace {
+// The banner works from the row map, so it needs the same numbers the row
+// carried from the api — not text.
+struct AlertCandidate
+{
+    int severity = 0;
+    QString kind;
+    int daysLeft = -1;
+    int percent = -1;
+    QString planTitle;
+    QString key;
+    QString notifyTitle;
+    QString notifyBody;
+};
+
+QString alertText(const QString &ru, const QString &en)
+{
+    const bool russian = QLocale::system().name().startsWith(QLatin1String("ru"));
+    return russian ? ru : en;
+}
+} // namespace
+
+void SubscriptionsInfoController::updateAlerts(const QVariantList &rows)
+{
+    AlertCandidate worst;
+    const QDateTime now = QDateTime::currentDateTime();
+
+    for (const QVariant &entry : rows) {
+        const QVariantMap row = entry.toMap();
+        const QString id = row.value(QStringLiteral("id")).toString();
+        const QString planTitle = row.value(QStringLiteral("planTitle")).toString();
+        const bool volume = row.value(QStringLiteral("isVolumePackage")).toBool();
+        const qint64 limit = row.value(QStringLiteral("trafficLimit")).toLongLong();
+        const qint64 used = row.value(QStringLiteral("usedBytes")).toLongLong();
+        const QDateTime expiresAt = row.value(QStringLiteral("expiresAt")).toDateTime();
+
+        // Volume package: the balance is what ends, and it ends quietly — the
+        // user only notices when nothing connects.
+        if (volume && limit > 0) {
+            const int percent = static_cast<int>((used * 100) / limit);
+            if (percent >= 100) {
+                AlertCandidate c;
+                c.severity = 2;
+                c.kind = QStringLiteral("trafficFull");
+                c.percent = percent;
+                c.planTitle = planTitle;
+                c.key = QStringLiteral("traffic-full:") + id;
+                c.notifyTitle = alertText(QStringLiteral("Трафик пакета закончился"),
+                                          QStringLiteral("Package traffic used up"));
+                c.notifyBody = alertText(
+                        QStringLiteral("Докупите трафик, чтобы продолжить пользоваться VPN."),
+                        QStringLiteral("Buy more traffic to keep using the VPN."));
+                if (c.severity > worst.severity) {
+                    worst = c;
+                }
+            } else if (percent >= 90) {
+                AlertCandidate c;
+                c.severity = 1;
+                c.kind = QStringLiteral("traffic90");
+                c.percent = percent;
+                c.planTitle = planTitle;
+                c.key = QStringLiteral("traffic-90:") + id;
+                c.notifyTitle = alertText(QStringLiteral("Трафик пакета почти закончился"),
+                                          QStringLiteral("Package traffic is almost out"));
+                c.notifyBody = alertText(
+                        QStringLiteral("Осталось меньше 10% пакета."),
+                        QStringLiteral("Less than 10% of the package left."));
+                if (c.severity > worst.severity) {
+                    worst = c;
+                }
+            }
+        }
+
+        // Term subscription: three days of warning is enough to renew without
+        // losing a day, and the last day is the loud one.
+        if (expiresAt.isValid()) {
+            const qint64 seconds = now.secsTo(expiresAt);
+            const int days = static_cast<int>((seconds + 86399) / 86400);
+            if (seconds <= 0) {
+                AlertCandidate c;
+                c.severity = 2;
+                c.kind = QStringLiteral("expired");
+                c.daysLeft = 0;
+                c.planTitle = planTitle;
+                c.key = QStringLiteral("expired:") + id + QLatin1Char(':') + expiresAt.toString(Qt::ISODate);
+                c.notifyTitle = alertText(QStringLiteral("Подписка закончилась"),
+                                          QStringLiteral("Subscription ended"));
+                c.notifyBody = alertText(QStringLiteral("Продлите подписку, чтобы вернуть доступ."),
+                                         QStringLiteral("Renew to get access back."));
+                if (c.severity > worst.severity) {
+                    worst = c;
+                }
+            } else if (days <= 3) {
+                AlertCandidate c;
+                c.severity = days <= 1 ? 2 : 1;
+                c.kind = QStringLiteral("expirySoon");
+                c.daysLeft = days;
+                c.planTitle = planTitle;
+                c.key = QStringLiteral("expiry:") + id + QLatin1Char(':') + expiresAt.toString(Qt::ISODate);
+                c.notifyTitle = alertText(QStringLiteral("Подписка скоро закончится"),
+                                          QStringLiteral("Subscription ends soon"));
+                c.notifyBody = alertText(
+                        QStringLiteral("Осталось дней: %1. Продлите заранее.").arg(days),
+                        QStringLiteral("%1 day(s) left. Renew in advance.").arg(days));
+                if (c.severity > worst.severity) {
+                    worst = c;
+                }
+            }
+        }
+    }
+
+    const bool visible = worst.severity > 0 && alertsEnabled();
+    const bool changed = visible != m_alertVisible || worst.kind != m_alertKind
+            || worst.daysLeft != m_alertDaysLeft || worst.percent != m_alertPercent;
+
+    m_alertVisible = visible;
+    m_alertKind = worst.kind;
+    m_alertSeverity = worst.severity;
+    m_alertDaysLeft = worst.daysLeft;
+    m_alertPercent = worst.percent;
+    m_alertPlanTitle = worst.planTitle;
+    m_alertKey = worst.key;
+    if (changed) {
+        emit alertChanged();
+    }
+
+    // One system notification per state, and only while the warning is on: the
+    // banner is the in-app channel, this is the one that reaches a closed app.
+    if (!worst.severity || !m_settings || !alertsEnabled()) {
+        return;
+    }
+    QStringList shown = m_settings->shownSubscriptionAlerts();
+    if (shown.contains(worst.key)) {
+        return;
+    }
+#if defined(Q_OS_IOS)
+    IosController::postLocalNotification(worst.notifyTitle, worst.notifyBody);
+#else
+    Q_UNUSED(worst);
+#endif
+    shown.append(worst.key);
+    m_settings->setShownSubscriptionAlerts(shown);
+
+    // Keep the list from growing forever: a key is dropped once its state is
+    // gone, so the same exhaustion can be announced again next month.
+    QSet<QString> live;
+    if (worst.severity) {
+        live.insert(worst.key);
+    }
+    QStringList kept;
+    for (const QString &key : shown) {
+        if (live.contains(key) || key != worst.key) {
+            kept.append(key);
+        }
+    }
+    if (kept.size() != shown.size()) {
+        m_settings->setShownSubscriptionAlerts(kept);
+    }
 }
 
 void SubscriptionsInfoController::setBusy(bool busy)

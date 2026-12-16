@@ -1,4 +1,5 @@
 #include "ios_controller.h"
+#import <UserNotifications/UserNotifications.h>
 
 #include <QDebug>
 #include <QDateTime>
@@ -272,6 +273,30 @@ void IosController::emitConnectionStateIfChanged(Vpn::ConnectionState state)
     }
     m_lastEmittedState = state;
     emit connectionStateChanged(state);
+}
+
+void IosController::postLocalNotification(const QString &title, const QString &body)
+{
+    UNUserNotificationCenter *center = [UNUserNotificationCenter currentNotificationCenter];
+    [center requestAuthorizationWithOptions:(UNAuthorizationOptionAlert | UNAuthorizationOptionSound)
+                          completionHandler:^(BOOL granted, NSError *error) {
+        if (!granted) {
+            qDebug() << "IosController::postLocalNotification : not authorized" << error.localizedDescription;
+            return;
+        }
+        UNMutableNotificationContent *content = [[UNMutableNotificationContent alloc] init];
+        content.title = title.toNSString();
+        content.body = body.toNSString();
+        content.sound = [UNNotificationSound defaultSound];
+        UNNotificationRequest *request = [UNNotificationRequest requestWithIdentifier:@"frkn.subscriptionAlert"
+                                                                             content:content
+                                                                             trigger:nil];
+        [center addNotificationRequest:request withCompletionHandler:^(NSError *addError) {
+            if (addError) {
+                qDebug() << "IosController::postLocalNotification : add failed" << addError.localizedDescription;
+            }
+        }];
+    }];
 }
 
 IosController* IosController::Instance() {

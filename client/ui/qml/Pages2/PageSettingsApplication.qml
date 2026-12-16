@@ -119,6 +119,27 @@ PageType {
             DividerType {}
 
             SwitcherType {
+                id: switcherSubscriptionAlerts
+
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+
+                text: qsTr("Traffic and subscription warnings")
+                descriptionText: qsTr("Banner on the home screen and a notification when the package traffic runs out or the subscription is about to end.")
+
+                checked: SubscriptionsInfoController.alertsEnabled
+
+                onToggled: function() {
+                    if (checked !== SubscriptionsInfoController.alertsEnabled) {
+                        SubscriptionsInfoController.alertsEnabled = checked
+                    }
+                }
+            }
+
+            DividerType {}
+
+            SwitcherType {
                 id: experimentalSwitcher
 
                 Layout.fillWidth: true

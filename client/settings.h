@@ -115,6 +115,28 @@ public:
         m_settings.setValue("Conf/startMinimized", enabled);
     }
 
+    // In-app warnings about the Super Duper traffic balance and about a
+    // subscription ending soon (banner + one local notification per state).
+    bool isSubscriptionAlertsEnabled() const
+    {
+        return m_settings.value("Conf/subscriptionAlerts", true).toBool();
+    }
+    void setSubscriptionAlertsEnabled(bool enabled)
+    {
+        m_settings.setValue("Conf/subscriptionAlerts", enabled);
+    }
+
+    // Already-notified alert keys, so the same exhaustion is not announced on
+    // every launch. Cleared by the controller when the state goes away.
+    QStringList shownSubscriptionAlerts() const
+    {
+        return m_settings.value("Conf/subscriptionAlertsShown").toStringList();
+    }
+    void setShownSubscriptionAlerts(const QStringList &keys)
+    {
+        m_settings.setValue("Conf/subscriptionAlertsShown", keys);
+    }
+
     bool isSaveLogs() const
     {
         return m_settings.value("Conf/saveLogs", false).toBool();
