@@ -13,6 +13,15 @@
   -exportArchive` падал `Copy failed`, потому что Xcode зовёт `/usr/bin/rsync`, а из PATH подхватывался
   homebrew rsync без `--extended-attributes` — экспорт запускать с `PATH=/usr/bin:/bin:/usr/sbin:/sbin`;
   репо на build01 залито rsync'ом, у `deploy/*.sh` и `deploy/Tools/cqtdeployer/bin/*` слетел `+x`.
+  **Дособрано 16.12:** Windows MSI собран на боксе (`winbox-lan`, 10.100.100.119; туннель `winbox` через
+  api-jump лежал) — `Dopamine-4.8.221-win64.msi`, 110 397 758 Б, sha256 `f97ae15dc785`, **NotSigned**
+  (сертификата в ssh-сессии нет, как у 219); iOS залит в TestFlight — delivery `7fa6490e-e11e-4930-88a8-5d3ddc28b3fe`,
+  `processingState: VALID` (проверено через App Store Connect API `GET /v1/builds`). Сайт frkn.app:
+  все шесть карточек на 221, iOS-подпись TestFlight тоже 221; коммиты `cbab2dc` + `43e5d49` в
+  `feature/home-v2` (не запушены — впереди 4 чужих). **Грабли бокса:** в ssh-сессии `HOME` кириллический,
+  поэтому `git fetch`/`git ls-remote` висят насмерть, а `ssh -T git@github.com` работает; исходники
+  проще заливать scp по файлам (5 файлов: `CMakeLists.txt`, `PageServerTest.qml`, три `.ts`) и сверять
+  sha256 через `certutil`, чем бороться с git на боксе.
 - **11.12: релиз 4.8.14.219 выложен — «старые сервера не возвращаются».** Клиент: автоселект не выбирает
   v1-строки подписок с v2-карточками (`buildAutoCandidates`/`installMissingConfigs` гейтит по
   `hasV2Cards`, как и legacy-фетч), а сам маркер `hasV2Cards` персистентен (`Conf/peerV2Subscriptions`):
