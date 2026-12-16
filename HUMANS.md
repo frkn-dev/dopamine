@@ -1,6 +1,18 @@
 # HUMANS.md
 
 ## Current
+- **16.12: релиз 4.8.14.221 собран (Windows не собран).** Спидтест: строка, до которой замер ещё не
+  дошёл, показывала тот же прочерк, что и неизмеренная, — прогон читался как сломанный. Теперь, пока
+  идёт прогон, и ping-, и speed-колонка печатают muted «измеряем…», а после прогона — прочерк с
+  подписью ошибки (`PageServerTest.qml:730,769-781`; переводы en/ru/uk). Коммит `c3c2dff3` в `dev`
+  (запушен). Собрано: APK arm64 versionCode 2210 (+ v7a), macOS PKG arm64+intel (оба нотаризованы,
+  `Accepted`), iOS IPA 4.8.14/221 (экспортирован локально, **в TestFlight не залит**), Linux `.bin` на
+  build01 (поставился, `Started Dopamine by FRKN version 4.8.14.221`). Windows MSI **не собран**: бокс
+  недоступен (порт 2222 на api-jump закрыт, winbox-lan не отвечает). Артефакты — `/tmp/rel`.
+  Грабли этого прогона: диск был забит до 268 МБ (чистка кешей + `deploy/build`); `xcodebuild
+  -exportArchive` падал `Copy failed`, потому что Xcode зовёт `/usr/bin/rsync`, а из PATH подхватывался
+  homebrew rsync без `--extended-attributes` — экспорт запускать с `PATH=/usr/bin:/bin:/usr/sbin:/sbin`;
+  репо на build01 залито rsync'ом, у `deploy/*.sh` и `deploy/Tools/cqtdeployer/bin/*` слетел `+x`.
 - **11.12: релиз 4.8.14.219 выложен — «старые сервера не возвращаются».** Клиент: автоселект не выбирает
   v1-строки подписок с v2-карточками (`buildAutoCandidates`/`installMissingConfigs` гейтит по
   `hasV2Cards`, как и legacy-фетч), а сам маркер `hasV2Cards` персистентен (`Conf/peerV2Subscriptions`):
