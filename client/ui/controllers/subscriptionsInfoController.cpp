@@ -1,5 +1,7 @@
 #include "ui/controllers/subscriptionsInfoController.h"
 
+#include <QCoreApplication>
+
 #include <QClipboard>
 #include <QDateTime>
 #include <QDebug>
@@ -229,7 +231,9 @@ SubscriptionRow fetchSubscription(Settings &settings, const SubscriptionSource &
             QNetworkReply *reply = manager.get(request);
             QEventLoop loop;
             QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
-            QTimer::singleShot(12000, &loop, &QEventLoop::quit);
+            // Half the old 12 s: a dead subscription must not hold the whole
+            // page hostage behind the spinner.
+            QTimer::singleShot(6000, &loop, &QEventLoop::quit);
             loop.exec();
             if (reply->error() == QNetworkReply::NoError) {
                 const QJsonObject sub = QJsonDocument::fromJson(reply->readAll()).object();
@@ -273,6 +277,16 @@ SubscriptionsInfoController::SubscriptionsInfoController(QSharedPointer<ServersM
                                                          std::shared_ptr<Settings> settings, QObject *parent)
     : QObject(parent), m_serversModel(std::move(serversModel)), m_settings(std::move(settings))
 {
+    // Qt's QCoreApplication destructor waits for the global thread pool
+    // (`QThreadPool::waitForDone`). A refresh still in flight makes that wait
+    // long enough for the iOS watchdog to kill the app on quit — the SIGKILL
+    // reports all sit in QWaitCondition::wait under ~QGuiApplication. Cancelling
+    // at quit lets the worker bail between subscriptions instead.
+    if (auto *app = QCoreApplication::instance()) {
+        connect(app, &QCoreApplication::aboutToQuit, this, [this]() {
+            m_cancelled->store(true);
+        });
+    }
 }
 
 void SubscriptionsInfoController::refresh()
@@ -330,22 +344,44 @@ void SubscriptionsInfoController::refresh()
 
     setBusy(true);
     auto settings = m_settings;
+    auto cancelled = m_cancelled;
+    cancelled->store(false);
 
     auto *watcher = new QFutureWatcher<QVariantList>(this);
-    connect(watcher, &QFutureWatcher<QVariantList>::finished, this, [this, watcher]() {
+    connect(watcher, &QFutureWatcher<QVariantList>::finished, this, [this, watcher, cancelled]() {
         const QVariantList rows = watcher->result();
         watcher->deleteLater();
         setBusy(false);
+        // A cancelled refresh must not overwrite the list it was reloading.
+        if (cancelled->load()) {
+            return;
+        }
         applyRows(rows);
     });
 
-    watcher->setFuture(QtConcurrent::run([settings, sources]() {
+    watcher->setFuture(QtConcurrent::run([settings, sources, cancelled]() {
         QVariantList rows;
         for (const auto &source : sources) {
+            // Between subscriptions the worker is interruptible: a user who
+            // pressed Cancel does not wait for the rest of the list.
+            if (cancelled->load()) {
+                break;
+            }
             rows.append(rowToMap(fetchSubscription(*settings, source)));
         }
         return rows;
     }));
+}
+
+void SubscriptionsInfoController::cancel()
+{
+    if (!m_busy) {
+        return;
+    }
+    m_cancelled->store(true);
+    // The spinner goes away at once; the worker's answer is dropped by the
+    // finished handler.
+    setBusy(false);
 }
 
 void SubscriptionsInfoController::applyRows(const QVariantList &rows)

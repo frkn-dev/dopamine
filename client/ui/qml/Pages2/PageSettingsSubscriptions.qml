@@ -25,6 +25,11 @@ PageType {
         id: busyIndicator
 
         visible: SubscriptionsInfoController.busy
+
+        // A hung subscription used to leave this modal spinner up with no way
+        // out — the page then read as a frozen app.
+        cancelText: qsTr("Cancel")
+        onCanceled: SubscriptionsInfoController.cancel()
     }
 
     ListViewType {

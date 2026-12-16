@@ -6,6 +6,7 @@
 #include <QString>
 #include <QVariantList>
 
+#include <atomic>
 #include <memory>
 
 class ServersModel;
@@ -36,6 +37,11 @@ public:
     bool busy() const { return m_busy; }
 
     Q_INVOKABLE void refresh();
+    // Stops a refresh that is taking too long. The in-flight request finishes
+    // on its own timeout, but the spinner clears immediately and whatever the
+    // worker still returns is dropped — otherwise a dead subscription leaves
+    // the page spinning with no way out.
+    Q_INVOKABLE void cancel();
     Q_INVOKABLE void copyToClipboard(const QString &text);
 
 signals:
@@ -51,6 +57,8 @@ private:
 
     QVariantList m_subscriptions;
     bool m_busy = false;
+    // Shared with the worker: it checks between subscriptions and stops early.
+    std::shared_ptr<std::atomic_bool> m_cancelled = std::make_shared<std::atomic_bool>(false);
 };
 
 #endif // SUBSCRIPTIONSINFOCONTROLLER_H

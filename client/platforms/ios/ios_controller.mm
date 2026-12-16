@@ -211,6 +211,33 @@ long long int64FromResponse(NSDictionary *response, NSString *key, long long fal
 
 namespace {
 IosController* s_instance = nullptr;
+
+// ARC is OFF for this target (no -fobjc-arc in the compile flags), so an ObjC
+// pointer kept in a C++ member is a plain raw pointer. The manager handed over
+// by `loadAllFromPreferences` lives in that completion's autorelease pool and is
+// gone at the next drain, while the async continuation in connectVpn() still
+// messages `m_currentTunnel.connection` — that is the SIGSEGV in objc_msgSend
+// (and the `doesNotRecognizeSelector` SIGABRT twin) seen in the device crash
+// reports, always inside the connectVpn block.
+//
+// Both helpers below own the invariant: the slot holds a +1 reference.
+void retainTunnel(NETunnelProviderManager*& slot, NETunnelProviderManager* value)
+{
+    if (slot == value) {
+        return;
+    }
+    NETunnelProviderManager* previous = slot;
+    slot = [value retain];
+    [previous release];
+}
+
+// For a value we already own (+1): `[[NETunnelProviderManager alloc] init]`.
+void ownTunnel(NETunnelProviderManager*& slot, NETunnelProviderManager* value)
+{
+    NETunnelProviderManager* previous = slot;
+    slot = value;
+    [previous release];
+}
 }
 
 IosController::IosController() : QObject()
@@ -280,7 +307,7 @@ bool IosController::initialize()
                 const NEVPNStatus status = manager.connection.status;
                 if (status == NEVPNStatusConnected || status == NEVPNStatusReasserting
                     || status == NEVPNStatusConnecting) {
-                    m_currentTunnel = manager;
+                    retainTunnel(m_currentTunnel, manager);
                     qDebug() << "IosController::initialize : VPN tunnel present with" << manager.localizedDescription
                              << "status" << (long)status;
                     emit connectionStateChanged(status == NEVPNStatusConnecting ? Vpn::ConnectionState::Connecting
@@ -321,7 +348,7 @@ bool IosController::connectVpn(frkn::Proto proto, const QJsonObject& configurati
 
     qDebug() << "IosController::connectVpn" << QString::fromNSString(tunnelName);
 
-    m_currentTunnel = nullptr;
+    retainTunnel(m_currentTunnel, nil);
 
     __block bool isNewTunnelCreated = false;
 
@@ -372,7 +399,7 @@ bool IosController::connectVpn(frkn::Proto proto, const QJsonObject& configurati
 
             for (NETunnelProviderManager *manager in managers) {
                 if ([manager.localizedDescription isEqualToString:tunnelName]) {
-                    m_currentTunnel = manager;
+                    retainTunnel(m_currentTunnel, manager);
                     qDebug() << "IosController::connectVpn : Using the shared tunnel:" << manager.localizedDescription;
                     break;
                 }
@@ -380,7 +407,7 @@ bool IosController::connectVpn(frkn::Proto proto, const QJsonObject& configurati
 
             if (!m_currentTunnel) {
                 isNewTunnelCreated = true;
-                m_currentTunnel = [[NETunnelProviderManager alloc] init];
+                ownTunnel(m_currentTunnel, [[NETunnelProviderManager alloc] init]);
                 m_currentTunnel.localizedDescription = tunnelName;
                 qDebug() << "IosController::connectVpn : Creating the shared tunnel" << m_currentTunnel.localizedDescription;
             }
@@ -450,7 +477,7 @@ bool IosController::connectVpn(frkn::Proto proto, const QJsonObject& configurati
         }
         @catch (NSException *exception) {
             qDebug() << "IosController::connectVpn : exception" << QString::fromNSString(exception.reason);
-            m_currentTunnel = nullptr;
+            retainTunnel(m_currentTunnel, nil);
         }
     }];
 
