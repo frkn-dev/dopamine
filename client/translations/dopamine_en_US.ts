@@ -6939,12 +6939,12 @@ For more detailed information, you can
         <translation>Cancel</translation>
     </message>
     <message>
-        <location line="+348"/>
+        <location line="+273"/>
         <source>offline</source>
         <translation>offline</translation>
     </message>
     <message>
-        <location line="-318"/>
+        <location line="-243"/>
         <source>Auto-select</source>
         <translation>Auto-select</translation>
     </message>

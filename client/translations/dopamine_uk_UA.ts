@@ -7231,12 +7231,12 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation>Відмінити</translation>
     </message>
     <message>
-        <location line="+348"/>
+        <location line="+273"/>
         <source>offline</source>
         <translation>офлайн</translation>
     </message>
     <message>
-        <location line="-318"/>
+        <location line="-243"/>
         <source>Auto-select</source>
         <translation>Автовибір</translation>
     </message>

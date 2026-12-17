@@ -804,218 +804,234 @@ ListViewType {
                         anchors.fill: parent
                         spacing: 0
 
-                        RowLayout {
+                        ColumnLayout {
                             Layout.fillWidth: true
+                            spacing: 2
 
-                            VerticalRadioButton {
-                                id: serverRadioButton
-                                objectName: "serverRadioButton"
-                                // The flag sits after the check circle, not before
-                                // it: row order is checkbox → flag → name.
-                                leadingImageSource: root.isElephant(variant)
-                                                    ? "qrc:/countriesFlags/images/flagKit/ELEPHANT.svg"
-                                                    : (variant.countryCode !== ""
-                                                       ? "qrc:/countriesFlags/images/flagKit/" + root.flagCountryCode(variant.countryCode) + ".svg"
-                                                       : "")
-                                leadingImageSize: root.isElephant(variant) ? 32 : 24
-
+                            // Kind pill and ping live one line above the name: the card grows a
+                            // little, and the server name never competes with them for width.
+                            RowLayout {
                                 Layout.fillWidth: true
+                                spacing: 8
+                                Rectangle {
+                                    id: poolKindBadge
 
-                                text: variantDelegate.titleParts.name
-                                // One line, always, at the SAME size on every
-                                // row: the per-row autofit (shrink to fit) made
-                                // neighbouring cards render at different font
-                                // sizes, and the rows it could not squeeze read
-                                // "Nethe…". The badge lives in its pill and the
-                                // protocol in the subtitle, so the title is a
-                                // short country name — 18 px fits it; a truly
-                                // overflowing name elides (rare) instead of
-                                // changing the type size.
-                                // One line, never two: wrapping broke a single-word
-                                // name mid-word ("Каза" / "хстан") as soon as the
-                                // badge took its share of the row.
-                                textMaximumLineCount: 1
-                                // Fixed size on every row: the autofit shrank the
-                                // name even when the row had the whole width free.
-                                textAutoFit: false
-                                // The subtitle names the dialed protocol only
-                                // while the row has no protocol pills: with
-                                // pills the label is already on screen, so the
-                                // subtitle keeps the description it had before
-                                // the protocol was appended there. The raw tag
-                                // decides it, so AmneziaWG and AmneziaWG Mobile
-                                // rows stay distinguishable.
-                                descriptionText: peerProtocolPills.visible
-                                                 ? (variant.isServerFromGatewayApi ? "" : variant.serverDescription)
-                                                 : root.protocolLabel(root.protocolKeyOf(variant))
+                                    Layout.alignment: Qt.AlignVCenter
 
-                                checked: variant.sourceIndex === root.selectedIndex && !SettingsController.autoServerSelection
-                                // Dot colour: green on the card the tunnel actually
-                                // runs on, white on the row the user selected while
-                                // disconnected, asset colour otherwise.
-                                innerCircleColor: {
-                                    // Touch the state text so the dot repaints when
-                                    // the tunnel moves (invokables alone don't notify).
-                                    const state = ConnectionController.connectionStateText
-                                    const selected = variant.sourceIndex === root.selectedIndex
-                                                     && !SettingsController.autoServerSelection
-                                    if (ConnectionController.isConnected) {
-                                        // The row the user dialled is the one carrying
-                                        // the tunnel; identity checks below only cover
-                                        // the case where rows were rebuilt underneath.
-                                        if (selected) {
-                                            return "#34D399"
-                                        }
-                                        if (variant.peerCardId
-                                                && ConnectionController.isConnectedToCard(variant.peerCardId)) {
-                                            return "#34D399"
-                                        }
-                                        if (variant.sourceIndex !== undefined
-                                                && ConnectionController.isConnectedToRow(variant.sourceIndex)) {
-                                            return "#34D399"
+                                    visible: root.poolKindLabel(variant) !== ""
+                                    // Capped: the pill is a label, it must never decide
+                                    // how much room the server name gets.
+                                    Layout.maximumWidth: 104
+                                    implicitWidth: Math.min(104, poolKindBadgeLabel.implicitWidth + 14)
+                                    implicitHeight: 20
+                                    radius: 6
+
+                                    color: "transparent"
+                                    border.width: 1
+                                    border.color: DopamineStyle.color.slateGray
+
+                                    CaptionTextType {
+                                        id: poolKindBadgeLabel
+
+                                        anchors.centerIn: parent
+
+                                        text: root.poolKindLabel(variant)
+                                        width: Math.min(implicitWidth, 90)
+                                        elide: Text.ElideRight
+                                        color: DopamineStyle.color.mutedGray
+                                        font.pixelSize: 11
+                                    }
+                                }
+
+
+                                Item {
+                                    Layout.fillWidth: true
+                                }
+
+                                RowLayout {
+                                    Layout.alignment: Qt.AlignVCenter
+                                    Layout.rightMargin: 8
+                                    spacing: 6
+
+                                    // The status dot is not part of the pings option:
+                                    // it stays on every row whatever the setting says,
+                                    // only the digits behind it are gated.
+                                    Rectangle {
+                                        Layout.alignment: Qt.AlignVCenter
+                                        width: 10
+                                        height: 10
+                                        radius: 5
+
+                                        // hidden only when the offline cross takes its place
+                                        // and, while the tunnel is up, for rows with no
+                                        // measurement: probing is off there, so a grey
+                                        // placeholder would never fill in
+                                        visible: variant.healthLatency !== -1
+                                                 && (variant.healthLatency >= 0
+                                                     || !ConnectionController.isConnected)
+                                        // A proxy row is pinged like any other: same
+                                        // verdict colours as the handshake rows.
+                                        // Unknown (-2, not probed yet) is neutral grey
+                                        // instead of a missing dot.
+                                        color: variant.healthPing
+                                               ? (variant.healthLatency < 0
+                                                  ? DopamineStyle.color.paleGray
+                                                  : (variant.healthLatency < 120 ? "#34C759" : (variant.healthLatency < 300 ? "#FF9F0A" : "#FF453A")))
+                                               : (variant.healthLatency < 0
+                                                  ? DopamineStyle.color.mutedGray
+                                                  : (variant.healthLatency < 120 ? "#34C759" : (variant.healthLatency < 300 ? "#FF9F0A" : "#FF453A")))
+                                    }
+
+                                    Image {
+                                        Layout.alignment: Qt.AlignVCenter
+                                        sourceSize.width: 12
+                                        sourceSize.height: 12
+
+                                        // the cross means "no handshake" — meaningless for a ping
+                                        visible: !variant.healthPing && variant.healthLatency === -1
+                                        source: "qrc:/images/controls/close.svg"
+
+                                        layer.enabled: true
+                                        layer.effect: ColorOverlay {
+                                            color: "#FF453A"
                                         }
                                     }
-                                    return selected ? DopamineStyle.color.paleGray : ""
+
+                                    CaptionTextType {
+                                        Layout.alignment: Qt.AlignVCenter
+
+                                        // digits only with the option on, and only
+                                        // when there is something to show: an unknown
+                                        // row must not read "offline"
+                                        visible: SettingsController.isServerPingTextVisible
+                                                 && variant.healthLatency !== -2
+                                        // One format for both kinds: a proxy row is a
+                                        // plain round trip too, and "ping 47 ms" next
+                                        // to "47 ms" read like two different metrics.
+                                        text: variant.healthLatency >= 0
+                                              ? variant.healthLatency + " ms"
+                                              : qsTr("offline")
+                                        // Same verdict colours for a ping and a handshake.
+                                        color: variant.healthLatency >= 0
+                                               ? (variant.healthLatency < 120 ? "#34C759" : (variant.healthLatency < 300 ? "#FF9F0A" : "#FF453A"))
+                                               : DopamineStyle.color.vibrantRed
+                                    }
                                 }
-                                checkable: true
 
-                                ButtonGroup.group: serversRadioButtonGroup
-
-                                onClicked: {
-                                    root.tapServerRow(variant.sourceIndex)
-                                }
-
-                                Keys.onEnterPressed: serverRadioButton.clicked()
-                                Keys.onReturnPressed: serverRadioButton.clicked()
-                            }
-
-                            // Kind of box the pool runs on ("Selfhosted",
-                            // "Premium"), taken out of the pool name and shown
-                            // as a quiet pill: a suffix inside the title elided
-                            // at 24 px next to the flag and looked like a bug.
-                            Rectangle {
-                                id: poolKindBadge
-
-                                Layout.alignment: Qt.AlignVCenter
-
-                                visible: root.poolKindLabel(variant) !== ""
-                                // Capped: the pill is a label, it must never decide
-                                // how much room the server name gets.
-                                Layout.maximumWidth: 104
-                                implicitWidth: Math.min(104, poolKindBadgeLabel.implicitWidth + 14)
-                                implicitHeight: 20
-                                radius: 6
-
-                                color: "transparent"
-                                border.width: 1
-                                border.color: DopamineStyle.color.slateGray
-
-                                CaptionTextType {
-                                    id: poolKindBadgeLabel
-
-                                    anchors.centerIn: parent
-
-                                    text: root.poolKindLabel(variant)
-                                    width: Math.min(implicitWidth, 90)
-                                    elide: Text.ElideRight
-                                    color: DopamineStyle.color.mutedGray
-                                    font.pixelSize: 11
-                                }
                             }
 
                             RowLayout {
-                                Layout.alignment: Qt.AlignVCenter
-                                Layout.rightMargin: 8
-                                spacing: 6
+                                Layout.fillWidth: true
+                                VerticalRadioButton {
+                                    id: serverRadioButton
+                                    objectName: "serverRadioButton"
+                                    // The flag sits after the check circle, not before
+                                    // it: row order is checkbox → flag → name.
+                                    leadingImageSource: root.isElephant(variant)
+                                                        ? "qrc:/countriesFlags/images/flagKit/ELEPHANT.svg"
+                                                        : (variant.countryCode !== ""
+                                                           ? "qrc:/countriesFlags/images/flagKit/" + root.flagCountryCode(variant.countryCode) + ".svg"
+                                                           : "")
+                                    leadingImageSize: root.isElephant(variant) ? 32 : 24
 
-                                // The status dot is not part of the pings option:
-                                // it stays on every row whatever the setting says,
-                                // only the digits behind it are gated.
-                                Rectangle {
-                                    Layout.alignment: Qt.AlignVCenter
-                                    width: 10
-                                    height: 10
-                                    radius: 5
+                                    Layout.fillWidth: true
 
-                                    // hidden only when the offline cross takes its place
-                                    // and, while the tunnel is up, for rows with no
-                                    // measurement: probing is off there, so a grey
-                                    // placeholder would never fill in
-                                    visible: variant.healthLatency !== -1
-                                             && (variant.healthLatency >= 0
-                                                 || !ConnectionController.isConnected)
-                                    // A proxy row is pinged like any other: same
-                                    // verdict colours as the handshake rows.
-                                    // Unknown (-2, not probed yet) is neutral grey
-                                    // instead of a missing dot.
-                                    color: variant.healthPing
-                                           ? (variant.healthLatency < 0
-                                              ? DopamineStyle.color.paleGray
-                                              : (variant.healthLatency < 120 ? "#34C759" : (variant.healthLatency < 300 ? "#FF9F0A" : "#FF453A")))
-                                           : (variant.healthLatency < 0
-                                              ? DopamineStyle.color.mutedGray
-                                              : (variant.healthLatency < 120 ? "#34C759" : (variant.healthLatency < 300 ? "#FF9F0A" : "#FF453A")))
-                                }
+                                    text: variantDelegate.titleParts.name
+                                    // One line, always, at the SAME size on every
+                                    // row: the per-row autofit (shrink to fit) made
+                                    // neighbouring cards render at different font
+                                    // sizes, and the rows it could not squeeze read
+                                    // "Nethe…". The badge lives in its pill and the
+                                    // protocol in the subtitle, so the title is a
+                                    // short country name — 18 px fits it; a truly
+                                    // overflowing name elides (rare) instead of
+                                    // changing the type size.
+                                    // One line, never two: wrapping broke a single-word
+                                    // name mid-word ("Каза" / "хстан") as soon as the
+                                    // badge took its share of the row.
+                                    textMaximumLineCount: 1
+                                    // Fixed size on every row: the autofit shrank the
+                                    // name even when the row had the whole width free.
+                                    textAutoFit: false
+                                    // The subtitle names the dialed protocol only
+                                    // while the row has no protocol pills: with
+                                    // pills the label is already on screen, so the
+                                    // subtitle keeps the description it had before
+                                    // the protocol was appended there. The raw tag
+                                    // decides it, so AmneziaWG and AmneziaWG Mobile
+                                    // rows stay distinguishable.
+                                    descriptionText: peerProtocolPills.visible
+                                                     ? (variant.isServerFromGatewayApi ? "" : variant.serverDescription)
+                                                     : root.protocolLabel(root.protocolKeyOf(variant))
 
-                                Image {
-                                    Layout.alignment: Qt.AlignVCenter
-                                    sourceSize.width: 12
-                                    sourceSize.height: 12
-
-                                    // the cross means "no handshake" — meaningless for a ping
-                                    visible: !variant.healthPing && variant.healthLatency === -1
-                                    source: "qrc:/images/controls/close.svg"
-
-                                    layer.enabled: true
-                                    layer.effect: ColorOverlay {
-                                        color: "#FF453A"
+                                    checked: variant.sourceIndex === root.selectedIndex && !SettingsController.autoServerSelection
+                                    // Dot colour: green on the card the tunnel actually
+                                    // runs on, white on the row the user selected while
+                                    // disconnected, asset colour otherwise.
+                                    innerCircleColor: {
+                                        // Touch the state text so the dot repaints when
+                                        // the tunnel moves (invokables alone don't notify).
+                                        const state = ConnectionController.connectionStateText
+                                        const selected = variant.sourceIndex === root.selectedIndex
+                                                         && !SettingsController.autoServerSelection
+                                        if (ConnectionController.isConnected) {
+                                            // The row the user dialled is the one carrying
+                                            // the tunnel; identity checks below only cover
+                                            // the case where rows were rebuilt underneath.
+                                            if (selected) {
+                                                return "#34D399"
+                                            }
+                                            if (variant.peerCardId
+                                                    && ConnectionController.isConnectedToCard(variant.peerCardId)) {
+                                                return "#34D399"
+                                            }
+                                            if (variant.sourceIndex !== undefined
+                                                    && ConnectionController.isConnectedToRow(variant.sourceIndex)) {
+                                                return "#34D399"
+                                            }
+                                        }
+                                        return selected ? DopamineStyle.color.paleGray : ""
                                     }
+                                    checkable: true
+
+                                    ButtonGroup.group: serversRadioButtonGroup
+
+                                    onClicked: {
+                                        root.tapServerRow(variant.sourceIndex)
+                                    }
+
+                                    Keys.onEnterPressed: serverRadioButton.clicked()
+                                    Keys.onReturnPressed: serverRadioButton.clicked()
                                 }
 
-                                CaptionTextType {
-                                    Layout.alignment: Qt.AlignVCenter
+                                // Kind of box the pool runs on ("Selfhosted",
+                                // "Premium"), taken out of the pool name and shown
+                                // as a quiet pill: a suffix inside the title elided
+                                // at 24 px next to the flag and looked like a bug.
+                                ImageButtonType {
+                                    id: serverInfoButton
+                                    objectName: "serverInfoButton"
 
-                                    // digits only with the option on, and only
-                                    // when there is something to show: an unknown
-                                    // row must not read "offline"
-                                    visible: SettingsController.isServerPingTextVisible
-                                             && variant.healthLatency !== -2
-                                    // One format for both kinds: a proxy row is a
-                                    // plain round trip too, and "ping 47 ms" next
-                                    // to "47 ms" read like two different metrics.
-                                    text: variant.healthLatency >= 0
-                                          ? variant.healthLatency + " ms"
-                                          : qsTr("offline")
-                                    // Same verdict colours for a ping and a handshake.
-                                    color: variant.healthLatency >= 0
-                                           ? (variant.healthLatency < 120 ? "#34C759" : (variant.healthLatency < 300 ? "#FF9F0A" : "#FF453A"))
-                                           : DopamineStyle.color.vibrantRed
-                                }
-                            }
+                                    image: "qrc:/images/controls/settings.svg"
+                                    imageColor: DopamineStyle.color.paleGray
 
-                            ImageButtonType {
-                                id: serverInfoButton
-                                objectName: "serverInfoButton"
+                                    implicitWidth: 56
+                                    implicitHeight: 56
 
-                                image: "qrc:/images/controls/settings.svg"
-                                imageColor: DopamineStyle.color.paleGray
+                                    z: 1
 
-                                implicitWidth: 56
-                                implicitHeight: 56
+                                    onClicked: function() {
+                                        ServersModel.processedIndex = variant.sourceIndex
 
-                                z: 1
-
-                                onClicked: function() {
-                                    ServersModel.processedIndex = variant.sourceIndex
-
-                                    if (ServersModel.getProcessedServerData("isServerFromGatewayApi")) {
-                                        PageController.busyOn()
-                                        let result = ApiSettingsController.getAccountInfo(false)
-                                        PageController.busyOff()
-                                        if (!result) return
-                                        PageController.goToPage(PageEnum.PageSettingsApiServerInfo)
-                                    } else {
-                                        PageController.goToPage(PageEnum.PageSettingsServerInfo)
+                                        if (ServersModel.getProcessedServerData("isServerFromGatewayApi")) {
+                                            PageController.busyOn()
+                                            let result = ApiSettingsController.getAccountInfo(false)
+                                            PageController.busyOff()
+                                            if (!result) return
+                                            PageController.goToPage(PageEnum.PageSettingsApiServerInfo)
+                                        } else {
+                                            PageController.goToPage(PageEnum.PageSettingsServerInfo)
+                                        }
                                     }
                                 }
                             }
