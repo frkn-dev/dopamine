@@ -58,6 +58,33 @@ ListViewType {
         return { name: text.substring(0, idx).trim(), badge: text.substring(idx + 3).trim() }
     }
 
+    // Kind of the pool the row belongs to. The title used to carry a
+    // "Name | Kind" suffix and the badge was split out of it — but that suffix
+    // is exactly what made long titles elide, so the title is a plain name now
+    // and the badge had nothing to read and stayed invisible. The env is the
+    // truth: super-duper / premium-* / custompersonal* / private.
+    function poolKindLabel(variant) {
+        if (!variant) {
+            return ""
+        }
+        const fromTitle = splitPoolBadge(variant.rowTitle !== undefined ? variant.rowTitle : variant.name).badge
+        if (fromTitle !== "") {
+            return fromTitle
+        }
+        const env = ("" + (variant.env || "")).toLowerCase()
+        const name = ("" + (variant.name || "")).toLowerCase()
+        if (env.indexOf("super-duper") === 0 || env.indexOf("superduper") === 0 || name.indexOf("super duper") >= 0) {
+            return qsTr("Super Duper")
+        }
+        if (env.indexOf("premium") === 0 || name.indexOf("premium") >= 0) {
+            return qsTr("Premium")
+        }
+        if (env === "private" || env.indexOf("custompersonal") === 0) {
+            return qsTr("Selfhosted")
+        }
+        return ""
+    }
+
     function tapServerRow(sourceIndex) {
         SettingsController.autoServerSelection = false
         const previousRow = root.selectedIndex
@@ -853,7 +880,7 @@ ListViewType {
 
                                 Layout.alignment: Qt.AlignVCenter
 
-                                visible: variantDelegate.titleParts.badge !== ""
+                                visible: root.poolKindLabel(variant) !== ""
                                 implicitWidth: poolKindBadgeLabel.implicitWidth + 14
                                 implicitHeight: 20
                                 radius: 6
@@ -867,7 +894,7 @@ ListViewType {
 
                                     anchors.centerIn: parent
 
-                                    text: variantDelegate.titleParts.badge
+                                    text: root.poolKindLabel(variant)
                                     color: DopamineStyle.color.mutedGray
                                     font.pixelSize: 11
                                 }

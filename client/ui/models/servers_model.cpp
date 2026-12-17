@@ -706,6 +706,20 @@ QVariantMap ServersModel::getDefaultServerTitleParts() const
         parts[QStringLiteral("kind")] = full.mid(sep + 3).trimmed();
     } else {
         parts[QStringLiteral("name")] = full;
+
+        // The name lost its "Name | Kind" suffix (it made long titles elide), so
+        // the home card pill had nothing to show. The env is the truth:
+        // super-duper / premium-* / custompersonal* / private.
+        const QString env = data(m_defaultServerIndex, ConnectionEnvRole).toString().toLower();
+        const QString lowered = full.toLower();
+        if (env.startsWith(QStringLiteral("super-duper")) || env.startsWith(QStringLiteral("superduper"))
+                || lowered.contains(QStringLiteral("super duper"))) {
+            parts[QStringLiteral("kind")] = QStringLiteral("Super Duper");
+        } else if (env.startsWith(QStringLiteral("premium")) || lowered.contains(QStringLiteral("premium"))) {
+            parts[QStringLiteral("kind")] = QStringLiteral("Premium");
+        } else if (env == QStringLiteral("private") || env.startsWith(QStringLiteral("custompersonal"))) {
+            parts[QStringLiteral("kind")] = QStringLiteral("Selfhosted");
+        }
     }
     return parts;
 }
