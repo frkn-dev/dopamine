@@ -274,7 +274,17 @@ void CoreController::initControllers()
     // a "reload failed" line on top of a perfectly good server list. v1 stays
     // for subscriptions that have no cards (not migrated yet).
     m_apiConfigsController->setLegacyFetchAllowed([this](const QString &subscriptionId) {
-        return !m_peersImportController || !m_peersImportController->hasV2Cards(subscriptionId);
+        if (!m_peersImportController) {
+            return true;
+        }
+        // A suspended subscription (spent quota, expired term) has no cards
+        // either, but that is not a reason to ask the v1 plane: it answers
+        // nothing as well, and the user saw `ErrorCode 1100` instead of the
+        // warning that says what actually happened.
+        if (m_peersImportController->isSuspended(subscriptionId)) {
+            return false;
+        }
+        return !m_peersImportController->hasV2Cards(subscriptionId);
     });
     m_connectionController->setPeersImportController(m_peersImportController.get());
 

@@ -76,119 +76,6 @@ PageType {
             anchors.topMargin: (root.isTv ? 24 : 12) + SettingsController.safeAreaTopMargin
             anchors.bottomMargin: root.isTv ? 24 + SettingsController.safeAreaBottomMargin : 16
 
-            // Traffic / expiry warning. Fed by SubscriptionsInfoController:
-            // "trafficFull" and "expired" are red, the 90% / three-day ones are
-            // amber. Dismissable, and silenced entirely by the setting below.
-            Rectangle {
-                id: subscriptionAlert
-                objectName: "subscriptionAlert"
-
-                Layout.fillWidth: true
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
-                Layout.topMargin: 4
-
-                visible: SubscriptionsInfoController.alertBannerVisible
-                implicitHeight: alertColumn.implicitHeight + 20
-                radius: 12
-
-                // Only tokens that exist in both palettes: a critical warning
-                // is red-tinted, a soft one uses the accent.
-                color: SubscriptionsInfoController.alertSeverity >= 2
-                       ? Qt.rgba(155/255, 1/255, 4/255, 0.16)
-                       : DopamineStyle.color.translucentRichBrown
-
-                ColumnLayout {
-                    id: alertColumn
-
-                    anchors.fill: parent
-                    anchors.margins: 10
-                    spacing: 4
-
-                    Text {
-                        Layout.fillWidth: true
-
-                        text: {
-                            switch (SubscriptionsInfoController.alertKind) {
-                            case "trafficFull":
-                                return qsTr("Package traffic is used up")
-                            case "traffic90":
-                                return qsTr("Package traffic is almost out")
-                            case "expired":
-                                return qsTr("Subscription ended")
-                            default:
-                                return qsTr("Subscription ends soon")
-                            }
-                        }
-
-                        color: DopamineStyle.color.midnightBlack
-                        font.pixelSize: 14
-                        font.weight: 600
-                        wrapMode: Text.WordWrap
-                    }
-
-                    Text {
-                        Layout.fillWidth: true
-
-                        text: {
-                            switch (SubscriptionsInfoController.alertKind) {
-                            case "trafficFull":
-                            case "traffic90":
-                                return qsTr("%1% of the package used. Buy more traffic.")
-                                        .arg(SubscriptionsInfoController.alertPercent)
-                            case "expired":
-                                return qsTr("Renew to get access back.")
-                            default:
-                                return qsTr("%1 day(s) left. Renew in advance.")
-                                        .arg(SubscriptionsInfoController.alertDaysLeft)
-                            }
-                        }
-
-                        color: DopamineStyle.color.mutedGray
-                        font.pixelSize: 13
-                        wrapMode: Text.WordWrap
-                    }
-
-                    // A text label with a MouseArea inside it was not a target
-                    // anybody could hit: the banner sits under the page's own
-                    // gesture handling and the tap never arrived. A padded pill
-                    // with its own z is a real 44 px target.
-                    Rectangle {
-                        Layout.alignment: Qt.AlignRight
-                        Layout.preferredHeight: 32
-                        implicitWidth: dismissLabel.implicitWidth + 24
-
-                        z: 5
-
-                        radius: 8
-                        color: Qt.rgba(0, 0, 0, 0.18)
-                        border.width: 1
-                        border.color: DopamineStyle.color.slateGray
-
-                        Text {
-                            id: dismissLabel
-
-                            anchors.centerIn: parent
-
-                            text: qsTr("Dismiss")
-                            color: DopamineStyle.color.midnightBlack
-                            font.pixelSize: 13
-                            font.weight: 600
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            anchors.margins: -6
-
-                            z: 6
-                            preventStealing: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: SubscriptionsInfoController.dismissAlert()
-                        }
-                    }
-                }
-            }
-
             // Site-style slogan above the orb. Never translated (AGENTS.md),
             // so it is a plain literal rather than qsTr.
             Text {
@@ -266,6 +153,188 @@ PageType {
 
                 onClicked: {
                     PageController.goToPage(PageEnum.PageDevMenu)
+                }
+            }
+
+            // Traffic / expiry warning. Fed by SubscriptionsInfoController:
+            // "trafficFull" and "expired" are critical, the 90% / three-day ones
+            // are soft. It is a compact strip above the orb — the free space
+            // there is the only place that does not push the connect button and
+            // the server card around — and it carries the action it talks about:
+            // renew, or buy more traffic.
+            Rectangle {
+                id: subscriptionAlert
+                objectName: "subscriptionAlert"
+
+                readonly property bool critical: SubscriptionsInfoController.alertSeverity >= 2
+                // The plate is a tint of red/blue in both themes, so the text
+                // cannot come from the palette (its "midnightBlack" is the page
+                // background). Dark theme paints it behind white, light theme
+                // behind near-black.
+                readonly property color ink: SettingsController.frknDarkMode() ? "#FFFFFF" : "#101010"
+
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                // Clear of the settings gear above it: the gear is 48 px tall and
+                // sits at 12 px from the top, while the slogan in front of this
+                // banner only takes ~15 px, so without this margin the banner
+                // landed under the gear and looked glued to it.
+                Layout.topMargin: root.isTv ? 40 : 36
+
+                visible: SubscriptionsInfoController.alertBannerVisible
+                // One line of text plus one line of buttons, nothing to measure.
+                implicitHeight: 76
+                radius: 14
+
+                // Both states are the brand blue (palette accent, #2757FF): a
+                // warning still has to be visible, but an expiring subscription
+                // is not an error, and the red plate read as one. The critical
+                // state only gets a denser tint and a firmer border.
+                // Text colours are chosen by hand, not from the palette: the
+                // palette's "midnightBlack" is the background in the dark theme,
+                // and the first cut of this banner rendered its own heading in
+                // black on a dark plate.
+                color: critical ? Qt.rgba(39 / 255, 87 / 255, 255 / 255, 0.30)
+                                : Qt.rgba(39 / 255, 87 / 255, 255 / 255, 0.16)
+                border.width: 1
+                border.color: critical ? Qt.rgba(39 / 255, 87 / 255, 255 / 255, 0.65)
+                                       : Qt.rgba(39 / 255, 87 / 255, 255 / 255, 0.38)
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 14
+                    anchors.rightMargin: 12
+                    anchors.topMargin: 10
+                    anchors.bottomMargin: 10
+                    spacing: 12
+
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 2
+
+                        Text {
+                            Layout.fillWidth: true
+
+                            text: {
+                                switch (SubscriptionsInfoController.alertKind) {
+                                case "trafficFull":
+                                    return qsTr("Package traffic is used up")
+                                case "traffic90":
+                                    return qsTr("Package traffic is almost out")
+                                case "expired":
+                                    return qsTr("Subscription ended")
+                                default:
+                                    return qsTr("Subscription ends soon")
+                                }
+                            }
+
+                            color: subscriptionAlert.ink
+                            opacity: subscriptionAlert.critical ? 1.0 : 0.92
+                            font.pixelSize: 14
+                            font.weight: 600
+                            elide: Text.ElideRight
+                            wrapMode: Text.NoWrap
+                        }
+
+                        Text {
+                            Layout.fillWidth: true
+
+                            text: {
+                                switch (SubscriptionsInfoController.alertKind) {
+                                case "trafficFull":
+                                case "traffic90":
+                                    return qsTr("%1% of the package used")
+                                            .arg(SubscriptionsInfoController.alertPercent)
+                                case "expired":
+                                    return qsTr("Renew to get access back")
+                                default:
+                                    return qsTr("%1 day(s) left").arg(SubscriptionsInfoController.alertDaysLeft)
+                                }
+                            }
+
+                            color: subscriptionAlert.ink
+                            opacity: 0.62
+                            font.pixelSize: 12
+                            elide: Text.ElideRight
+                            wrapMode: Text.NoWrap
+                        }
+                    }
+
+                    // The action the banner is about. Same target as the plans
+                    // screen, so «купить» is one tap from the warning itself.
+                    Rectangle {
+                        objectName: "subscriptionAlertAction"
+
+                        Layout.alignment: Qt.AlignVCenter
+                        implicitWidth: alertActionLabel.implicitWidth + 26
+                        implicitHeight: 34
+                        radius: 10
+
+                        color: "#2757FF"
+
+                        Text {
+                            id: alertActionLabel
+
+                            anchors.centerIn: parent
+
+                            text: SubscriptionsInfoController.alertKind === "traffic90"
+                                  || SubscriptionsInfoController.alertKind === "trafficFull"
+                                  ? qsTr("Buy")
+                                  : qsTr("Renew")
+                            color: "#FFFFFF"
+                            font.pixelSize: 13
+                            font.weight: 600
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            anchors.margins: -6
+
+                            z: 6
+                            preventStealing: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                // Payment stays on the site: one page, one place
+                                // to fix a payment bug, no store plumbing in the
+                                // app for now. The subscription id is passed along
+                                // so the buyer does not have to look it up.
+                                var sid = ApiConfigsController.subscriptionId
+                                Qt.openUrlExternally(sid && sid !== ""
+                                                     ? "https://frkn.org/pay?id=" + encodeURIComponent(sid)
+                                                     : "https://frkn.org/pay")
+                            }
+                        }
+                    }
+
+                    // Dismiss: a bare glyph, large enough to hit, no frame to
+                    // fight with the plate underneath.
+                    Item {
+                        objectName: "subscriptionAlertDismiss"
+
+                        Layout.alignment: Qt.AlignVCenter
+                        implicitWidth: 30
+                        implicitHeight: 34
+
+                        Text {
+                            anchors.centerIn: parent
+
+                            text: "✕"
+                            color: subscriptionAlert.ink
+                            opacity: 0.55
+                            font.pixelSize: 15
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            anchors.margins: -6
+
+                            z: 6
+                            preventStealing: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: SubscriptionsInfoController.dismissAlert()
+                        }
+                    }
                 }
             }
 

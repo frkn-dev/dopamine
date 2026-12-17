@@ -437,7 +437,7 @@ for the best server...</source>
         </translation>
     </message>
     <message>
-        <location line="+102"/>
+        <location line="+112"/>
         <source>Imported %1 configurations</source>
         <translation>Импортировано конфигураций: %1</translation>
     </message>
@@ -807,7 +807,7 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>PageHome</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageHome.qml" line="+114"/>
+        <location filename="../ui/qml/Pages2/PageHome.qml" line="+222"/>
         <source>Package traffic is used up</source>
         <translation>Трафик пакета закончился</translation>
     </message>
@@ -827,27 +827,23 @@ Already installed containers were found on the server. All installed containers 
         <translation>Подписка скоро закончится</translation>
     </message>
     <message>
-        <location line="+17"/>
         <source>%1% of the package used. Buy more traffic.</source>
-        <translation>Израсходовано %1% пакета. Докупите трафик.</translation>
+        <translation type="vanished">Израсходовано %1% пакета. Докупите трафик.</translation>
     </message>
     <message>
-        <location line="+3"/>
         <source>Renew to get access back.</source>
-        <translation>Продлите, чтобы вернуть доступ.</translation>
+        <translation type="vanished">Продлите, чтобы вернуть доступ.</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>%1 day(s) left. Renew in advance.</source>
-        <translation>Осталось дней: %1. Продлите заранее.</translation>
+        <translation type="vanished">Осталось дней: %1. Продлите заранее.</translation>
     </message>
     <message>
-        <location line="+31"/>
         <source>Dismiss</source>
-        <translation>Скрыть</translation>
+        <translation type="vanished">Скрыть</translation>
     </message>
     <message>
-        <location line="+61"/>
+        <location line="-107"/>
         <source>Diagnostic Mode Enabled</source>
         <translation>Режим диагностики включён</translation>
     </message>
@@ -857,7 +853,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Dev-шлюз включён</translation>
     </message>
     <message>
-        <location line="+254"/>
+        <location line="+436"/>
         <source>ms</source>
         <translation>мс</translation>
     </message>
@@ -881,6 +877,31 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <source>Unable change server while there is an active connection</source>
         <translation type="vanished">Невозможно изменить сервер во время активного соединения</translation>
+    </message>
+    <message>
+        <location line="-201"/>
+        <source>Buy</source>
+        <translation>Купить</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Renew</source>
+        <translation>Продлить</translation>
+    </message>
+    <message>
+        <location line="-37"/>
+        <source>%1% of the package used</source>
+        <translation>Использовано %1% пакета</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 day(s) left</source>
+        <translation>Осталось дней: %1</translation>
+    </message>
+    <message>
+        <location line="-2"/>
+        <source>Renew to get access back</source>
+        <translation>Продлите, чтобы вернуть доступ</translation>
     </message>
 </context>
 <context>
@@ -7264,7 +7285,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation>AmneziaWG Legacy — устаревшая версия протокола AmneziaWG. Для обновления установите AmneziaWG и пересоздайте пользователей.</translation>
     </message>
     <message>
-        <location filename="../core/controllers/coreController.cpp" line="-287"/>
+        <location filename="../core/controllers/coreController.cpp" line="-297"/>
         <source>All configurations have already been added</source>
         <translation>Все конфигурации уже были добавлены</translation>
     </message>

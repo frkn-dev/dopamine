@@ -4,7 +4,12 @@
 #include <QDebug>
 #include <QFutureWatcher>
 #include <QHash>
+#include <QJsonDocument>
 #include <QJsonObject>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
+#include <QEventLoop>
+#include <QTimer>
 #include <QLocale>
 #include <QSysInfo>
 #include <QtConcurrent/QtConcurrent>
@@ -669,6 +674,45 @@ QJsonObject buildPoolRow(const QString &subscriptionId, const PoolGroup &group, 
 /// "no cards for you" (the grant exists, its protocol list carries no card
 /// protocol) from a transport failure or a subscription the api knows nothing
 /// about — the two cases must not be treated the same by the model.
+// Is this subscription suspended rather than broken?
+//
+// A spent quota and an expired term both end with the same server-side move:
+// the grant is revoked, so `/v1/locations` answers with no cards and no access.
+// The subscription endpoint keeps answering through that (`traffic_exhausted`,
+// `expires`), and it is the only thing that can tell "the package is empty"
+// apart from "this is an old v1 subscription" — a distinction that decides
+// whether the legacy fetch should run at all.
+bool subscriptionIsSuspended(Settings &settings, const QString &subscriptionId)
+{
+    QNetworkAccessManager manager; // worker thread
+    QNetworkRequest request(QUrl(QStringLiteral("https://api.frkn.org/subscription/") + subscriptionId));
+    request.setRawHeader("Accept", "application/json");
+    request.setTransferTimeout(2200);
+
+    QNetworkReply *reply = manager.get(request);
+    QEventLoop loop;
+    QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
+    QTimer::singleShot(2200, &loop, &QEventLoop::quit);
+    loop.exec();
+
+    const bool ok = reply->error() == QNetworkReply::NoError;
+    const QJsonObject sub = ok ? QJsonDocument::fromJson(reply->readAll()).object() : QJsonObject();
+    reply->deleteLater();
+    if (!ok || sub.isEmpty()) {
+        return false;
+    }
+
+    if (sub.value(QStringLiteral("traffic_exhausted")).toBool(false)) {
+        return true;
+    }
+    const QString expires = sub.value(QStringLiteral("expires")).toString();
+    QDateTime expiresAt = QDateTime::fromString(expires, Qt::ISODateWithMs);
+    if (!expiresAt.isValid()) {
+        expiresAt = QDateTime::fromString(expires, Qt::ISODate);
+    }
+    return expiresAt.isValid() && expiresAt < QDateTime::currentDateTime();
+}
+
 struct LocationsResult
 {
     QVector<PoolCard> cards;
@@ -678,6 +722,10 @@ struct LocationsResult
     /// The grant still names a card protocol, so an empty card list means "no
     /// live node right now" — the stored rows must survive that.
     bool grantHasCardProto = false;
+    /// The subscription itself is suspended (spent quota / expired term) rather
+    /// than being an old v1 one: read on the worker thread, because it is the
+    /// same blocking call the rest of this worker does.
+    bool suspended = false;
 };
 
 frkn::ErrorCode buildLocations(Settings &settings, const QString &subscriptionId, LocationsResult &out)
@@ -698,6 +746,9 @@ frkn::ErrorCode buildLocations(Settings &settings, const QString &subscriptionId
     }
     out.httpStatus = peers.lastHttpStatus();
     out.error = peers.lastError();
+    if (out.cards.isEmpty()) {
+        out.suspended = subscriptionIsSuspended(settings, subscriptionId);
+    }
     return code;
 }
 
@@ -950,11 +1001,28 @@ void PeersImportController::buildCardRows(const QString &subscriptionId, bool ma
                     // answered "grant, but no cards" for any reason. Stored rows
                     // are removed only by an explicit "remove subscription".
                     m_serversModel->syncPeerCards(subscriptionId, QJsonArray());
-                    // No cards = the subscription is still on the v1 plane (or
-                    // lost its grant): the legacy fetch keeps running for it.
                     m_cardsPerSubscription.insert(subscriptionId, 0);
-                    if (m_settings) {
+                    // No cards is not the same as "not a v2 subscription"; it is
+                    // also what a spent quota and an expired term look like, and
+                    // the grant is revoked as soon as either happens. The legacy
+                    // plane then answers nothing either, so downgrading the
+                    // subscription to v1 turned a warning into a wall of
+                    // `ErrorCode 1100` on every reload. Ask the subscription
+                    // endpoint — it survives the revoke — and only a genuinely
+                    // v1 subscription is handed back to the old fetch.
+                    const bool suspended = result.suspended;
+                    if (suspended) {
+                        m_suspended.insert(subscriptionId);
+                    } else {
+                        m_suspended.remove(subscriptionId);
+                    }
+                    if (m_settings && !suspended) {
                         m_settings->setPeerV2Subscription(subscriptionId, false);
+                    } else if (suspended) {
+                        qInfo().noquote() << QStringLiteral(
+                                                 "[PEERS] %1 has no cards because its grant was revoked (quota/expiry) "
+                                                 "- staying on the v2 plane")
+                                                 .arg(subscriptionId);
                     }
                     if (manualReload) {
                         emit cardReloadFinished(true, QString());
@@ -1036,6 +1104,7 @@ void PeersImportController::buildCardRows(const QString &subscriptionId, bool ma
                 // the legacy per-protocol fetch must not run for it any more.
                 m_cardsPerSubscription.insert(subscriptionId, rows.size());
                 if (m_settings) {
+                    m_suspended.remove(subscriptionId);
                     m_settings->setPeerV2Subscription(subscriptionId, true);
                 }
                 if (manualReload) {

@@ -2,6 +2,7 @@
 #define PEERSIMPORTCONTROLLER_H
 
 #include <QHash>
+#include <QSet>
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QObject>
@@ -63,6 +64,12 @@ public:
     // ApiConfigsController::setLegacyFetchAllowed). An empty answer clears the
     // mark, so a subscription that stops serving cards falls back to v1.
     bool hasV2Cards(const QString &subscriptionId) const;
+
+    // Is the subscription suspended (spent quota / expired term) rather than
+    // simply being an old v1 one? A revoke takes the grant away, so the card
+    // count cannot tell those apart — this flag can, and it keeps the legacy
+    // fetch from running for a subscription that has nothing to serve.
+    bool isSuspended(const QString &subscriptionId) const { return m_suspended.contains(subscriptionId); }
 
     // Standard share link of the card behind a row (`hysteria2://…`, `vless://…`),
     // for another client that speaks the protocol natively.
@@ -179,6 +186,10 @@ private:
     // Cards the api handed out per subscription on the last refresh. `> 0`
     // means the subscription is served on the v2 plane (see hasV2Cards).
     QHash<QString, int> m_cardsPerSubscription;
+
+    // Subscriptions whose grant is gone because the quota is spent or the term
+    // has expired (see isSuspended).
+    QSet<QString> m_suspended;
 
     void buildCardRows(const QString &subscriptionId, bool manualReload = false, bool provision = false);
     void createTunnel(const int serverIndex);

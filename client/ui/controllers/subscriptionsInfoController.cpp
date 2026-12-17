@@ -71,6 +71,10 @@ struct SubscriptionRow
     qint64 usedBytes = 0;
     QDateTime expiresAt;
     bool isVolumePackage = false;
+    // The api's own verdict (GET /subscription/{id} → traffic_exhausted). It is
+    // the only thing that survives a quota revoke: the grant is gone, so the
+    // percentages have nothing to divide, but the subscription still knows.
+    bool trafficExhausted = false;
 };
 
 QString formatGb(qint64 bytes)
@@ -234,6 +238,76 @@ bool fetchAccountInfo(Settings &settings, QSharedPointer<GatewayController> &gat
     return true;
 }
 
+// Facts about a subscription that do not depend on its grants.
+//
+// `GET /subscription/{id}` is the cabinet's own endpoint: it answers with the
+// plan, the limit, the counters and `traffic_exhausted` even when every grant
+// has been revoked (quota) or has expired — which is exactly the state the
+// banner exists for. The peers plane, on the other hand, answers with an empty
+// `access` list in that state, so a banner built only from it could never
+// appear: the user got «ErrorCode 1100» instead.
+//
+// Returns false when the endpoint itself is unreachable; the caller then keeps
+// whatever the peers answer gave it.
+bool fetchSubscriptionFacts(const QString &subscriptionId, SubscriptionRow &row)
+{
+    QNetworkAccessManager manager; // lives in the worker thread on purpose
+    QNetworkRequest request(QUrl(QStringLiteral("https://api.frkn.org/subscription/") + subscriptionId));
+    request.setRawHeader("Accept", "application/json");
+    // Under the iOS watchdog budget: this wait blocks a worker thread.
+    request.setTransferTimeout(2200);
+
+    QNetworkReply *reply = manager.get(request);
+    QEventLoop loop;
+    QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
+    QTimer::singleShot(2200, &loop, &QEventLoop::quit);
+    loop.exec();
+
+    const bool ok = reply->error() == QNetworkReply::NoError;
+    const QJsonObject sub = ok ? QJsonDocument::fromJson(reply->readAll()).object() : QJsonObject();
+    reply->deleteLater();
+    if (!ok || sub.isEmpty()) {
+        return false;
+    }
+
+    const QString planKind = sub.value(QStringLiteral("plan_kind")).toString();
+    const QJsonObject product = sub.value(QStringLiteral("product")).toObject();
+    if (!planKind.isEmpty()) {
+        row.planTitle = planTitleFor(planKind, product.value(QStringLiteral("title")).toString());
+        row.isVolumePackage = planKind.compare(QStringLiteral("lite"), Qt::CaseInsensitive) == 0;
+    }
+
+    const qint64 limit = static_cast<qint64>(sub.value(QStringLiteral("limit_bytes")).toDouble(0));
+    const qint64 used = static_cast<qint64>(sub.value(QStringLiteral("used_bytes")).toDouble(0));
+    if (limit > 0) {
+        row.trafficLimit = limit;
+        row.limitText = formatGb(limit);
+        row.hasTraffic = true;
+    }
+    if (used > 0) {
+        row.usedBytes = used;
+        row.usedText = formatGb(used);
+        row.hasTraffic = true;
+    }
+
+    row.trafficExhausted = sub.value(QStringLiteral("traffic_exhausted")).toBool(false);
+
+    const QString expires = sub.value(QStringLiteral("expires")).toString();
+    QDateTime expiresAt = QDateTime::fromString(expires, Qt::ISODateWithMs);
+    if (!expiresAt.isValid()) {
+        expiresAt = QDateTime::fromString(expires, Qt::ISODate);
+    }
+    if (expiresAt.isValid()) {
+        const QDateTime local = expiresAt.toLocalTime();
+        row.expiresAt = expiresAt;
+        row.expiresText = local.toString(QStringLiteral("d MMM yyyy"));
+        row.expired = local < QDateTime::currentDateTime();
+    }
+
+    row.hasDetails = true;
+    return true;
+}
+
 SubscriptionRow fetchSubscription(Settings &settings, const SubscriptionSource &source)
 {
     SubscriptionRow row;
@@ -247,80 +321,57 @@ SubscriptionRow fetchSubscription(Settings &settings, const SubscriptionSource &
     QVector<frkn::peers::PoolCard> cards;
     QVector<frkn::peers::AccessInfo> access;
     const auto code = peers.locations(source.id, cards, access);
+
+    // The grant is the fastest summary when there is one, but it is also the
+    // first thing to disappear: a quota revoke removes it, so the state the
+    // banner exists for has no grant to read. The subscription endpoint knows
+    // everything (plan, limit, counters, `traffic_exhausted`, expiry) and does
+    // not care about grants — take the truth from there and let the grant only
+    // fill in what it can.
+    const bool facts = fetchSubscriptionFacts(source.id, row);
+
     if (code == ErrorCode::NoError && !access.isEmpty()) {
         auto info = access.first();
-        row.planTitle = info.planTitle.isEmpty() ? info.plan : info.planTitle;
-        if (info.expiresAt.isValid()) {
+        if (row.planTitle.isEmpty()) {
+            row.planTitle = info.planTitle.isEmpty() ? info.plan : info.planTitle;
+        }
+        if (!row.expiresAt.isValid() && info.expiresAt.isValid()) {
             const QDateTime local = info.expiresAt.toLocalTime();
             row.expiresText = local.toString(QStringLiteral("d MMM yyyy"));
             row.expired = local < QDateTime::currentDateTime();
+            row.expiresAt = info.expiresAt;
         }
-        row.hasTraffic = true;
-        row.usedBytes = info.usedBytes > 0 ? info.usedBytes : 0;
-        row.trafficLimit = info.trafficLimit;
-        row.expiresAt = info.expiresAt;
-        const QString planName = info.plan.isEmpty() ? info.planTitle : info.plan;
-        row.isVolumePackage = planName.compare(QStringLiteral("lite"), Qt::CaseInsensitive) == 0
-                || planName.compare(QStringLiteral("super duper"), Qt::CaseInsensitive) == 0;
-        // The peers plane counts used_bytes per grant per day — a few MB for a
-        // fresh day. The cabinet shows the subscription's total, so the app
-        // fetches the same `GET /subscription/{id}` and takes `downlink`+`uplink`
-        // from it instead of summing the day counters.
-        qint64 totalBytes = info.usedBytes > 0 ? info.usedBytes : 0;
-        {
-            QNetworkAccessManager manager;
-            QNetworkRequest request(QUrl(QStringLiteral("https://api.frkn.org/subscription/") + source.id));
-            request.setRawHeader("Accept", "application/json");
-            // This wait blocks a worker thread, so its ceiling is the iOS
-            // watchdog budget, not a UX preference: a request still in flight at
-            // exit made QThreadPool::waitForDone() outlive the 5 s iOS grants and
-            // the app was SIGKILLed (0x8BADF00D) on the way out.
-            request.setTransferTimeout(2200);
-            QNetworkReply *reply = manager.get(request);
-            QEventLoop loop;
-            QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
-            QTimer::singleShot(2200, &loop, &QEventLoop::quit);
-            loop.exec();
-            if (reply->error() == QNetworkReply::NoError) {
-                const QJsonObject sub = QJsonDocument::fromJson(reply->readAll()).object();
-                const qint64 downlink = static_cast<qint64>(sub.value(QStringLiteral("downlink")).toDouble(0));
-                const qint64 uplink = static_cast<qint64>(sub.value(QStringLiteral("uplink")).toDouble(0));
-                if (downlink + uplink > 0) {
-                    totalBytes = downlink + uplink;
-                }
-
-                // The grant does not always carry the plan or the limit: older
-                // grants were written with plan = NULL and traffic_limit = NULL,
-                // and the api then titles the plan «Доступ» (a fallback string,
-                // not a product) and the row shows no traffic limit at all. The
-                // subscription behind it knows both, and this request already
-                // asked for it.
-                const qint64 subLimit = static_cast<qint64>(sub.value(QStringLiteral("limit_bytes")).toDouble(0));
-                if (subLimit > 0) {
-                    info.trafficLimit = subLimit;
-                }
-                info.plan = sub.value(QStringLiteral("plan_kind")).toString();
-                const QJsonObject product = sub.value(QStringLiteral("product")).toObject();
-                if (info.plan.isEmpty()) {
-                    info.plan = product.value(QStringLiteral("kind")).toString();
-                }
-                if (!info.plan.isEmpty()) {
-                    info.planTitle = planTitleFor(info.plan, product.value(QStringLiteral("title")).toString());
-                }
-            }
-            reply->deleteLater();
+        if (row.trafficLimit <= 0 && info.trafficLimit > 0) {
+            row.trafficLimit = info.trafficLimit;
+            row.limitText = formatGb(info.trafficLimit);
         }
-        row.planTitle = info.planTitle.isEmpty() ? info.plan : info.planTitle;
-        row.isVolumePackage = info.plan.compare(QStringLiteral("lite"), Qt::CaseInsensitive) == 0;
-        row.trafficLimit = info.trafficLimit;
-        row.usedText = formatGb(totalBytes);
-        row.limitText = formatLimit(info.trafficLimit);
-        row.hasDetails = true;
-    } else {
-        // No peers grant: an old v1 subscription, ask account_info instead.
+        if (row.usedBytes <= 0 && info.usedBytes > 0) {
+            row.usedBytes = info.usedBytes;
+        }
+        if (row.usedText.isEmpty()) {
+            row.usedText = formatGb(info.usedBytes > 0 ? info.usedBytes : 0);
+        }
+        if (row.limitText.isEmpty() && !facts) {
+            row.limitText = formatLimit(info.trafficLimit);
+        }
+        if (row.planTitle.isEmpty() && !facts) {
+            const QString planName = info.plan.isEmpty() ? info.planTitle : info.plan;
+            row.isVolumePackage = planName.compare(QStringLiteral("lite"), Qt::CaseInsensitive) == 0
+                    || planName.compare(QStringLiteral("super duper"), Qt::CaseInsensitive) == 0;
+        }
+        row.hasTraffic = row.hasTraffic || !facts;
+        row.hasDetails = row.hasDetails || !facts;
+    } else if (!facts && code == ErrorCode::NoError) {
+        // Reachable api, no grants, and the subscription endpoint said nothing:
+        // nothing to show for this row beyond its id.
+        row.hasDetails = false;
+    } else if (!facts) {
+        // Neither plane answered — an old v1 subscription, ask account_info.
         fetchAccountInfo(settings, gateway, source, row);
     }
 
+    // A quota revoke or an expired term must not read as a broken subscription:
+    // that is the banner's job, and it needs the numbers above.
     row.code = fetchShortCode(source.id);
     return row;
 }
@@ -340,6 +391,7 @@ QVariantMap rowToMap(const SubscriptionRow &row)
     map[QStringLiteral("usedBytes")] = row.usedBytes;
     map[QStringLiteral("expiresAt")] = row.expiresAt;
     map[QStringLiteral("isVolumePackage")] = row.isVolumePackage;
+    map[QStringLiteral("trafficExhausted")] = row.trafficExhausted;
     map[QStringLiteral("hasDetails")] = row.hasDetails;
     return map;
 }
@@ -538,9 +590,25 @@ void SubscriptionsInfoController::updateAlerts(const QVariantList &rows)
         const qint64 used = row.value(QStringLiteral("usedBytes")).toLongLong();
         const QDateTime expiresAt = row.value(QStringLiteral("expiresAt")).toDateTime();
 
-        // Volume package: the balance is what ends, and it ends quietly — the
-        // user only notices when nothing connects.
-        if (volume && limit > 0) {
+        // The api's own verdict first: once a quota is spent the grant is
+        // revoked and there is no percentage left to compute, so this flag is
+        // the only thing that still knows the package is empty.
+        if (row.value(QStringLiteral("trafficExhausted")).toBool()) {
+            AlertCandidate c;
+            c.severity = 2;
+            c.kind = QStringLiteral("trafficFull");
+            c.percent = 100;
+            c.planTitle = planTitle;
+            c.key = QStringLiteral("traffic-full:") + id;
+            c.notifyTitle = alertText(QStringLiteral("Трафик пакета закончился"),
+                                      QStringLiteral("Package traffic used up"));
+            c.notifyBody = alertText(
+                    QStringLiteral("Докупите трафик, чтобы продолжить пользоваться VPN."),
+                    QStringLiteral("Buy more traffic to keep using the VPN."));
+            if (c.severity > worst.severity) {
+                worst = c;
+            }
+        } else if (volume && limit > 0) {
             const int percent = static_cast<int>((used * 100) / limit);
             if (percent >= 100) {
                 AlertCandidate c;
