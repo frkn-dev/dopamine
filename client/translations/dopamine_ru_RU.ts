@@ -76,7 +76,7 @@
 <context>
     <name>ApiConfigsController</name>
     <message>
-        <location filename="../ui/controllers/api/apiConfigsController.cpp" line="+1170"/>
+        <location filename="../ui/controllers/api/apiConfigsController.cpp" line="+1190"/>
         <location line="+236"/>
         <location line="+25"/>
         <location line="+415"/>
@@ -178,7 +178,7 @@
  Пожалуйста, установите протокол</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/connectionController.cpp" line="+793"/>
+        <location filename="../ui/controllers/connectionController.cpp" line="+804"/>
         <location line="+1136"/>
         <location line="+148"/>
         <location line="+19"/>
@@ -190,14 +190,14 @@
         <translation>Подключение...</translation>
     </message>
     <message>
-        <location line="-2266"/>
-        <location line="+1340"/>
+        <location line="-2273"/>
+        <location line="+1347"/>
         <location line="+931"/>
         <source>Connected</source>
         <translation>Подключено</translation>
     </message>
     <message>
-        <location line="-2370"/>
+        <location line="-2377"/>
         <location line="+11"/>
         <source>Connected — no internet</source>
         <translation>Подключено — интернета нет</translation>
@@ -208,7 +208,7 @@
         <translation>Переподключение…</translation>
     </message>
     <message>
-        <location line="+155"/>
+        <location line="+162"/>
         <source>This device already has the maximum number of tunnels</source>
         <translation>На этом устройстве уже максимум туннелей</translation>
     </message>
@@ -290,9 +290,9 @@
         <translation>Переподключение...</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/connectionController.h" line="+369"/>
-        <location filename="../ui/controllers/connectionController.cpp" line="-2654"/>
-        <location line="+1535"/>
+        <location filename="../ui/controllers/connectionController.h" line="+374"/>
+        <location filename="../ui/controllers/connectionController.cpp" line="-2665"/>
+        <location line="+1546"/>
         <location line="+268"/>
         <location line="+438"/>
         <location line="+26"/>
@@ -807,7 +807,47 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>PageHome</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageHome.qml" line="+121"/>
+        <location filename="../ui/qml/Pages2/PageHome.qml" line="+114"/>
+        <source>Package traffic is used up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Package traffic is almost out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Subscription ended</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Subscription ends soon</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>%1% of the package used. Buy more traffic.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Renew to get access back.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1 day(s) left. Renew in advance.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Dismiss</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+58"/>
         <source>Diagnostic Mode Enabled</source>
         <translation>Режим диагностики включён</translation>
     </message>
@@ -3423,7 +3463,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="vanished">Разрешить скриншоты приложения</translation>
     </message>
     <message>
-        <location line="+158"/>
+        <location line="+179"/>
         <source>Auto start</source>
         <translation>Автозапуск</translation>
     </message>
@@ -3533,7 +3573,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Невозможно сбросить настройки во время активного соединения</translation>
     </message>
     <message>
-        <location line="-283"/>
+        <location line="-304"/>
         <source>Auto-update server list</source>
         <translation>Автообновление списка серверов</translation>
     </message>
@@ -3541,6 +3581,16 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <location line="+1"/>
         <source>Periodically checks the server catalog version and refreshes the list only when it changed on the server.</source>
         <translation>Периодически проверяет версию каталога серверов и обновляет список, только когда он изменился на сервере.</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Traffic and subscription warnings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Banner on the home screen and a notification when the package traffic runs out or the subscription is about to end.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+238"/>
@@ -3568,7 +3618,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Нельзя перезагрузить конфигурацию при активном подключении</translation>
     </message>
     <message>
-        <location line="-307"/>
+        <location line="-328"/>
         <source>Servers reloaded</source>
         <translation>Серверы перезагружены</translation>
     </message>
@@ -3578,7 +3628,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Не удалось перезагрузить серверы</translation>
     </message>
     <message>
-        <location line="+74"/>
+        <location line="+95"/>
         <source>Experimental features</source>
         <translation>Экспериментальные функции</translation>
     </message>
@@ -3607,7 +3657,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Если подключение не удалось или пропал интернет, повторять попытки с растущей задержкой до нажатия «Отмена» — приложение переподключится само, когда сеть вернётся. Включено по умолчанию; если выключить, неудачная попытка завершится ошибкой.</translation>
     </message>
     <message>
-        <location line="-101"/>
+        <location line="-122"/>
         <source>Subscription ID</source>
         <translation>ID подписки</translation>
     </message>
@@ -3622,7 +3672,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>ID подписки скопирован</translation>
     </message>
     <message>
-        <location line="+34"/>
+        <location line="+55"/>
         <source>Experimental features list. Currently one item: service-based split tunneling. May work poorly — enable at your own risk.</source>
         <translation>Список экспериментальных функций. Пока один пункт — раздельное туннелирование по сервисам. Может работать нестабильно — включайте на свой риск.</translation>
     </message>
@@ -4966,7 +5016,7 @@ Can&apos;t be disabled for current server</source>
         <translation type="vanished">Подписки</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsSubscriptions.qml" line="+54"/>
+        <location filename="../ui/qml/Pages2/PageSettingsSubscriptions.qml" line="+59"/>
         <source>Every subscription this device is linked to</source>
         <translation>Все подписки, привязанные к этому устройству</translation>
     </message>
@@ -5017,7 +5067,12 @@ Can&apos;t be disabled for current server</source>
         <translation>Скопировано</translation>
     </message>
     <message>
-        <location line="-57"/>
+        <location line="-84"/>
+        <source>Cancel</source>
+        <translation type="unfinished">Отменить</translation>
+    </message>
+    <message>
+        <location line="+27"/>
         <source>Subscription</source>
         <translation>Подписка</translation>
     </message>
@@ -7256,17 +7311,29 @@ This means that AmneziaWG keeps the fast performance of the original while addin
 <context>
     <name>ServersListView</name>
     <message>
-        <location filename="../ui/qml/Components/ServersListView.qml" line="+216"/>
+        <location filename="../ui/qml/Components/ServersListView.qml" line="+256"/>
         <source>All</source>
         <translation>Все</translation>
     </message>
     <message>
-        <location line="-179"/>
+        <location line="-219"/>
         <source>Disconnect to switch the protocol</source>
         <translation>Отключитесь, чтобы сменить протокол</translation>
     </message>
     <message>
-        <location line="+121"/>
+        <location line="+42"/>
+        <location line="+11"/>
+        <source>Super Duper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-5"/>
+        <location line="+11"/>
+        <source>Selfhosted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+102"/>
         <source>Subscription</source>
         <translation>Подписка</translation>
     </message>
@@ -7283,15 +7350,17 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation type="vanished">Обратный</translation>
     </message>
     <message>
+        <location line="-116"/>
+        <location line="+11"/>
         <source>Premium</source>
-        <translation type="vanished">Премиум</translation>
+        <translation>Премиум</translation>
     </message>
     <message>
         <source>Private</source>
         <translation type="vanished">Приватный</translation>
     </message>
     <message>
-        <location line="+437"/>
+        <location line="+544"/>
         <source>Delete %1?</source>
         <translation>Удалить %1?</translation>
     </message>
@@ -7311,12 +7380,12 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation>Отменить</translation>
     </message>
     <message>
-        <location line="+338"/>
+        <location line="+348"/>
         <source>offline</source>
         <translation>офлайн</translation>
     </message>
     <message>
-        <location line="-308"/>
+        <location line="-318"/>
         <source>Auto-select</source>
         <translation>Автовыбор</translation>
     </message>
@@ -7326,7 +7395,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation>Самый быстрый доступный сервер</translation>
     </message>
     <message>
-        <location line="-468"/>
+        <location line="-470"/>
         <source>Subscription %1</source>
         <translation>Подписка %1</translation>
     </message>

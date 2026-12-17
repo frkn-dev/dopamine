@@ -831,11 +831,10 @@ ListViewType {
                                 // short country name — 18 px fits it; a truly
                                 // overflowing name elides (rare) instead of
                                 // changing the type size.
-                                // A long pool name (country + city) used to be cut
-                                // to "Нидерла…" on one line; it wraps to a second
-                                // line instead, the font stays the same size. Short
-                                // names still render as one line.
-                                textMaximumLineCount: 2
+                                // One line, never two: wrapping broke a single-word
+                                // name mid-word ("Каза" / "хстан") as soon as the
+                                // badge took its share of the row.
+                                textMaximumLineCount: 1
                                 // Fixed size on every row: the autofit shrank the
                                 // name even when the row had the whole width free.
                                 textAutoFit: false
@@ -900,7 +899,10 @@ ListViewType {
                                 Layout.alignment: Qt.AlignVCenter
 
                                 visible: root.poolKindLabel(variant) !== ""
-                                implicitWidth: poolKindBadgeLabel.implicitWidth + 14
+                                // Capped: the pill is a label, it must never decide
+                                // how much room the server name gets.
+                                Layout.maximumWidth: 104
+                                implicitWidth: Math.min(104, poolKindBadgeLabel.implicitWidth + 14)
                                 implicitHeight: 20
                                 radius: 6
 
@@ -914,6 +916,8 @@ ListViewType {
                                     anchors.centerIn: parent
 
                                     text: root.poolKindLabel(variant)
+                                    width: Math.min(implicitWidth, 90)
+                                    elide: Text.ElideRight
                                     color: DopamineStyle.color.mutedGray
                                     font.pixelSize: 11
                                 }
