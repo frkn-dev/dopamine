@@ -71,6 +71,19 @@ ListViewType {
         if (fromTitle !== "") {
             return fromTitle
         }
+        // `poolKey` is `<pool>:<region>` exactly as the api sends it
+        // ("super-duper:at", "custompersonal…:own"): the pool name IS the kind
+        // for these pools, and they carry no " | Kind" suffix in the title.
+        const key = ("" + (variant.poolKey || "")).toLowerCase()
+        if (key.indexOf("super-duper") === 0 || key.indexOf("superduper") === 0) {
+            return qsTr("Super Duper")
+        }
+        if (key.indexOf("premium") === 0) {
+            return qsTr("Premium")
+        }
+        if (key.indexOf("custompersonal") === 0) {
+            return qsTr("Selfhosted")
+        }
         const env = ("" + (variant.env || "")).toLowerCase()
         const name = ("" + (variant.name || "")).toLowerCase()
         if (env.indexOf("super-duper") === 0 || env.indexOf("superduper") === 0 || name.indexOf("super duper") >= 0) {
@@ -816,7 +829,11 @@ ListViewType {
                                 // short country name — 18 px fits it; a truly
                                 // overflowing name elides (rare) instead of
                                 // changing the type size.
-                                textMaximumLineCount: 1
+                                // A long pool name (country + city) used to be cut
+                                // to "Нидерла…" on one line; it wraps to a second
+                                // line instead, the font stays the same size. Short
+                                // names still render as one line.
+                                textMaximumLineCount: 2
                                 // Fixed size on every row: the autofit shrank the
                                 // name even when the row had the whole width free.
                                 textAutoFit: false
