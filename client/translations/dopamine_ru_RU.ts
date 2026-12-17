@@ -857,7 +857,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Dev-шлюз включён</translation>
     </message>
     <message>
-        <location line="+252"/>
+        <location line="+254"/>
         <source>ms</source>
         <translation>мс</translation>
     </message>
@@ -870,7 +870,7 @@ Already installed containers were found on the server. All installed containers 
         <translation type="vanished">VPN-протокол</translation>
     </message>
     <message>
-        <location line="-99"/>
+        <location line="-101"/>
         <source>Auto-select</source>
         <translation>Автовыбор</translation>
     </message>

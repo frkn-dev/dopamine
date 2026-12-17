@@ -791,12 +791,12 @@ Already installed containers were found on the server. All installed containers 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+31"/>
         <source>Dismiss</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+58"/>
+        <location line="+61"/>
         <source>Diagnostic Mode Enabled</source>
         <translation>Diagnostic Mode Enabled</translation>
     </message>
@@ -806,7 +806,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Dev gateway enabled</translation>
     </message>
     <message>
-        <location line="+252"/>
+        <location line="+254"/>
         <source>ms</source>
         <translation>ms</translation>
     </message>
@@ -819,7 +819,7 @@ Already installed containers were found on the server. All installed containers 
         <translation type="vanished">VPN protocol</translation>
     </message>
     <message>
-        <location line="-99"/>
+        <location line="-101"/>
         <source>Auto-select</source>
         <translation>Auto-select</translation>
     </message>

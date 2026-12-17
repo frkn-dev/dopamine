@@ -421,9 +421,11 @@ PageType {
                             Rectangle {
                                 Layout.alignment: Qt.AlignVCenter
 
+                                // The pill used to be hidden while the tunnel was
+                                // up — which is exactly when the card is read.
                                 visible: !SettingsController.autoServerSelection
-                                         && !ConnectionController.isConnected
                                          && ServersModel.defaultServerTitleParts.kind !== ""
+                                Layout.maximumWidth: 132
                                 implicitWidth: homeKindLabel.implicitWidth + 14
                                 implicitHeight: 20
                                 radius: 6

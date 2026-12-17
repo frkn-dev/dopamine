@@ -708,16 +708,23 @@ QVariantMap ServersModel::getDefaultServerTitleParts() const
         parts[QStringLiteral("name")] = full;
 
         // The name lost its "Name | Kind" suffix (it made long titles elide), so
-        // the home card pill had nothing to show. The env is the truth:
-        // super-duper / premium-* / custompersonal* / private.
+        // the home card pill had nothing to show. The pool key is the truth —
+        // "super-duper:at", "custompersonal…:own" — exactly what the api sends
+        // and what the list pill reads. `env` is only a shard id ("0002") and
+        // never names the tier.
+        const QString poolKey = m_servers.at(m_defaultServerIndex).toObject()
+                                    .value(QStringLiteral("peerPoolKey")).toString().toLower();
         const QString env = data(m_defaultServerIndex, ConnectionEnvRole).toString().toLower();
         const QString lowered = full.toLower();
-        if (env.startsWith(QStringLiteral("super-duper")) || env.startsWith(QStringLiteral("superduper"))
-                || lowered.contains(QStringLiteral("super duper"))) {
+        const auto startsWith = [](const QString &value, const char *prefix) {
+            return value.startsWith(QLatin1String(prefix));
+        };
+        if (startsWith(poolKey, "super-duper") || startsWith(poolKey, "superduper")
+                || startsWith(env, "super-duper") || lowered.contains(QStringLiteral("super duper"))) {
             parts[QStringLiteral("kind")] = QStringLiteral("Super Duper");
-        } else if (env.startsWith(QStringLiteral("premium")) || lowered.contains(QStringLiteral("premium"))) {
+        } else if (startsWith(poolKey, "premium") || startsWith(env, "premium")) {
             parts[QStringLiteral("kind")] = QStringLiteral("Premium");
-        } else if (env == QStringLiteral("private") || env.startsWith(QStringLiteral("custompersonal"))) {
+        } else if (startsWith(poolKey, "custompersonal") || env == QStringLiteral("private")) {
             parts[QStringLiteral("kind")] = QStringLiteral("Selfhosted");
         }
     }
