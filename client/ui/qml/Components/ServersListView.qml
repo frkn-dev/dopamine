@@ -500,7 +500,13 @@ ListViewType {
             // Ranked by the raw protocol tag: AmneziaWgMobile outranks plain
             // AmneziaWG (and has to, or the mobile row sorts below it).
             group.variants.sort(function(a, b) {
-                return protocolRank(root.protocolKeyOf(a)) - protocolRank(root.protocolKeyOf(b)) || a.sourceIndex - b.sourceIndex
+                // Alphabetical by the name the row shows; the protocol rank only
+                // decides between two rows with the same name (AmneziaWG Mobile
+                // above plain AmneziaWG).
+                const byName = ("" + a.name).localeCompare("" + b.name)
+                return byName
+                        || protocolRank(root.protocolKeyOf(a)) - protocolRank(root.protocolKeyOf(b))
+                        || a.sourceIndex - b.sourceIndex
             })
             group.preferred = group.variants[0]
             for (const variant of group.variants) {
@@ -513,24 +519,20 @@ ListViewType {
             groups.push(group)
         }
 
-        // Tier of the card, from the badge of its pool title ("Czechia | Selfhosted"
-        // → Selfhosted) with the env of the group's variants as the fallback for
-        // pools whose translation carries no tier. The order is the product's:
-        // Selfhosted, Premium, Super Duper, and the shared core last.
+        // Tier of the card, from the same label the pill shows (pool key →
+        // Premium / Selfhosted / Super Duper, anything else is the shared core).
+        // The order is the product's: Premium, Selfhosted, Super Duper, Core.
         function tierRank(group) {
-            const badge = splitPoolBadge(group.title).badge.toLowerCase()
-            if (badge.indexOf("selfhosted") >= 0) return 0
-            if (badge.indexOf("premium") >= 0) return 1
-            if (badge.indexOf("super duper") >= 0) return 2
-            const env = (group.variants.length ? (group.variants[0].env || "") : "").toLowerCase()
-            if (env === "private" || env.indexOf("custompersonal") === 0) return 0
-            if (env === "premium" || env.indexOf("premium") === 0) return 1
-            if (env.indexOf("super-duper") === 0 || env.indexOf("superduper") === 0) return 2
+            const variant = group.variants.length ? group.variants[0] : null
+            const kind = root.poolKindLabel(variant).toLowerCase()
+            if (kind.indexOf("premium") >= 0) return 0
+            if (kind.indexOf("selfhosted") >= 0) return 1
+            if (kind.indexOf("super duper") >= 0) return 2
             return 3
         }
 
         // Pool cards come first: they are the tiers the user bought, ranked
-        // Selfhosted → Premium → Super Duper → Core, alphabetical inside each
+        // Premium → Selfhosted → Super Duper → Core, alphabetical inside each
         // tier. Legacy groups (no pool) keep the plain alphabetical order after.
         groups.sort(function(a, b) {
             if (a.isPool !== b.isPool) {
