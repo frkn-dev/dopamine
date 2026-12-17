@@ -813,6 +813,11 @@ ListViewType {
                             RowLayout {
                                 Layout.fillWidth: true
                                 spacing: 8
+
+                                Item {
+                                    Layout.fillWidth: true
+                                }
+
                                 Rectangle {
                                     id: poolKindBadge
 
@@ -841,11 +846,6 @@ ListViewType {
                                         color: DopamineStyle.color.mutedGray
                                         font.pixelSize: 11
                                     }
-                                }
-
-
-                                Item {
-                                    Layout.fillWidth: true
                                 }
 
                                 RowLayout {
