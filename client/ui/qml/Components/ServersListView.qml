@@ -911,6 +911,13 @@ ListViewType {
                                         text: variant.healthLatency >= 0
                                               ? variant.healthLatency + " ms"
                                               : qsTr("offline")
+
+                                        // A fixed slot: "45 ms" / "offline" / a dash
+                                        // are three different widths, and a
+                                        // right-aligned meta line made the pill
+                                        // jump sideways with every measurement.
+                                        Layout.preferredWidth: 58
+                                        horizontalAlignment: Text.AlignRight
                                         // Same verdict colours for a ping and a handshake.
                                         color: variant.healthLatency >= 0
                                                ? (variant.healthLatency < 120 ? "#34C759" : (variant.healthLatency < 300 ? "#FF9F0A" : "#FF453A"))
