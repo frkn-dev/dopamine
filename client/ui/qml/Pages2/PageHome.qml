@@ -149,18 +149,39 @@ PageType {
                         wrapMode: Text.WordWrap
                     }
 
-                    Text {
+                    // A text label with a MouseArea inside it was not a target
+                    // anybody could hit: the banner sits under the page's own
+                    // gesture handling and the tap never arrived. A padded pill
+                    // with its own z is a real 44 px target.
+                    Rectangle {
                         Layout.alignment: Qt.AlignRight
+                        Layout.preferredHeight: 32
+                        implicitWidth: dismissLabel.implicitWidth + 24
 
-                        text: qsTr("Dismiss")
+                        z: 5
 
-                        color: DopamineStyle.color.mutedGray
-                        font.pixelSize: 13
-                        font.weight: 600
+                        radius: 8
+                        color: Qt.rgba(0, 0, 0, 0.18)
+                        border.width: 1
+                        border.color: DopamineStyle.color.slateGray
+
+                        Text {
+                            id: dismissLabel
+
+                            anchors.centerIn: parent
+
+                            text: qsTr("Dismiss")
+                            color: DopamineStyle.color.midnightBlack
+                            font.pixelSize: 13
+                            font.weight: 600
+                        }
 
                         MouseArea {
                             anchors.fill: parent
                             anchors.margins: -6
+
+                            z: 6
+                            preventStealing: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: SubscriptionsInfoController.dismissAlert()
                         }

@@ -809,45 +809,45 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageHome.qml" line="+114"/>
         <source>Package traffic is used up</source>
-        <translation type="unfinished"></translation>
+        <translation>Трафик пакета закончился</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Package traffic is almost out</source>
-        <translation type="unfinished"></translation>
+        <translation>Трафик пакета почти закончился</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Subscription ended</source>
-        <translation type="unfinished"></translation>
+        <translation>Подписка закончилась</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Subscription ends soon</source>
-        <translation type="unfinished"></translation>
+        <translation>Подписка скоро закончится</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>%1% of the package used. Buy more traffic.</source>
-        <translation type="unfinished"></translation>
+        <translation>Израсходовано %1% пакета. Докупите трафик.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Renew to get access back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Продлите, чтобы вернуть доступ.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 day(s) left. Renew in advance.</source>
-        <translation type="unfinished"></translation>
+        <translation>Осталось дней: %1. Продлите заранее.</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+31"/>
         <source>Dismiss</source>
-        <translation type="unfinished"></translation>
+        <translation>Скрыть</translation>
     </message>
     <message>
-        <location line="+58"/>
+        <location line="+61"/>
         <source>Diagnostic Mode Enabled</source>
         <translation>Режим диагностики включён</translation>
     </message>
@@ -3585,12 +3585,12 @@ The test measures from your device, with the VPN off - through a tunnel every nu
     <message>
         <location line="+20"/>
         <source>Traffic and subscription warnings</source>
-        <translation type="unfinished"></translation>
+        <translation>Предупреждения о трафике и подписке</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Banner on the home screen and a notification when the package traffic runs out or the subscription is about to end.</source>
-        <translation type="unfinished"></translation>
+        <translation>Баннер на главном экране и уведомление, когда трафик пакета заканчивается или подписка подходит к концу.</translation>
     </message>
     <message>
         <location line="+238"/>

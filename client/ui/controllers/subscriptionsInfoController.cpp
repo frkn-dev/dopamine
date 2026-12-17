@@ -83,6 +83,27 @@ QString formatGb(qint64 bytes)
     return QStringLiteral("%1 GB").arg(QString::number(gib, 'f', gib < 10.0 ? 1 : 0));
 }
 
+// Product name for a plan kind. The api titles an unknown plan «Доступ»
+// (`plans::title(None)`), which is a fallback string, not something a customer
+// bought — the app names the two plans we sell itself.
+QString planTitleFor(const QString &planKind, const QString &serverTitle)
+{
+    const QString kind = planKind.toLower();
+    if (kind == QStringLiteral("lite")) {
+        return QStringLiteral("Super Duper");
+    }
+    if (kind == QStringLiteral("standard")) {
+        return QStringLiteral("Standard");
+    }
+    if (!serverTitle.isEmpty()) {
+        return serverTitle;
+    }
+    if (!planKind.isEmpty() && planKind.compare(QStringLiteral("Доступ"), Qt::CaseInsensitive) != 0) {
+        return planKind;
+    }
+    return {};
+}
+
 // `traffic_limit: null` means "no limit" on the peers plane: PeersController
 // keeps it as -1.
 QString formatLimit(qint64 limit)
@@ -227,7 +248,7 @@ SubscriptionRow fetchSubscription(Settings &settings, const SubscriptionSource &
     QVector<frkn::peers::AccessInfo> access;
     const auto code = peers.locations(source.id, cards, access);
     if (code == ErrorCode::NoError && !access.isEmpty()) {
-        const auto &info = access.first();
+        auto info = access.first();
         row.planTitle = info.planTitle.isEmpty() ? info.plan : info.planTitle;
         if (info.expiresAt.isValid()) {
             const QDateTime local = info.expiresAt.toLocalTime();
@@ -267,9 +288,31 @@ SubscriptionRow fetchSubscription(Settings &settings, const SubscriptionSource &
                 if (downlink + uplink > 0) {
                     totalBytes = downlink + uplink;
                 }
+
+                // The grant does not always carry the plan or the limit: older
+                // grants were written with plan = NULL and traffic_limit = NULL,
+                // and the api then titles the plan «Доступ» (a fallback string,
+                // not a product) and the row shows no traffic limit at all. The
+                // subscription behind it knows both, and this request already
+                // asked for it.
+                const qint64 subLimit = static_cast<qint64>(sub.value(QStringLiteral("limit_bytes")).toDouble(0));
+                if (subLimit > 0) {
+                    info.trafficLimit = subLimit;
+                }
+                info.plan = sub.value(QStringLiteral("plan_kind")).toString();
+                const QJsonObject product = sub.value(QStringLiteral("product")).toObject();
+                if (info.plan.isEmpty()) {
+                    info.plan = product.value(QStringLiteral("kind")).toString();
+                }
+                if (!info.plan.isEmpty()) {
+                    info.planTitle = planTitleFor(info.plan, product.value(QStringLiteral("title")).toString());
+                }
             }
             reply->deleteLater();
         }
+        row.planTitle = info.planTitle.isEmpty() ? info.plan : info.planTitle;
+        row.isVolumePackage = info.plan.compare(QStringLiteral("lite"), Qt::CaseInsensitive) == 0;
+        row.trafficLimit = info.trafficLimit;
         row.usedText = formatGb(totalBytes);
         row.limitText = formatLimit(info.trafficLimit);
         row.hasDetails = true;
