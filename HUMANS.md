@@ -1,6 +1,30 @@
 # HUMANS.md
 
 ## Current
+- **18.12: релиз 4.8.14.233 выложен — «коннекты не ебут мозги».** Клиент: (1) `QNetworkAccessManager`
+  был один на всё приложение (`dopamine_application.cpp:370`), а запросы шли из `QtConcurrent`-воркеров —
+  Qt запрещает такое, и запрос падал **случайно**; отсюда плавающие «ошибка при получении конфигурации
+  из API». Теперь менеджер на поток (`networkManager()`), живой лог на устройстве: `Cannot create children
+  for a parent that is in a different thread` = 0, API-ошибок 0, 3/3 `locations answer … http 200`.
+  (2) Пилюля протокола при живом туннеле отказывала («Disconnect to switch the protocol»); теперь
+  `setPeerPoolProtocol` + `openConnection()` идут по уже работавшей ветке смены карточки (teardown →
+  `Disconnected` → дозвон), автовыбор гасится, чтобы пикер не подменил выбор. (3) Иконка слона цеплялась
+  за протокол/CDN/слова в названии — теперь только `poolKey`/`env`, начинающийся с `bs` (у v2-строк
+  `api_config.env` пуст, поэтому по `poolKey`; на живом списке из 16 пулов `bs`-пул ровно один —
+  `bs0001:slony`). (4) Отмена обновления списка серверов: `cancelSubscriptionReload` + Cancel в
+  busy-попапе (он уже умел его рисовать, но никто не передавал). Коммиты `692704fe`, `7b519328`,
+  `7ab7728b`, `e8efff53`, `a2822ef9` в `dev`. Выложено: TestFlight build 233 (**VALID**, delivery
+  `0f2ab43d-a029-46dd-bbf2-f9da42d94982`; `-exportArchive` с `destination: upload` падал `Failed to Use
+  Accounts`, обход — экспорт в IPA + `xcrun altool --upload-app` с API-ключом), сайт `frkn.app/dopamine`
+  на 233 (все 6 ссылок 200 и совпали по `Content-Length` с локальными), macOS PKG arm64+intel
+  (нотаризованы), Windows MSI 110 451 006 Б (**NotSigned**), Android arm64+v7a, Linux `.bin` с build01.
+  Грабли прогона: (а) диск был забит под 1.7 ГБ — три сборки падали не по своей вине; (б) кэш Gradle
+  бился, если чистить его кусками — после полного `rm -rf ~/.gradle/caches` собирается; (в) Android и
+  macOS не перегенерируют `.qm`, если файл уже лежит, — после правок переводов удалять `.qm` и
+  `qrc_translations.cpp` иначе в артефакте старый язык; (г) `win_build.sh` теперь сам чистит untracked
+  (`git clean -fdq client tests deploy`), иначе `git apply` падает на «already exists»; (д) страницу
+  сайта собирать от **живой** 222, а не от ветки: опубликованные 222 страницы в git не попали, деплой
+  из дерева откатил бы сайт на 221.
 - **16.12: релиз 4.8.14.221 собран (Windows не собран).** Спидтест: строка, до которой замер ещё не
   дошёл, показывала тот же прочерк, что и неизмеренная, — прогон читался как сломанный. Теперь, пока
   идёт прогон, и ping-, и speed-колонка печатают muted «измеряем…», а после прогона — прочерк с
