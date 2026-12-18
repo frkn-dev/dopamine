@@ -3012,6 +3012,21 @@ void ApiConfigsController::setLegacyFetchAllowed(std::function<bool(QString)> pr
     m_legacyFetchAllowed = std::move(predicate);
 }
 
+void ApiConfigsController::cancelSubscriptionReload()
+{
+    if (!m_subscriptionReloadRunning) {
+        return;
+    }
+    m_subscriptionReloadCancelled->store(true);
+    qDebug() << "[SUBSCRIPTION] reload cancelled by the user";
+    // The reload flag is cleared here, not in the worker: whatever step is in
+    // flight will see the flag and stop, and the queue must accept a new attempt
+    // immediately instead of rejecting it as "already running".
+    m_subscriptionReloadRunning = false;
+    m_subscriptionReloadNotify = false;
+    emit reloadSubscriptionConfigsFinished(false);
+}
+
 void ApiConfigsController::reloadSubscriptionConfigs(bool silent, const QString &subscriptionId)
 {
     if (m_subscriptionReloadRunning) {
@@ -3021,6 +3036,8 @@ void ApiConfigsController::reloadSubscriptionConfigs(bool silent, const QString 
         qDebug() << "[SUBSCRIPTION] reload already running";
         return;
     }
+    // A fresh reload starts un-cancelled: the flag belongs to one attempt.
+    m_subscriptionReloadCancelled->store(false);
 
     // every FRKN subscription stored in the app, refreshed independently and
     // sequentially — a failure or an empty response of one must not delete or

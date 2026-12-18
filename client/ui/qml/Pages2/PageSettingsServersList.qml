@@ -31,6 +31,11 @@ PageType {
     // over the "Servers loaded" flight.
     property bool reloadServersLanded: false
     property bool reloadInFlight: false
+
+    // The global busy popup (main2.qml) asks this to decide whether its Cancel
+    // belongs to a server reload. Only a reload started on this page may be
+    // cancelled from there.
+    readonly property bool canCancelReload: root.reloadInFlight
     // What the reload button is about to refresh, for the result notification.
     property string pendingReloadLabel: ""
 
@@ -54,6 +59,29 @@ PageType {
             root.peersReloadPending = false
             root.finishReloadPart(false)
         }
+    }
+
+    // Abandon the reload the user started. Both planes are asked to stop; the
+    // spinner and the result notification are dropped here, so a reload started
+    // while the tunnel is down no longer has to be waited out.
+    function cancelReload() {
+        if (!root.reloadInFlight) {
+            return
+        }
+        console.warn("[RELOAD] cancelled by the user")
+        root.reloadPendingParts = 0
+        root.peersReloadPending = false
+        root.subscriptionReloadStartedHere = false
+        root.reloadInFlight = false
+        root.reloadAnyFailed = false
+        root.reloadServersLanded = false
+        root.pendingReloadLabel = ""
+        // A late answer from either loader is dropped by the guards already in
+        // place: peersReloadPending and subscriptionReloadStartedHere are cleared
+        // here, and both handlers return early when they are unset.
+        reloadWatchdog.stop()
+        ApiConfigsController.cancelSubscriptionReload()
+        PageController.busyOff()
     }
 
     function finishReloadPart(ok) {
@@ -110,6 +138,14 @@ PageType {
             }
             root.peersReloadPending = false
             root.finishReloadPart(false)
+        }
+    }
+
+    Connections {
+        target: PageController
+
+        function onCancelBusyRequested() {
+            root.cancelReload()
         }
     }
 
@@ -219,7 +255,9 @@ PageType {
                 root.reloadPendingParts = 1 + peersPart
                 root.reloadInFlight = true
                 reloadWatchdog.restart()
-                PageController.busyOn()
+                // Cancellable: a reload started while the tunnel is down cannot
+                // finish, and the modal spinner had no way out.
+                PageController.busyOnCancellable()
                 root.subscriptionReloadStartedHere = true
                 ApiConfigsController.reloadSubscriptionConfigs(false, scoped ? "" : selected)
                 // v2: the pools that live in the shard (ru/us/kz) come from

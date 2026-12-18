@@ -4303,7 +4303,7 @@ Already installed containers were found on the server. All installed containers 
         <translation type="vanished">Servers reloaded</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServersList.qml" line="+83"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServersList.qml" line="+111"/>
         <source>Failed to reload servers</source>
         <translation>Failed to reload servers</translation>
     </message>
@@ -4734,7 +4734,7 @@ Can&apos;t be disabled for current server</translation>
     <message>
         <location line="-84"/>
         <source>Cancel</source>
-        <translation type="unfinished">Cancel</translation>
+        <translation>Cancel</translation>
     </message>
     <message>
         <location line="+27"/>
@@ -7340,6 +7340,11 @@ For more detailed information, you can
     <message>
         <source>Save</source>
         <translation type="vanished">Save</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/main2.qml" line="+231"/>
+        <source>Cancel</source>
+        <translation>Cancel</translation>
     </message>
 </context>
 </TS>

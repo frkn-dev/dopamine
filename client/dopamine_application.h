@@ -2,6 +2,8 @@
 #define AMNEZIA_APPLICATION_H
 
 #include <QCommandLineParser>
+#include <QHash>
+#include <QMutex>
 #include <QNetworkAccessManager>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
@@ -68,7 +70,11 @@ private:
     QSharedPointer<VpnConnection> m_vpnConnection;
     QThread m_vpnConnectionThread;
 
+    // GUI-thread manager (the historical one) plus one per worker thread: a
+    // QNetworkAccessManager may only be used from the thread that owns it.
     QNetworkAccessManager *m_nam;
+    QHash<QThread *, QNetworkAccessManager *> m_workerNams;
+    QMutex m_workerNamMutex;
 protected:
     bool event(QEvent *event) override;
     bool eventFilter(QObject *watched, QEvent *event) override;

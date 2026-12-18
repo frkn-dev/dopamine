@@ -93,6 +93,13 @@ public slots:
     // once per pair; with a counter it flies once and lands when the last part
     // is done.
     void busyOn();
+    // Same, but the popup shows a Cancel action, and cancelBusyRequested() tells
+    // the owner to stop. `canCancelBusy` decides whether the action shows at all:
+    // the spinner is shared by several flows, and only a reload may be cancelled.
+    void busyOnCancellable();
+    Q_INVOKABLE bool canCancelBusy() const;
+    // Called from QML when the Cancel on the busy popup is tapped.
+    Q_INVOKABLE void cancelBusy();
     void busyOff();
 
     void closeWindow();
@@ -130,6 +137,10 @@ signals:
 
     void restorePageHomeState(bool isContainerInstalled = false);
 
+    // A Cancel was tapped on the busy popup. Only the flow that armed a
+    // cancellable busy emits this, so the wrong work cannot be stopped.
+    void cancelBusyRequested();
+
     void showErrorMessage(frkn::ErrorCode);
     void showErrorMessage(const QString &errorMessage);
     void showNotificationMessage(const QString &message);
@@ -157,6 +168,8 @@ private:
 
     // Busy indicator reference count (see busyOn/busyOff).
     int m_busyRefs = 0;
+    // A Cancel on the busy popup is offered only while this is set.
+    bool m_busyCancellable = false;
     // Safety net for the refcount: a loader that never reports back used to
     // leave the mascot spinning forever, long after the work visibly finished.
     QTimer *m_busyWatchdog = nullptr;

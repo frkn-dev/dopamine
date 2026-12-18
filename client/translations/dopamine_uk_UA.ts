@@ -4562,7 +4562,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="vanished">Сервери перезавантажено</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServersList.qml" line="+83"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServersList.qml" line="+111"/>
         <source>Failed to reload servers</source>
         <translation>Не вдалося перезавантажити сервери</translation>
     </message>
@@ -4997,7 +4997,7 @@ Can&apos;t be disabled for current server</source>
     <message>
         <location line="-84"/>
         <source>Cancel</source>
-        <translation type="unfinished">Відмінити</translation>
+        <translation>Відмінити</translation>
     </message>
     <message>
         <location line="+27"/>
@@ -7521,6 +7521,11 @@ This means that AmneziaWG keeps the fast performance of the original while addin
     <message>
         <source>Save</source>
         <translation type="vanished">Зберегти</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/main2.qml" line="+231"/>
+        <source>Cancel</source>
+        <translation>Відмінити</translation>
     </message>
 </context>
 </TS>

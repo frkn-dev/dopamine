@@ -2,6 +2,9 @@
 #define APICONFIGSCONTROLLER_H
 
 #include <QObject>
+
+#include <atomic>
+#include <memory>
 #include <QJsonArray>
 #include <QNetworkAccessManager>
 #include <QStringList>
@@ -122,6 +125,12 @@ public slots:
     void pruneAbsentRowsForFetched();
     // subscriptionId empty = every subscription stored on the device ("All");
     // otherwise only that subscription is refetched.
+    // Abandon an in-flight reload at its next step. The spinner is dropped at
+    // once and no notification follows: the user asked to stop, not to learn how
+    // the aborted fetch would have ended. Without this a reload started while
+    // the tunnel was down kept the modal spinner up until its own timeout.
+    Q_INVOKABLE void cancelSubscriptionReload();
+
     Q_INVOKABLE void reloadSubscriptionConfigs(bool silent = false, const QString &subscriptionId = QString());
 
     // Which subscriptions still need the v1 plane. A subscription that already
@@ -269,6 +278,10 @@ private:
 
     bool m_subscriptionReloadRunning = false;
     bool m_subscriptionReloadNotify = false;
+    // Set by cancelSubscriptionReload(): the reload stops at the next step and
+    // its result is reported as "not finished" without touching the list.
+    std::shared_ptr<std::atomic_bool> m_subscriptionReloadCancelled =
+            std::make_shared<std::atomic_bool>(false);
 
     // catalog version pending persistence: set when checkCatalogVersion saw a
     // new hash and triggered a reload; saved to settings once the reload

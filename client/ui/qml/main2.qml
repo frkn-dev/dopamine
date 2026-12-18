@@ -139,6 +139,13 @@ Window  {
             busyIndicator.visible = visible
             PageController.disableControls(visible)
         }
+
+        // Only a flow that armed a cancellable busy shows the action; every other
+        // spinner stays the plain "please wait" it always was.
+        function onCancelBusyRequested() {
+            busyIndicator.visible = false
+            PageController.disableControls(false)
+        }
     }
 
     Connections {
@@ -217,6 +224,12 @@ Window  {
             id: busyIndicator
             anchors.centerIn: parent
             z: 1
+
+            // The escape hatch. A reload started while the tunnel is down cannot
+            // finish, and until now the modal spinner left the user with nothing
+            // to do but wait for a timeout.
+            cancelText: PageController.canCancelBusy() ? qsTr("Cancel") : ""
+            onCanceled: PageController.cancelBusy()
         }
     }
 

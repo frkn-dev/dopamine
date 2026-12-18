@@ -68,6 +68,26 @@ void PageController::busyOn()
     }
 }
 
+void PageController::busyOnCancellable()
+{
+    m_busyCancellable = true;
+    busyOn();
+}
+
+bool PageController::canCancelBusy() const
+{
+    return m_busyCancellable && m_busyRefs > 0;
+}
+
+void PageController::cancelBusy()
+{
+    if (!canCancelBusy()) {
+        return;
+    }
+    m_busyCancellable = false;
+    emit cancelBusyRequested();
+}
+
 void PageController::busyOff()
 {
     if (m_busyRefs > 0) {
@@ -77,6 +97,7 @@ void PageController::busyOff()
         if (m_busyWatchdog) {
             m_busyWatchdog->stop();
         }
+        m_busyCancellable = false;
         emit showBusyIndicator(false);
     }
 }

@@ -1,6 +1,9 @@
 #include "dopamine_application.h"
 
 #include <QClipboard>
+#include <QMutex>
+#include <QMutexLocker>
+#include <QThread>
 #include <QFontDatabase>
 #include <QLocalServer>
 #include <QLocalSocket>
@@ -369,7 +372,34 @@ QQmlApplicationEngine *DopamineApplication::qmlEngine() const
 
 QNetworkAccessManager *DopamineApplication::networkManager()
 {
-    return m_nam;
+    // QNetworkAccessManager is not thread-safe, and it creates its internal
+    // socket and timer objects as children of whatever thread issued the
+    // request. One manager shared by the GUI thread and the QtConcurrent
+    // workers that fetch subscription data therefore produced, on every worker
+    // call:
+    //
+    //   QObject: Cannot create children for a parent that is in a different thread.
+    //   (Parent is QNetworkAccessManager(...), parent's thread is QThread(...),
+    //    current thread is QThreadPoolThread(...))
+    //
+    // ...and then failed that request at random. That is the "Ошибка при
+    // получении конфигурации из API" on a subscription that answered fine a
+    // second earlier: the same call worked or did not depending on which thread
+    // picked it up and whether the shared manager was busy.
+    //
+    // Each worker thread gets its own manager. The GUI thread keeps the one
+    // built in the constructor, so nothing that already ran on it changes.
+    if (QThread::currentThread() == thread()) {
+        return m_nam;
+    }
+    QMutexLocker locker(&m_workerNamMutex);
+    QNetworkAccessManager *&nam = m_workerNams[QThread::currentThread()];
+    if (!nam) {
+        // Deliberately parentless: parenting it to the application would
+        // recreate the very cross-thread parent this exists to avoid.
+        nam = new QNetworkAccessManager;
+    }
+    return nam;
 }
 
 QClipboard *DopamineApplication::getClipboard()
