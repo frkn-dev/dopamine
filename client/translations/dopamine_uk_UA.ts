@@ -5261,15 +5261,6 @@ Can&apos;t be disabled for current server</source>
         <translation>Відновити із бекапа</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <location line="+18"/>
-        <location line="+19"/>
-        <location line="+15"/>
-        <location line="+14"/>
-        <source></source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location line="-62"/>
         <source>Open backup file</source>
         <translation>Відкрити бекап файл</translation>
@@ -6618,11 +6609,6 @@ While it offers a blend of security, stability, and speed, it&apos;s essential t
         <translation>DopamineDNS</translation>
     </message>
     <message>
-        <location line="+26"/>
-        <source></source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location line="+7"/>
         <source>WireGuard is a modern, streamlined VPN protocol offering stable connectivity and excellent performance across all devices. It uses fixed encryption settings, delivering lower latency and higher data transfer speeds compared to older VPN protocols. However, WireGuard is easily identifiable by DPI systems due to its distinctive packet signatures, making it susceptible to blocking.
 
@@ -7167,17 +7153,16 @@ This means that AmneziaWG keeps the fast performance of the original while addin
 <context>
     <name>ServersListView</name>
     <message>
-        <location filename="../ui/qml/Components/ServersListView.qml" line="+256"/>
+        <location filename="../ui/qml/Components/ServersListView.qml" line="+265"/>
         <source>All</source>
         <translation>Всі</translation>
     </message>
     <message>
-        <location line="-219"/>
         <source>Disconnect to switch the protocol</source>
-        <translation>Відключіться, щоб змінити протокол</translation>
+        <translation type="vanished">Відключіться, щоб змінити протокол</translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="-170"/>
         <location line="+11"/>
         <source>Super Duper</source>
         <translation type="unfinished"></translation>
@@ -7189,7 +7174,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+102"/>
+        <location line="+95"/>
         <source>Subscription</source>
         <translation>Підписка</translation>
     </message>
@@ -7206,7 +7191,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation type="vanished">Зворотний</translation>
     </message>
     <message>
-        <location line="-116"/>
+        <location line="-109"/>
         <location line="+11"/>
         <source>Premium</source>
         <translation>Преміум</translation>
@@ -7216,7 +7201,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation type="vanished">Приватний</translation>
     </message>
     <message>
-        <location line="+544"/>
+        <location line="+537"/>
         <source>Delete %1?</source>
         <translation>Видалити %1?</translation>
     </message>

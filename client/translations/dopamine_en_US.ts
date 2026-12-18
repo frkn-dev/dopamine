@@ -5025,15 +5025,6 @@ Can&apos;t be disabled for current server</translation>
         <translation>Restore from backup</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <location line="+18"/>
-        <location line="+19"/>
-        <location line="+15"/>
-        <location line="+14"/>
-        <source></source>
-        <translation></translation>
-    </message>
-    <message>
         <location line="-62"/>
         <source>Open backup file</source>
         <translation>Open backup file</translation>
@@ -6446,11 +6437,6 @@ Features:
         <translation>XRay with REALITY masks VPN traffic as web traffic and protects against active probing. It is highly resistant to detection and offers high speed.</translation>
     </message>
     <message>
-        <location line="+9"/>
-        <source></source>
-        <translation></translation>
-    </message>
-    <message>
         <source>OpenVPN is one of the most popular and reliable VPN protocols. It uses SSL/TLS encryption, supports a wide variety of devices and operating systems, and is continuously improved by the community due to its open-source nature. It provides a good balance between speed and security but is easily recognized by DPI systems, making it susceptible to blocking.
 
 Features:
@@ -6875,17 +6861,16 @@ For more detailed information, you can
 <context>
     <name>ServersListView</name>
     <message>
-        <location filename="../ui/qml/Components/ServersListView.qml" line="+256"/>
+        <location filename="../ui/qml/Components/ServersListView.qml" line="+265"/>
         <source>All</source>
         <translation>All</translation>
     </message>
     <message>
-        <location line="-219"/>
         <source>Disconnect to switch the protocol</source>
-        <translation>Disconnect to switch the protocol</translation>
+        <translation type="vanished">Disconnect to switch the protocol</translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="-170"/>
         <location line="+11"/>
         <source>Super Duper</source>
         <translation type="unfinished"></translation>
@@ -6897,7 +6882,7 @@ For more detailed information, you can
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+102"/>
+        <location line="+95"/>
         <source>Subscription</source>
         <translation>Subscription</translation>
     </message>
@@ -6914,7 +6899,7 @@ For more detailed information, you can
         <translation type="vanished">Reverse</translation>
     </message>
     <message>
-        <location line="-116"/>
+        <location line="-109"/>
         <location line="+11"/>
         <source>Premium</source>
         <translation>Premium</translation>
@@ -6924,7 +6909,7 @@ For more detailed information, you can
         <translation type="vanished">Private</translation>
     </message>
     <message>
-        <location line="+544"/>
+        <location line="+537"/>
         <source>Delete %1?</source>
         <translation>Delete %1?</translation>
     </message>

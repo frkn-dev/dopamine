@@ -1944,7 +1944,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
     <message>
         <location line="+3"/>
         <source>Stopped: the app went to the background, and iOS pauses it mid-test - keep this screen open and measure again</source>
-        <translation type="unfinished"></translation>
+        <translation>Остановлено: приложение ушло в фон, iOS приостанавливает замер — не закрывайте этот экран и запустите замер снова</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -3234,17 +3234,17 @@ The test measures from your device, with the VPN off - through a tunnel every nu
     <message>
         <location line="+134"/>
         <source>Connection Link</source>
-        <translation type="unfinished"></translation>
+        <translation>Ссылка подключения</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>A link for another client that supports this protocol</source>
-        <translation type="unfinished"></translation>
+        <translation>Ссылка для другого клиента, который поддерживает этот протокол</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Connection link</source>
-        <translation type="unfinished"></translation>
+        <translation>Ссылка подключения</translation>
     </message>
     <message>
         <location line="+47"/>
@@ -5388,15 +5388,6 @@ Can&apos;t be disabled for current server</source>
         <translation>Восстановить из резервной копии</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <location line="+18"/>
-        <location line="+19"/>
-        <location line="+15"/>
-        <location line="+14"/>
-        <source></source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location line="-62"/>
         <source>Open backup file</source>
         <translation>Открыть резервную копию</translation>
@@ -6773,11 +6764,6 @@ While it offers a blend of security, stability, and speed, it&apos;s essential t
         <translation>DNS</translation>
     </message>
     <message>
-        <location line="+26"/>
-        <source></source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location line="+7"/>
         <source>WireGuard is a modern, streamlined VPN protocol offering stable connectivity and excellent performance across all devices. It uses fixed encryption settings, delivering lower latency and higher data transfer speeds compared to older VPN protocols. However, WireGuard is easily identifiable by DPI systems due to its distinctive packet signatures, making it susceptible to blocking.
 
@@ -7332,29 +7318,28 @@ This means that AmneziaWG keeps the fast performance of the original while addin
 <context>
     <name>ServersListView</name>
     <message>
-        <location filename="../ui/qml/Components/ServersListView.qml" line="+256"/>
+        <location filename="../ui/qml/Components/ServersListView.qml" line="+265"/>
         <source>All</source>
         <translation>Все</translation>
     </message>
     <message>
-        <location line="-219"/>
         <source>Disconnect to switch the protocol</source>
-        <translation>Отключитесь, чтобы сменить протокол</translation>
+        <translation type="vanished">Отключитесь, чтобы сменить протокол</translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="-170"/>
         <location line="+11"/>
         <source>Super Duper</source>
-        <translation type="unfinished"></translation>
+        <translation>Super Duper</translation>
     </message>
     <message>
         <location line="-5"/>
         <location line="+11"/>
         <source>Selfhosted</source>
-        <translation type="unfinished"></translation>
+        <translation>Selfhosted</translation>
     </message>
     <message>
-        <location line="+102"/>
+        <location line="+95"/>
         <source>Subscription</source>
         <translation>Подписка</translation>
     </message>
@@ -7371,7 +7356,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation type="vanished">Обратный</translation>
     </message>
     <message>
-        <location line="-116"/>
+        <location line="-109"/>
         <location line="+11"/>
         <source>Premium</source>
         <translation>Премиум</translation>
@@ -7381,7 +7366,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation type="vanished">Приватный</translation>
     </message>
     <message>
-        <location line="+544"/>
+        <location line="+537"/>
         <source>Delete %1?</source>
         <translation>Удалить %1?</translation>
     </message>
