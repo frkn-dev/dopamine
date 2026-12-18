@@ -782,22 +782,22 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageHome.qml" line="+226"/>
         <source>Package traffic is used up</source>
-        <translation type="unfinished"></translation>
+        <translation>Трафік пакета вичерпано</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Package traffic is almost out</source>
-        <translation type="unfinished"></translation>
+        <translation>Трафік пакета майже вичерпано</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Subscription ended</source>
-        <translation type="unfinished"></translation>
+        <translation>Підписка завершилася</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Subscription ends soon</source>
-        <translation type="unfinished"></translation>
+        <translation>Підписка скоро завершиться</translation>
     </message>
     <message>
         <location line="-111"/>
@@ -812,27 +812,27 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location line="+102"/>
         <source>%1% of the package used</source>
-        <translation type="unfinished"></translation>
+        <translation>Використано %1% пакета</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Renew to get access back</source>
-        <translation type="unfinished"></translation>
+        <translation>Продовжте, щоб відновити доступ</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 day(s) left</source>
-        <translation type="unfinished"></translation>
+        <translation>Залишилося днів: %1</translation>
     </message>
     <message>
         <location line="+31"/>
         <source>Buy</source>
-        <translation type="unfinished"></translation>
+        <translation>Купити</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Renew</source>
-        <translation type="unfinished"></translation>
+        <translation>Продовжити</translation>
     </message>
     <message>
         <location line="+305"/>
@@ -1897,7 +1897,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
     <message>
         <location line="+3"/>
         <source>Stopped: the app went to the background, and iOS pauses it mid-test - keep this screen open and measure again</source>
-        <translation type="unfinished"></translation>
+        <translation>Зупинено: застосунок пішов у фон, iOS призупиняє вимірювання — не закривайте цей екран і запустіть вимірювання знову</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -3151,17 +3151,17 @@ The test measures from your device, with the VPN off - through a tunnel every nu
     <message>
         <location line="+134"/>
         <source>Connection Link</source>
-        <translation type="unfinished"></translation>
+        <translation>Посилання підключення</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>A link for another client that supports this protocol</source>
-        <translation type="unfinished"></translation>
+        <translation>Посилання для іншого клієнта, який підтримує цей протокол</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Connection link</source>
-        <translation type="unfinished"></translation>
+        <translation>Посилання підключення</translation>
     </message>
     <message>
         <location line="+47"/>
@@ -3523,12 +3523,12 @@ The test measures from your device, with the VPN off - through a tunnel every nu
     <message>
         <location line="+20"/>
         <source>Traffic and subscription warnings</source>
-        <translation type="unfinished"></translation>
+        <translation>Попередження про трафік і підписку</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Banner on the home screen and a notification when the package traffic runs out or the subscription is about to end.</source>
-        <translation type="unfinished"></translation>
+        <translation>Банер на головному екрані та сповіщення, коли трафік пакета вичерпується або підписка добігає кінця.</translation>
     </message>
     <message>
         <location line="+238"/>
@@ -7165,13 +7165,13 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <location line="-170"/>
         <location line="+11"/>
         <source>Super Duper</source>
-        <translation type="unfinished"></translation>
+        <translation>Super Duper</translation>
     </message>
     <message>
         <location line="-5"/>
         <location line="+11"/>
         <source>Selfhosted</source>
-        <translation type="unfinished"></translation>
+        <translation>Selfhosted</translation>
     </message>
     <message>
         <location line="+95"/>

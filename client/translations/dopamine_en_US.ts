@@ -330,7 +330,7 @@ the best server…</translation>
     <message>
         <location line="+10"/>
         <source>Add an email or @telegram so we can reply</source>
-        <translation type="unfinished"></translation>
+        <translation>Add an email or @telegram so we can reply</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -758,22 +758,22 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageHome.qml" line="+226"/>
         <source>Package traffic is used up</source>
-        <translation type="unfinished"></translation>
+        <translation>Package traffic is used up</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Package traffic is almost out</source>
-        <translation type="unfinished"></translation>
+        <translation>Package traffic is almost out</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Subscription ended</source>
-        <translation type="unfinished"></translation>
+        <translation>Subscription ended</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Subscription ends soon</source>
-        <translation type="unfinished"></translation>
+        <translation>Subscription ends soon</translation>
     </message>
     <message>
         <location line="-111"/>
@@ -788,27 +788,27 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location line="+102"/>
         <source>%1% of the package used</source>
-        <translation type="unfinished"></translation>
+        <translation>%1% of the package used</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Renew to get access back</source>
-        <translation type="unfinished"></translation>
+        <translation>Renew to get access back</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 day(s) left</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 day(s) left</translation>
     </message>
     <message>
         <location line="+31"/>
         <source>Buy</source>
-        <translation type="unfinished"></translation>
+        <translation>Buy</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Renew</source>
-        <translation type="unfinished"></translation>
+        <translation>Renew</translation>
     </message>
     <message>
         <location line="+305"/>
@@ -1725,7 +1725,7 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location line="+29"/>
         <source>Stopped: the app went to the background, and iOS pauses it mid-test - keep this screen open and measure again</source>
-        <translation type="unfinished"></translation>
+        <translation>Stopped: the app went to the background, and iOS pauses it mid-test - keep this screen open and measure again</translation>
     </message>
     <message>
         <location line="+251"/>
@@ -2594,17 +2594,17 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location line="+134"/>
         <source>Connection Link</source>
-        <translation type="unfinished"></translation>
+        <translation>Connection Link</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>A link for another client that supports this protocol</source>
-        <translation type="unfinished"></translation>
+        <translation>A link for another client that supports this protocol</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Connection link</source>
-        <translation type="unfinished"></translation>
+        <translation>Connection link</translation>
     </message>
     <message>
         <location line="+66"/>
@@ -3066,12 +3066,12 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location line="+13"/>
         <source>Contact</source>
-        <translation type="unfinished"></translation>
+        <translation>Contact</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>email or @telegram</source>
-        <translation type="unfinished"></translation>
+        <translation>email or @telegram</translation>
     </message>
     <message>
         <location line="+11"/>
@@ -3341,12 +3341,12 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location line="+34"/>
         <source>Traffic and subscription warnings</source>
-        <translation type="unfinished"></translation>
+        <translation>Traffic and subscription warnings</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Banner on the home screen and a notification when the package traffic runs out or the subscription is about to end.</source>
-        <translation type="unfinished"></translation>
+        <translation>Banner on the home screen and a notification when the package traffic runs out or the subscription is about to end.</translation>
     </message>
     <message>
         <location line="+19"/>
@@ -6873,13 +6873,13 @@ For more detailed information, you can
         <location line="-170"/>
         <location line="+11"/>
         <source>Super Duper</source>
-        <translation type="unfinished"></translation>
+        <translation>Super Duper</translation>
     </message>
     <message>
         <location line="-5"/>
         <location line="+11"/>
         <source>Selfhosted</source>
-        <translation type="unfinished"></translation>
+        <translation>Selfhosted</translation>
     </message>
     <message>
         <location line="+95"/>
