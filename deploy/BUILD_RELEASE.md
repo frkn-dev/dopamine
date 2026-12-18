@@ -1,5 +1,8 @@
 # Локальный релиз Dopamine (все 4 платформы)
 
+> Канонический проверенный рецепт (команды, ловушки, проверка артефактов) — `AGENTS.md` § «Билды».
+> Если этот файл расходится с ним — верить AGENTS.md.
+
 Всё собирается с мака; Windows — через ssh на вин-ноут. Сборки мака строят
 рабочее дерево (не git ref) — **не правь код, пока идёт сборка**. Мак-билды
 между собой не параллелить; винду можно параллельно с маком.
@@ -48,7 +51,7 @@ export ANDROID_NDK_ROOT=$HOME/Library/Android/sdk/ndk/26.1.10909125
 export QT_HOST_PATH=/Users/2pizza/c/6.10.1/6.10.1/macos
 export ANDROID_KEYSTORE_PATH=$HOME/frkn-release-key.jks
 export ANDROID_KEYSTORE_KEY_ALIAS=frkn-key
-export ANDROID_KEYSTORE_KEY_PASS=qwerty
+export ANDROID_KEYSTORE_KEY_PASS="$(cat ~/.secrets/android_keystore_pass)"
 bash deploy/build_android.sh -a arm64-v8a
 ```
 
