@@ -1718,6 +1718,13 @@ void ApiConfigsController::refreshNodeLoad(const int serverIndex)
         return;
     }
 
+    // A v2 peer row is not a v1 config: its auth_data carries the subscription
+    // id and nothing else, so `/v1/nodes/load` answers `auth_data.id is required`
+    // with a 400 that surfaced as `[LOAD] ... failed: 1100` on every connect.
+    if (!m_serversModel->peerCardId(serverIndex).isEmpty()) {
+        return;
+    }
+
     const QJsonObject serverConfig = m_serversModel->getServerConfig(serverIndex);
     const QJsonObject apiConfig = serverConfig.value(configKey::apiConfig).toObject();
     QJsonObject authData = apiConfig.value(configKey::authData).toObject();
@@ -1818,6 +1825,14 @@ void ApiConfigsController::notifyConnected(const int serverIndex, const QString 
     // serverIndex < 0 — на коннекте индекс мог ещё не устояться; без строки
     // пиннинг ноды невозможен, поэтому просто не шлём
     if (serverIndex < 0 || endpoint.isEmpty()) {
+        return;
+    }
+    // A peer row is provisioned on the v2 plane (`POST /v1/peers`), so there is
+    // no `/v1/config` to send it to. The request came back `400 auth_data.id is
+    // required`, and `finishGatewayConfigUpdate` raised it as
+    // ApiConfigDownloadError — the "Ошибка при получении конфигурации из API"
+    // toast on a tunnel that had just come up fine.
+    if (m_serversModel && !m_serversModel->peerCardId(serverIndex).isEmpty()) {
         return;
     }
     m_connectEventEndpoint = endpoint;

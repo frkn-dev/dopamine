@@ -79,13 +79,13 @@
         <location filename="../ui/controllers/api/apiConfigsController.cpp" line="+1190"/>
         <location line="+236"/>
         <location line="+25"/>
-        <location line="+415"/>
+        <location line="+430"/>
         <location line="+102"/>
         <source>%1 installed successfully.</source>
         <translation>%1 installed successfully.</translation>
     </message>
     <message>
-        <location line="-654"/>
+        <location line="-669"/>
         <source>Subscription restored successfully.</source>
         <translation>Subscription restored successfully.</translation>
     </message>
@@ -102,7 +102,7 @@
         <translation>Successfully changed the country of connection to %1</translation>
     </message>
     <message>
-        <location line="+249"/>
+        <location line="+264"/>
         <source>Shared connection</source>
         <translation>Shared connection</translation>
     </message>
@@ -174,7 +174,7 @@
     <message>
         <location filename="../ui/controllers/connectionController.h" line="+374"/>
         <location filename="../ui/controllers/connectionController.cpp" line="+325"/>
-        <location line="+1546"/>
+        <location line="+1553"/>
         <location line="+268"/>
         <location line="+438"/>
         <location line="+26"/>
@@ -183,15 +183,15 @@
         <location line="+156"/>
         <location line="+26"/>
         <location line="+61"/>
-        <location line="+126"/>
+        <location line="+134"/>
         <location line="+20"/>
         <location line="+7"/>
         <source>Connect</source>
         <translation>Connect</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/connectionController.cpp" line="-2252"/>
-        <location line="+1136"/>
+        <location filename="../ui/controllers/connectionController.cpp" line="-2267"/>
+        <location line="+1143"/>
         <location line="+148"/>
         <location line="+19"/>
         <location line="+36"/>
@@ -202,8 +202,8 @@
         <translation>Connecting...</translation>
     </message>
     <message>
-        <location line="-2273"/>
-        <location line="+1347"/>
+        <location line="-2280"/>
+        <location line="+1354"/>
         <location line="+931"/>
         <source>Connected</source>
         <translation>Connected</translation>
@@ -214,7 +214,7 @@
         <translation>Reconnecting...</translation>
     </message>
     <message>
-        <location line="+48"/>
+        <location line="+56"/>
         <source>Disconnecting...</source>
         <translation>Disconnecting...</translation>
     </message>
@@ -225,7 +225,7 @@ for the best server...</source>
 for the best server...</translation>
     </message>
     <message>
-        <location line="-2478"/>
+        <location line="-2493"/>
         <location line="+11"/>
         <source>Connected — no internet</source>
         <translation>Connected — no internet</translation>
@@ -242,12 +242,12 @@ for the best server...</translation>
     </message>
     <message>
         <location line="+30"/>
-        <location line="+273"/>
+        <location line="+280"/>
         <source>Could not prepare the tunnel</source>
         <translation>Could not prepare the tunnel</translation>
     </message>
     <message>
-        <location line="-30"/>
+        <location line="-33"/>
         <source>Subscription expired</source>
         <translation>Subscription expired</translation>
     </message>
@@ -257,7 +257,7 @@ for the best server...</translation>
         <translation>Setting up your access…</translation>
     </message>
     <message>
-        <location line="+293"/>
+        <location line="+296"/>
         <location line="+247"/>
         <source>All addresses are turned off</source>
         <translation>All addresses are turned off</translation>
@@ -278,21 +278,21 @@ for the best server...</translation>
         <translation>Connecting…</translation>
     </message>
     <message>
-        <location line="-863"/>
-        <location line="+118"/>
+        <location line="-866"/>
+        <location line="+121"/>
         <location line="+933"/>
         <location line="+328"/>
         <location line="+598"/>
         <location line="+9"/>
-        <location line="+30"/>
+        <location line="+38"/>
         <location line="+21"/>
         <source>Calculating the best server…</source>
         <translation>Calculating
 the best server…</translation>
     </message>
     <message>
-        <location line="-351"/>
-        <location line="+358"/>
+        <location line="-359"/>
+        <location line="+366"/>
         <source>Preparing...</source>
         <translation>Preparing...</translation>
     </message>
@@ -305,7 +305,7 @@ the best server…</translation>
         <translation type="vanished">Settings updated successfully</translation>
     </message>
     <message>
-        <location line="-2296"/>
+        <location line="-2311"/>
         <source>Too many devices on this subscription. Remove an old device in your account and try again</source>
         <translation>Too many devices on this subscription. Remove an old device in your account and try again</translation>
     </message>
@@ -756,7 +756,7 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>PageHome</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageHome.qml" line="+222"/>
+        <location filename="../ui/qml/Pages2/PageHome.qml" line="+226"/>
         <source>Package traffic is used up</source>
         <translation type="unfinished"></translation>
     </message>
@@ -776,7 +776,7 @@ Already installed containers were found on the server. All installed containers 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-107"/>
+        <location line="-111"/>
         <source>Diagnostic Mode Enabled</source>
         <translation>Diagnostic Mode Enabled</translation>
     </message>
@@ -786,7 +786,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Dev gateway enabled</translation>
     </message>
     <message>
-        <location line="+98"/>
+        <location line="+102"/>
         <source>%1% of the package used</source>
         <translation type="unfinished"></translation>
     </message>
@@ -811,7 +811,7 @@ Already installed containers were found on the server. All installed containers 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+301"/>
+        <location line="+305"/>
         <source>ms</source>
         <translation>ms</translation>
     </message>
@@ -824,7 +824,7 @@ Already installed containers were found on the server. All installed containers 
         <translation type="vanished">VPN protocol</translation>
     </message>
     <message>
-        <location line="-101"/>
+        <location line="-105"/>
         <source>Auto-select</source>
         <translation>Auto-select</translation>
     </message>

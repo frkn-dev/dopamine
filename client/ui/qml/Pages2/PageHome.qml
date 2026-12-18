@@ -180,7 +180,11 @@ PageType {
                 // sits at 12 px from the top, while the slogan in front of this
                 // banner only takes ~15 px, so without this margin the banner
                 // landed under the gear and looked glued to it.
-                Layout.topMargin: root.isTv ? 40 : 36
+                // Clears the settings gear, which is 48 px tall with a 12 px top
+                // margin: the banner must start below 60 px, and 36 left its
+                // first line under the icon on a phone. The slogan above takes
+                // ~17 px, so the gap is measured from that, not from the top.
+                Layout.topMargin: root.isTv ? 48 : 46
 
                 visible: SubscriptionsInfoController.alertBannerVisible
                 // One line of text plus one line of buttons, nothing to measure.
@@ -492,7 +496,11 @@ PageType {
 
                                 // The pill used to be hidden while the tunnel was
                                 // up — which is exactly when the card is read.
+                                // `kind` is checked for both shapes an absent tier
+                                // can take (undefined from an older map, "" from
+                                // the model): an empty one drew a bare outline.
                                 visible: !SettingsController.autoServerSelection
+                                         && ServersModel.defaultServerTitleParts.kind !== undefined
                                          && ServersModel.defaultServerTitleParts.kind !== ""
                                 Layout.maximumWidth: 132
                                 implicitWidth: homeKindLabel.implicitWidth + 14

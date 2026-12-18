@@ -700,6 +700,10 @@ QVariantMap ServersModel::getDefaultServerTitleParts() const
         return parts;
     }
     const QString full = qvariant_cast<QString>(data(m_defaultServerIndex, NameRole));
+    // Always present, even when the pool has no tier: QML compares it against ""
+    // and a missing key reads as `undefined`, where `undefined !== ""` is true —
+    // the card then drew an empty pill for a core/shard server.
+    parts[QStringLiteral("kind")] = QString();
     const int sep = full.lastIndexOf(QStringLiteral(" | "));
     if (sep > 0 && sep + 3 < full.size()) {
         parts[QStringLiteral("name")] = full.left(sep).trimmed();
@@ -1239,6 +1243,28 @@ QString ServersModel::peerCardId(const int serverIndex) const
     return serverRow(serverIndex).value(QStringLiteral("peerCardId")).toString();
 }
 
+int ServersModel::rowOfPeerCard(const QString &cardId) const
+{
+    if (cardId.isEmpty()) {
+        return -1;
+    }
+    for (int i = 0; i < m_servers.size(); ++i) {
+        const QJsonObject row = m_servers.at(i).toObject();
+        if (row.value(QStringLiteral("peerCardId")).toString() == cardId) {
+            return i;
+        }
+        // The row may have switched to another protocol of the pool while this
+        // card's tunnel was being built: the config still belongs to the row, it
+        // just is not the variant on screen any more.
+        for (const QJsonValue &variant : peerVariantsOf(row)) {
+            if (variant.toObject().value(QStringLiteral("cardId")).toString() == cardId) {
+                return i;
+            }
+        }
+    }
+    return -1;
+}
+
 QString ServersModel::subscriptionIdForRow(const int serverIndex) const
 {
     const QJsonObject row = serverRow(serverIndex);
@@ -1692,20 +1718,25 @@ void ServersModel::syncPeerCards(const QString &subscriptionId, const QJsonArray
                 payloadHashes.insert(variantCard, freshHash);
             }
             const QString previousHash = previousPayloadHashes.value(variantCard);
-            const bool payloadChanged = clientConfig && !previousHash.isEmpty() && previousHash != freshHash;
+            // A peer card has no payload of its own, so its fingerprint is the
+            // material the config is built from (server key, mtu, dns,
+            // keepalive, obfuscation). It moves when the api re-rolls the
+            // obfuscation profile, and the tunnel built from the previous one is
+            // then unusable — dialling it fails the handshake. Both kinds
+            // invalidate; only the rebuild differs (local for a peer, from the
+            // payload for a client_config).
+            const bool payloadChanged = !previousHash.isEmpty() && previousHash != freshHash;
             if (variantCard == cardId) {
-                if (clientConfig) {
-                    activeIsClientConfig = true;
-                    activePayloadChanged = payloadChanged;
-                }
+                activeIsClientConfig = clientConfig;
+                activePayloadChanged = payloadChanged;
             }
             if (clientConfig) {
                 clientConfigCards.insert(variantCard);
-                if (payloadChanged) {
-                    qDebug() << "[PEERS] client_config payload changed for" << variantCard
-                             << previousHash.left(12) << "->" << freshHash.left(12)
-                             << "— dropping the cached tunnel";
-                }
+            }
+            if (payloadChanged) {
+                qDebug() << "[PEERS] dial parameters changed for" << variantCard
+                         << previousHash.left(12) << "->" << freshHash.left(12)
+                         << "— dropping the cached tunnel";
             }
             if (variantCard.isEmpty() || !cached.contains(variantCard) || clientConfig) {
                 continue;
@@ -1736,11 +1767,13 @@ void ServersModel::syncPeerCards(const QString &subscriptionId, const QJsonArray
         // closed is still detected on the next start.
         row[QStringLiteral("peerPayloadHashes")] = payloadHashes;
         row[QStringLiteral("peerPayloadHash")] = payloadHashes.value(cardId).toString();
-        if (activeIsClientConfig && activePayloadChanged) {
+        if (activePayloadChanged) {
             // The card's dial parameters moved. The row's container was rebuilt
             // from the fresh card above, but the flag makes the connect re-verify
-            // it (PeersImportController::ensureClientConfigTunnel) instead of
-            // trusting any cache written by an older build.
+            // it instead of trusting the cache: a client_config is rebuilt from
+            // its payload (ensureClientConfigTunnel), a peer card from the fresh
+            // node material with the keys it already holds
+            // (rebuildPeerConfigIfChanged) — no api call and no new peer slot.
             row[QStringLiteral("peerConfigStale")] = true;
         }
         if (!activeIsClientConfig && cached.contains(cardId) && !cached.value(cardId).isEmpty()) {
@@ -1933,6 +1966,12 @@ void ServersModel::setPeerConfig(const QString &cardId, const QJsonObject &proto
         }
         m_settings->editServer(i, row);
         m_servers.replace(i, row);
+        qDebug().noquote() << QStringLiteral("[PEERS] setPeerConfig %1 -> row %2 (active=%3) container=%4 configLen=%5")
+                                      .arg(cardId)
+                                      .arg(i)
+                                      .arg(active)
+                                      .arg(containerName)
+                                      .arg(protoConfig.value(config_key::config).toString().size());
         if (active) {
             emit dataChanged(index(i, 0), index(i, 0));
         }

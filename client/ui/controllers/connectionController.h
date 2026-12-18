@@ -387,6 +387,10 @@ private:
     // дозваниваемся в новый — иначе iOS рисует Connecting → Disconnecting →
     // Connecting, и юзер не понимает, что происходит.
     int m_pendingSwitchRow = -1;
+    // Card behind the pending row: a list rebuild between the tap and the
+    // disconnect moves the row, and dialling the old position reached another
+    // server (or nothing at all).
+    QString m_pendingSwitchCardId;
     bool m_switchWaiting = false;
     // Card the live tunnel belongs to (empty for v1 rows).
     QString m_lastConnectedCardId;

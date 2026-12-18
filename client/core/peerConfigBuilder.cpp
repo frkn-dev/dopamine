@@ -493,6 +493,38 @@ QString fingerprintOfPayloads(const QJsonArray &payloads)
 }
 } // namespace
 
+// A peer card carries NO payload at all: the api sends its dial parameters as
+// separate node fields (`server_public_key`, `obfuscation`, `mtu`, `dns`,
+// `keepalive`), and `payload = None` on the server for `PeerProto::Amnezia`
+// (ffcore/src/bin/api/http/handlers/peers.rs, the `CardProto::Peer` arm). Hashing
+// only `payload` therefore produced an EMPTY fingerprint for every peer card, so
+// a change to the obfuscation profile (`i1..i5`, `jc/jmin/jmax`, `s1..s4`,
+// `h1..h4`) never invalidated the cached tunnel and the client kept dialling the
+// previous one until the handshake failed.
+//
+// The fingerprint of a peer node is therefore the material the config is
+// actually built from, in one JSON object per node: the server key, the mtu, the
+// dns list, the keepalive and the whole obfuscation profile. Endpoints are
+// deliberately excluded — an address moving is a failover, not a stale tunnel
+// (ConnectionController::retargetPeerConfig rebuilds those), while every field
+// here makes the existing tunnel unusable if it changed.
+QJsonObject peerNodeFingerprintMaterial(const PoolNode &node)
+{
+    QJsonObject material;
+    if (!node.serverPublicKey.isEmpty()) {
+        material.insert(QStringLiteral("server_public_key"), node.serverPublicKey);
+    }
+    material.insert(QStringLiteral("mtu"), node.mtu);
+    if (!node.dns.isEmpty()) {
+        material.insert(QStringLiteral("dns"), QJsonArray::fromStringList(node.dns));
+    }
+    material.insert(QStringLiteral("keepalive"), node.keepalive);
+    if (node.hasObfuscation && !node.obfuscation.isEmpty()) {
+        material.insert(QStringLiteral("obfuscation"), node.obfuscation);
+    }
+    return material;
+}
+
 QString payloadFingerprint(const QVector<PoolNode> &nodes)
 {
     QJsonArray payloads;
@@ -501,6 +533,13 @@ QString payloadFingerprint(const QVector<PoolNode> &nodes)
         // move without invalidating a tunnel, its dial parameters may not.
         if (!node.payload.isEmpty()) {
             payloads.append(node.payload);
+            continue;
+        }
+        // A peer node: no payload, so the fingerprint covers the fields the INI
+        // is built from instead (see peerNodeFingerprintMaterial).
+        const QJsonObject material = peerNodeFingerprintMaterial(node);
+        if (!material.isEmpty()) {
+            payloads.append(material);
         }
     }
     return fingerprintOfPayloads(payloads);
@@ -510,9 +549,35 @@ QString payloadFingerprint(const QJsonArray &nodeJson)
 {
     QJsonArray payloads;
     for (const QJsonValue &value : nodeJson) {
-        const QJsonObject payload = value.toObject().value(QStringLiteral("payload")).toObject();
+        const QJsonObject node = value.toObject();
+        const QJsonObject payload = node.value(QStringLiteral("payload")).toObject();
         if (!payload.isEmpty()) {
             payloads.append(payload);
+            continue;
+        }
+        // A peer node of the row: same material as the builder side, read from
+        // the stored JSON rather than from a PoolNode.
+        QJsonObject material;
+        const QString serverKey = node.value(QStringLiteral("server_public_key")).toString();
+        if (!serverKey.isEmpty()) {
+            material.insert(QStringLiteral("server_public_key"), serverKey);
+        }
+        if (node.contains(QStringLiteral("mtu"))) {
+            material.insert(QStringLiteral("mtu"), node.value(QStringLiteral("mtu")));
+        }
+        const QJsonArray dns = node.value(QStringLiteral("dns")).toArray();
+        if (!dns.isEmpty()) {
+            material.insert(QStringLiteral("dns"), dns);
+        }
+        if (node.contains(QStringLiteral("keepalive"))) {
+            material.insert(QStringLiteral("keepalive"), node.value(QStringLiteral("keepalive")));
+        }
+        const QJsonObject obfuscation = node.value(QStringLiteral("obfuscation")).toObject();
+        if (!obfuscation.isEmpty()) {
+            material.insert(QStringLiteral("obfuscation"), obfuscation);
+        }
+        if (!material.isEmpty()) {
+            payloads.append(material);
         }
     }
     return fingerprintOfPayloads(payloads);

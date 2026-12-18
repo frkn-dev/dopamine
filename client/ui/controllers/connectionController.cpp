@@ -995,6 +995,10 @@ void ConnectionController::connectToServerIndex(int serverIndex)
         && rowMemoryKey(serverIndex) != m_lastConnectedRowKey) {
         qDebug() << "[SWITCH] card changed while connected — stopping tunnel first, row" << serverIndex;
         m_pendingSwitchRow = serverIndex;
+        // The list can be rebuilt while the old tunnel is going down (a refresh,
+        // a peers sync), which moves the row: keep the card, re-resolve the row
+        // when the tunnel is actually gone.
+        m_pendingSwitchCardId = m_serversModel->peerCardId(serverIndex);
         m_switchWaiting = true;
         m_isConnectionInProgress = true;
         m_connectionStateText = tr("Calculating the best server…");
@@ -1034,8 +1038,11 @@ void ConnectionController::connectToServerIndex(int serverIndex)
         // answer, no error, the button stuck on "Setting up your access…". Give
         // it a floor in time and fail loudly instead.
         const int pendingRow = serverIndex;
-        QTimer::singleShot(kPeerPrepareTimeoutMs, this, [this, pendingRow]() {
-            if (m_peersPendingRow != pendingRow) {
+        const QString pendingCard = m_peersPendingCardId;
+        QTimer::singleShot(kPeerPrepareTimeoutMs, this, [this, pendingRow, pendingCard]() {
+            // Another card, or the same card re-bound to another row: this timer
+            // belongs to a request that is no longer the one being waited on.
+            if (m_peersPendingRow != pendingRow || m_peersPendingCardId != pendingCard) {
                 return;
             }
             m_peersPendingRow = -1;
@@ -3009,8 +3016,16 @@ void ConnectionController::onConnectionStateChanged(Vpn::ConnectionState state)
         if (m_switchWaiting) {
             // Старый туннель погашен — теперь честно считаем варианты и звоним.
             m_switchWaiting = false;
-            const int row = m_pendingSwitchRow;
+            int row = m_pendingSwitchRow;
+            if (m_serversModel && !m_pendingSwitchCardId.isEmpty()) {
+                const int moved = m_serversModel->rowOfPeerCard(m_pendingSwitchCardId);
+                if (moved >= 0 && moved != row) {
+                    qDebug() << "[SWITCH] row moved" << row << "->" << moved << "while switching — following the card";
+                    row = moved;
+                }
+            }
             m_pendingSwitchRow = -1;
+            m_pendingSwitchCardId.clear();
             m_userDisconnectRequested = false;
             m_isConnectionInProgress = true;
             m_connectionStateText = tr("Calculating the best server…");

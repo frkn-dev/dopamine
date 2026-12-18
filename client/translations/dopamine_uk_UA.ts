@@ -79,13 +79,13 @@
         <location filename="../ui/controllers/api/apiConfigsController.cpp" line="+1190"/>
         <location line="+236"/>
         <location line="+25"/>
-        <location line="+415"/>
+        <location line="+430"/>
         <location line="+102"/>
         <source>%1 installed successfully.</source>
         <translation>%1 успішно встановлено.</translation>
     </message>
     <message>
-        <location line="-654"/>
+        <location line="-669"/>
         <source>Subscription restored successfully.</source>
         <translation>Підписку успішно відновлено.</translation>
     </message>
@@ -102,7 +102,7 @@
         <translation>Країну підключення змінено на %1</translation>
     </message>
     <message>
-        <location line="+249"/>
+        <location line="+264"/>
         <source>Shared connection</source>
         <translation>Спільне підключення</translation>
     </message>
@@ -179,7 +179,7 @@
     </message>
     <message>
         <location filename="../ui/controllers/connectionController.cpp" line="+804"/>
-        <location line="+1136"/>
+        <location line="+1143"/>
         <location line="+148"/>
         <location line="+19"/>
         <location line="+36"/>
@@ -190,14 +190,14 @@
         <translation>Підключення...</translation>
     </message>
     <message>
-        <location line="-2273"/>
-        <location line="+1347"/>
+        <location line="-2280"/>
+        <location line="+1354"/>
         <location line="+931"/>
         <source>Connected</source>
         <translation>Підключено</translation>
     </message>
     <message>
-        <location line="-2377"/>
+        <location line="-2384"/>
         <location line="+11"/>
         <source>Connected — no internet</source>
         <translation>Підключено — інтернету немає</translation>
@@ -214,25 +214,25 @@
     </message>
     <message>
         <location line="+30"/>
-        <location line="+273"/>
+        <location line="+280"/>
         <source>Could not prepare the tunnel</source>
         <translation>Не вдалося підготувати тунель</translation>
     </message>
     <message>
-        <location line="-44"/>
-        <location line="+118"/>
+        <location line="-47"/>
+        <location line="+121"/>
         <location line="+933"/>
         <location line="+328"/>
         <location line="+598"/>
         <location line="+9"/>
-        <location line="+30"/>
+        <location line="+38"/>
         <location line="+21"/>
         <source>Calculating the best server…</source>
         <translation>Обираємо найкращий
 сервер…</translation>
     </message>
     <message>
-        <location line="-2023"/>
+        <location line="-2034"/>
         <source>Subscription expired</source>
         <translation>Підписка закінчилася</translation>
     </message>
@@ -242,7 +242,7 @@
         <translation>Створюємо доступ до сервера…</translation>
     </message>
     <message>
-        <location line="+293"/>
+        <location line="+296"/>
         <location line="+247"/>
         <source>All addresses are turned off</source>
         <translation>Усі адреси вимкнено</translation>
@@ -264,7 +264,7 @@
     </message>
     <message>
         <location line="+823"/>
-        <location line="+358"/>
+        <location line="+366"/>
         <source>Preparing...</source>
         <translation>Підготовка...</translation>
     </message>
@@ -281,14 +281,14 @@
         <translation type="obsolete">Вибраний протокол не підтримується на цьому пристрої</translation>
     </message>
     <message>
-        <location line="-54"/>
+        <location line="-62"/>
         <source>Reconnecting...</source>
         <translation>Перепідключення...</translation>
     </message>
     <message>
         <location filename="../ui/controllers/connectionController.h" line="+374"/>
-        <location filename="../ui/controllers/connectionController.cpp" line="-2665"/>
-        <location line="+1546"/>
+        <location filename="../ui/controllers/connectionController.cpp" line="-2672"/>
+        <location line="+1553"/>
         <location line="+268"/>
         <location line="+438"/>
         <location line="+26"/>
@@ -297,7 +297,7 @@
         <location line="+156"/>
         <location line="+26"/>
         <location line="+61"/>
-        <location line="+126"/>
+        <location line="+134"/>
         <location line="+20"/>
         <location line="+7"/>
         <source>Connect</source>
@@ -315,7 +315,7 @@ for the best server...</source>
 найкращого сервера...</translation>
     </message>
     <message>
-        <location line="-2290"/>
+        <location line="-2305"/>
         <source>Too many devices on this subscription. Remove an old device in your account and try again</source>
         <translation>Забагато пристроїв на цій підписці. Видаліть старий пристрій в особистому кабінеті та спробуйте знову</translation>
     </message>
@@ -433,7 +433,7 @@ for the best server...</source>
         </translation>
     </message>
     <message>
-        <location line="+102"/>
+        <location line="+112"/>
         <source>Imported %1 configurations</source>
         <translation>Імпортовано конфігурацій: %1</translation>
     </message>
@@ -780,7 +780,7 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>PageHome</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageHome.qml" line="+114"/>
+        <location filename="../ui/qml/Pages2/PageHome.qml" line="+226"/>
         <source>Package traffic is used up</source>
         <translation type="unfinished"></translation>
     </message>
@@ -800,27 +800,7 @@ Already installed containers were found on the server. All installed containers 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+17"/>
-        <source>%1% of the package used. Buy more traffic.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Renew to get access back.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>%1 day(s) left. Renew in advance.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+31"/>
-        <source>Dismiss</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+61"/>
+        <location line="-111"/>
         <source>Diagnostic Mode Enabled</source>
         <translation>Режим діагностики увімкнено</translation>
     </message>
@@ -830,7 +810,32 @@ Already installed containers were found on the server. All installed containers 
         <translation>Dev-шлюз увімкнено</translation>
     </message>
     <message>
-        <location line="+254"/>
+        <location line="+102"/>
+        <source>%1% of the package used</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Renew to get access back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1 day(s) left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+31"/>
+        <source>Buy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Renew</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+305"/>
         <source>ms</source>
         <translation>мс</translation>
     </message>
@@ -843,7 +848,7 @@ Already installed containers were found on the server. All installed containers 
         <translation type="vanished">VPN протокол</translation>
     </message>
     <message>
-        <location line="-101"/>
+        <location line="-105"/>
         <source>Auto-select</source>
         <translation>Автовибір</translation>
     </message>
@@ -7115,7 +7120,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation>AmneziaWG Legacy — це застаріла версія протоколу AmneziaWG. Щоб оновитися, встановіть AmneziaWG і створіть користувачів заново.</translation>
     </message>
     <message>
-        <location filename="../core/controllers/coreController.cpp" line="-287"/>
+        <location filename="../core/controllers/coreController.cpp" line="-297"/>
         <source>All configurations have already been added</source>
         <translation>Усі конфігурації вже додано</translation>
     </message>

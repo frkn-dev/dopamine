@@ -1742,6 +1742,34 @@ bool PeersImportController::ensureTunnelForRow(const int serverIndex)
         return ensureClientConfigTunnel(serverIndex, row, card);
     }
 
+    // The api re-rolls a peer card's obfuscation profile without moving the card
+    // id, and never sends a `payload` for such a card, so the tunnel built from
+    // the previous profile cannot handshake. Checked BEFORE the "has a config"
+    // shortcut and before createTunnel: a refresh marks such a row stale, and
+    // that path used to call the api for a tunnel that already exists and only
+    // needs re-rendering locally.
+    {
+        const QString freshHash = payloadFingerprint(card.nodes);
+        const QJsonObject storedHashes = row.value(QStringLiteral("peerPayloadHashes")).toObject();
+        QString storedHash = storedHashes.value(cardId).toString();
+        if (storedHash.isEmpty()) {
+            storedHash = row.value(QStringLiteral("peerPayloadHash")).toString();
+        }
+        const bool dialParamsMoved = !freshHash.isEmpty() && !storedHash.isEmpty() && storedHash != freshHash;
+        if (dialParamsMoved) {
+            qDebug() << "[PEERS] dial parameters moved for" << cardId
+                     << storedHash.left(12) << "->" << freshHash.left(12)
+                     << "— re-rendering the tunnel locally";
+            if (rebuildPeerConfigIfChanged(serverIndex, row, card)) {
+                return true;
+            }
+        }
+    }
+
+    qDebug().noquote() << QStringLiteral("[PEERS] ensureTunnel row %1 card %2 hasConfig=%3")
+                                  .arg(serverIndex)
+                                  .arg(cardId)
+                                  .arg(m_serversModel->peerRowHasConfig(serverIndex));
     if (m_serversModel->peerRowHasConfig(serverIndex)) {
         // The cached config is dialled as is — no network call on connect. A
         // config that no longer works shows up as a failed handshake, and that
@@ -1835,8 +1863,23 @@ void PeersImportController::createTunnel(const int serverIndex)
 {
     const QJsonObject row = m_serversModel->serverRow(serverIndex);
     const QString cardId = row.value(QLatin1String(kPeerCardId)).toString();
+    // One request per card, ever. The connect path can be re-entered while the
+    // first `POST /v1/peers` is still in flight (watchdog, auto-selection, a
+    // card switch) and each extra call used to mint another request for a tunnel
+    // the api had already created: 60 answers of "peer exists" in one connect,
+    // then a provisioning timeout. A second caller waits for the first answer
+    // instead of asking again.
+    if (!cardId.isEmpty() && m_tunnelsInFlight.contains(cardId)) {
+        qDebug() << "[PEERS] tunnel for" << cardId << "is already being created — waiting for it";
+        return;
+    }
+    if (!cardId.isEmpty()) {
+        m_tunnelsInFlight.insert(cardId);
+    }
     const QString subscriptionId = row.value(QLatin1String(kPeerSubscriptionId)).toString();
     if (cardId.isEmpty() || subscriptionId.isEmpty()) {
+        // Every early exit has to clear the mark, or the card is never retried.
+        m_tunnelsInFlight.remove(cardId);
         emit tunnelFailed(serverIndex, 0, QStringLiteral("peers: row without card or subscription"));
         return;
     }
@@ -1854,6 +1897,7 @@ void PeersImportController::createTunnel(const int serverIndex)
         privateKey = DeviceIdentity::privateKey();
         publicKey = DeviceIdentity::publicKey();
         if (privateKey.isEmpty() || publicKey.isEmpty()) {
+            m_tunnelsInFlight.remove(cardId);
             emit tunnelFailed(serverIndex, 0, QStringLiteral("peers: cannot create the device key"));
             return;
         }
@@ -1868,6 +1912,7 @@ void PeersImportController::createTunnel(const int serverIndex)
     connect(watcher, &QFutureWatcher<TunnelResult>::finished, this, [this, watcher, serverIndex, cardId]() {
         const TunnelResult result = watcher->result();
         watcher->deleteLater();
+        m_tunnelsInFlight.remove(cardId);
 
         if (!result.ok) {
             qWarning() << "[PEERS] cannot create tunnel" << cardId << result.httpStatus << result.error;
@@ -1876,13 +1921,133 @@ void PeersImportController::createTunnel(const int serverIndex)
         }
 
         m_serversModel->setPeerConfig(cardId, result.proto);
-        emit tunnelReady(serverIndex);
+        // The answer is only worth anything if it actually landed on the card's
+        // row: a list rebuild between the request and its answer can leave no row
+        // for this card, and the connect path would then call straight back into
+        // createTunnel — an endless "create peer / peer exists" loop that ends in
+        // a provisioning timeout instead of a working tunnel.
+        const int landedRow = m_serversModel->rowOfPeerCard(cardId);
+        // The row may meanwhile show another protocol of the same pool, so the
+        // card's config can live in the per-variant cache instead of the row's
+        // containers — either one means the tunnel is there to dial.
+        bool landed = false;
+        if (landedRow >= 0) {
+            const QJsonObject landedRowJson = m_serversModel->serverRow(landedRow);
+            const QJsonObject variantConfigs =
+                    landedRowJson.value(QStringLiteral("peerVariantConfigs")).toObject();
+            const QString variantName =
+                    variantConfigs.value(cardId).toObject().value(config_key::container).toString();
+            landed = m_serversModel->peerRowHasConfig(landedRow)
+                     || !variantConfigs.value(cardId).toObject().value(variantName).toObject()
+                                 .value(config_key::config).toString().isEmpty();
+        }
+        if (!landed) {
+            qWarning() << "[PEERS] tunnel for" << cardId
+                       << "did not land on a row (row" << landedRow << ") — not retrying blindly";
+            emit tunnelFailed(landedRow >= 0 ? landedRow : serverIndex, result.httpStatus,
+                              QStringLiteral("tunnel config did not land on the row"));
+            return;
+        }
+        emit tunnelReady(landedRow);
     });
 
     watcher->setFuture(QtConcurrent::run([settings, subscriptionId, card, deviceUid, privateKey, publicKey,
                                           disabledHosts]() {
         return buildTunnel(*settings, subscriptionId, card, deviceUid, privateKey, publicKey, disabledHosts);
     }));
+}
+
+// Rebuild a peer card's container from the card's CURRENT node material, keeping
+// the device keys and the address the api already assigned to this peer.
+//
+// Needed because the api re-rolls a peer card's obfuscation profile
+// (`i1..i5`, `jc/jmin/jmax`, `s1..s4`, `h1..h4`) without changing the card id,
+// and it never sends a `payload` for such a card: the tunnel built from the
+// previous profile cannot handshake, and nothing but the card says so. No api
+// call and no new peer slot — the same peer is re-rendered with the current
+// parameters.
+bool PeersImportController::rebuildPeerConfigIfChanged(const int serverIndex, const QJsonObject &row, const PoolCard &card)
+{
+    if (isClientConfigCard(card) || card.nodes.isEmpty()) {
+        return false;
+    }
+    const QString cardId = card.cardId;
+
+    // The container the dial would use, wherever the row keeps it.
+    QJsonObject container;
+    const QJsonArray containers = row.value(config_key::containers).toArray();
+    if (!containers.isEmpty()) {
+        container = containers.at(0).toObject();
+    }
+    QString name = container.value(config_key::container).toString();
+    if (name.isEmpty()) {
+        name = containerNameForProto(protoOfCard(card));
+        container = row.value(QStringLiteral("peerVariantConfigs")).toObject().value(cardId).toObject();
+        if (!container.isEmpty()) {
+            name = container.value(config_key::container).toString();
+            if (name.isEmpty()) {
+                name = containerNameForProto(protoOfCard(card));
+            }
+        }
+    }
+    QJsonObject cached = container.value(name).toObject();
+    if (cached.isEmpty()) {
+        cached = container.value(protocolKeyForProto(protoOfCard(card))).toObject();
+    }
+    if (cached.isEmpty()) {
+        return false;
+    }
+
+    const QString privateKey = cached.value(config_key::client_priv_key).toString();
+    const QString publicKey = cached.value(config_key::client_pub_key).toString();
+    const QString peerAddress = cached.value(config_key::client_ip).toString();
+    if (privateKey.isEmpty() || peerAddress.isEmpty()) {
+        return false; // nothing to keep the peer identity with
+    }
+
+    // Prefer the node the cached tunnel was dialling, so the assigned address
+    // stays on the node that knows it; otherwise take the first enabled one.
+    const QString cachedHost = hostOf(cached.value(QStringLiteral("hostName")).toString());
+    const QStringList disabledHosts = m_settings ? m_settings->poolDisabledEndpoints() : QStringList();
+    const PoolNode *target = nullptr;
+    for (const auto &node : card.nodes) {
+        if (hostOf(node.endpoint) != cachedHost || node.serverPublicKey.isEmpty()) {
+            continue;
+        }
+        target = &node;
+        break;
+    }
+    if (!target) {
+        for (const auto &node : card.nodes) {
+            if (node.serverPublicKey.isEmpty() || hostOf(node.endpoint).isEmpty()
+                || disabledHosts.contains(hostOf(node.endpoint))) {
+                continue;
+            }
+            target = &node;
+            break;
+        }
+    }
+    if (!target) {
+        return false;
+    }
+
+    const QJsonObject proto = protoForNode(card, *target, privateKey, publicKey, peerAddress,
+                                           cached.value(QStringLiteral("peer_id")).toString());
+    if (proto.value(config_key::config).toString().isEmpty()) {
+        return false;
+    }
+    QJsonObject entry;
+    entry[config_key::container] = name;
+    entry[protocolKeyForProto(protoOfCard(card))] = proto;
+    entry[name] = proto;
+
+    QJsonObject stored = proto;
+    stored[QStringLiteral("payloadHash")] = payloadFingerprint(card.nodes);
+    m_serversModel->setPeerConfig(cardId, stored);
+    qDebug().noquote() << QStringLiteral("[PEERS] peer config rebuilt for %1 (node %2, dial parameters moved)")
+                                  .arg(cardId, hostOf(target->endpoint));
+    Q_UNUSED(serverIndex)
+    return true;
 }
 
 bool PeersImportController::retargetPeerConfig(QJsonObject &row, const QString &host, const int port) const

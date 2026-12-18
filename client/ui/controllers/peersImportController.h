@@ -193,6 +193,10 @@ private:
 
     void buildCardRows(const QString &subscriptionId, bool manualReload = false, bool provision = false);
     void createTunnel(const int serverIndex);
+    // Cards whose `POST /v1/peers` (or local build) is running right now. The
+    // connect path is re-entrant, and without this set every re-entry asked the
+    // api for a tunnel it had already created.
+    QSet<QString> m_tunnelsInFlight;
     // One batched `POST /v1/peers/prepare` for every pool of the subscription:
     // what an import/manual refresh runs once, storing each `prepared[].config`
     // under its card id (same shape a single-peer connect stores).
@@ -201,6 +205,10 @@ private:
     // the card's payload, so a container built from an older payload is
     // rebuilt locally (no api, no peer slot) before the dial.
     bool ensureClientConfigTunnel(const int serverIndex, const QJsonObject &row, const frkn::peers::PoolCard &card);
+    // Connect-time re-render of a peer card whose dial parameters (the
+    // obfuscation profile above all) moved under a stable card id. Keeps the
+    // device keys and the assigned address: no api call, no new peer slot.
+    bool rebuildPeerConfigIfChanged(const int serverIndex, const QJsonObject &row, const frkn::peers::PoolCard &card);
 
     // (subscription_id, peer_id) pairs whose revocation must reach the api.
     void revokePeers(const QVector<QPair<QString, QString>> &peers);
