@@ -196,6 +196,10 @@ public slots:
     // QML: the server card uses this to tell a peers row from a v1 config row
     // (empty = v1) and to pick the peer reload path.
     Q_INVOKABLE QString peerCardId(const int serverIndex) const;
+    // Row currently holding `cardId`, or -1. The card id is the stable identity:
+    // a subscription refresh reorders rows, so a connect that outlived one must
+    // follow the card, never the position it started on.
+    Q_INVOKABLE int rowOfPeerCard(const QString &cardId) const;
     // The subscription a row belongs to (peers rows and v1 rows alike). A peer
     // row written before `peerSubscriptionId` existed still names it through
     // `auth_data.api_key`; the card reload needs it to rebuild that row.
