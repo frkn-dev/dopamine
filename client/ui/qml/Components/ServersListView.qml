@@ -28,19 +28,35 @@ ListViewType {
     // the protocol the user just picked. Handled in the root scope because the
     // singleton is not resolvable inside the nested delegate.
     function protocolPillSelected(sourceIndex, cardId) {
-        // The pill picks the protocol the NEXT tunnel is built from. Switching it
-        // while a tunnel is up used to re-point the row and re-dial, which reads
-        // as "I changed the server" while the card still shows the old tunnel's
-        // state. Freeze it instead: the choice belongs to a connect, not to a
-        // live session.
-        if (ConnectionController.isConnected) {
-            PageController.showNotificationMessage(qsTr("Disconnect to switch the protocol"))
-            return
-        }
+        // Picking a protocol on the row the tunnel is running on is a SWITCH, not
+        // a refusal: the app stops the current tunnel and dials the new protocol
+        // itself. It used to answer "Disconnect to switch the protocol" and leave
+        // the user to do two taps the app can do on its own — two taps that also
+        // read as "this app cannot switch protocol".
+        //
+        // The order matters: the tunnel must be down before the row is re-pointed,
+        // because the row's cached container is parked per card id and re-dialling
+        // while a tunnel is up would race the teardown. ConnectionController does
+        // exactly that for a row change (m_switchWaiting), so the switch reuses it:
+        // the model re-points the row, then a connect sees "connected to a
+        // different card" and stops the old tunnel first.
+        // An explicit protocol choice is a choice about THIS row, so auto
+        // selection is off from here on — the same rule tapping the row applies.
+        // Otherwise openConnection() would run the auto picker and dial some
+        // other row, silently ignoring the pill the user just tapped.
+        SettingsController.autoServerSelection = false
+        const wasConnected = ConnectionController.isConnected
         if (!ServersModel.setPeerPoolProtocol(sourceIndex, cardId)) {
             return
         }
         HealthCheckController.startProbe(true)
+        if (wasConnected) {
+            // openConnection() takes the "card changed while connected" path: it
+            // disconnects, waits for Disconnected, then dials this row again with
+            // the protocol that is now on it.
+            ConnectionController.openConnection()
+            return
+        }
         // Same contract as tapping the row: the choice is made, go back home.
         root.serverSelected()
     }
