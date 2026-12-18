@@ -143,6 +143,32 @@ namespace
         return QString();
     }
 
+    // The dialable config a freshly built row carries, if any: the first
+    // container's protocol object under its own name or the short alias.
+    QString protoConfigOfRow(const QJsonObject &row)
+    {
+        const QJsonArray containers = row.value(config_key::containers).toArray();
+        if (containers.isEmpty()) {
+            return {};
+        }
+        const QJsonObject container = containers.at(0).toObject();
+        const QString name = container.value(config_key::container).toString();
+        QString config = container.value(name).toObject().value(config_key::config).toString();
+        if (!config.isEmpty()) {
+            return config;
+        }
+        for (auto it = container.constBegin(); it != container.constEnd(); ++it) {
+            if (it.key() == QLatin1String(config_key::container)) {
+                continue;
+            }
+            config = it.value().toObject().value(config_key::config).toString();
+            if (!config.isEmpty()) {
+                return config;
+            }
+        }
+        return {};
+    }
+
     // Settings key of the pool's protocol choice:
     // "<subscription>|<shard>:<pool>". Empty for v1 rows and for rows written by
     // a build that predates the pool variants.
@@ -1725,7 +1751,13 @@ void ServersModel::syncPeerCards(const QString &subscriptionId, const QJsonArray
             // then unusable — dialling it fails the handshake. Both kinds
             // invalidate; only the rebuild differs (local for a peer, from the
             // payload for a client_config).
-            const bool payloadChanged = !previousHash.isEmpty() && previousHash != freshHash;
+            // A row written before the fingerprint existed stores none, so a
+            // profile that moved could never be detected for it. A row that
+            // already holds a tunnel is exactly the one that must be
+            // re-checked — a row with no tunnel has nothing stale to reuse.
+            const bool hasCachedTunnel = cached.contains(variantCard);
+            const bool payloadChanged =
+                    previousHash.isEmpty() ? hasCachedTunnel : previousHash != freshHash;
             if (variantCard == cardId) {
                 activeIsClientConfig = clientConfig;
                 activePayloadChanged = payloadChanged;
@@ -1768,15 +1800,25 @@ void ServersModel::syncPeerCards(const QString &subscriptionId, const QJsonArray
         row[QStringLiteral("peerPayloadHashes")] = payloadHashes;
         row[QStringLiteral("peerPayloadHash")] = payloadHashes.value(cardId).toString();
         if (activePayloadChanged) {
-            // The card's dial parameters moved. The row's container was rebuilt
-            // from the fresh card above, but the flag makes the connect re-verify
-            // it instead of trusting the cache: a client_config is rebuilt from
-            // its payload (ensureClientConfigTunnel), a peer card from the fresh
-            // node material with the keys it already holds
-            // (rebuildPeerConfigIfChanged) — no api call and no new peer slot.
-            row[QStringLiteral("peerConfigStale")] = true;
+            qDebug() << "[PEERS] dial parameters moved for the active card of row"
+                     << peerPoolKeyOf(row) << cardId;
         }
-        if (!activeIsClientConfig && cached.contains(cardId) && !cached.value(cardId).isEmpty()) {
+        // The fresh row may already carry a config for this card: a client_config
+        // is built from its payload, and a peer card is re-rendered from the
+        // fresh nodes while keeping the peer identity it holds
+        // (PeersImportController::buildPoolRow). Overwriting that with the stored
+        // container is what put the PREVIOUS obfuscation profile back on the
+        // settings screen until the next connect rebuilt the tunnel.
+        const QString freshConfig = protoConfigOfRow(row);
+        if (!activeIsClientConfig && !freshConfig.isEmpty()) {
+            qDebug().noquote() << QStringLiteral("[PEERS] fresh config kept on row %1 card %2 (%3 bytes)")
+                                          .arg(peerPoolKeyOf(row), cardId)
+                                          .arg(freshConfig.size());
+            // Keep the row's own, freshly built container. It is NOT flagged
+            // stale: the config already matches the card, so flagging it would
+            // send the connect back to POST /v1/peers for a tunnel that exists.
+            row.remove(QStringLiteral("peerConfigStale"));
+        } else if (!activeIsClientConfig && cached.contains(cardId) && !cached.value(cardId).isEmpty()) {
             row[config_key::containers] = QJsonArray { cached.value(cardId) };
         } else if (!activeIsClientConfig && display.contains(cardId) && !display.value(cardId).isEmpty()) {
             // The tunnel of this card was dropped by a manual reload: the fresh

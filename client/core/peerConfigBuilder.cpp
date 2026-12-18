@@ -9,6 +9,9 @@
 #include <QStringList>
 #include <QUrl>
 #include <QUrlQuery>
+#include <QDateTime>
+
+#include "protocols/protocols_defs.h"
 
 namespace
 {
@@ -543,6 +546,163 @@ QString payloadFingerprint(const QVector<PoolNode> &nodes)
         }
     }
     return fingerprintOfPayloads(payloads);
+}
+
+// Complete protocol object for one node of a card: the INI the platform layers
+// parse plus the JSON fields they read. Used when a tunnel is created, when the
+// connect switches to another endpoint of the card and when a row is re-rendered
+// on refresh, so all three produce exactly the same shape.
+QJsonObject protoForNode(const PoolCard &card, const PoolNode &node, const QString &privateKey,
+                        const QString &publicKey, const QString &peerAddress, const QString &peerId)
+{
+    const auto hostOf = [](const QString &endpoint) {
+        const int colon = endpoint.lastIndexOf(QLatin1Char(':'));
+        return colon > 0 ? endpoint.left(colon) : endpoint;
+    };
+    const auto portOf = [](const QString &endpoint) {
+        const int colon = endpoint.lastIndexOf(QLatin1Char(':'));
+        if (colon <= 0 || colon >= endpoint.size() - 1) {
+            return 0;
+        }
+        return endpoint.mid(colon + 1).toInt();
+    };
+
+    QJsonObject proto;
+    proto[config_key::config] = PeerConfigBuilder::build(card, node, privateKey, peerAddress);
+    proto[config_key::client_priv_key] = privateKey;
+    proto[config_key::client_pub_key] = publicKey;
+    proto[config_key::client_ip] = peerAddress;
+    proto[config_key::server_pub_key] = node.serverPublicKey;
+    proto[config_key::hostName] = hostOf(node.endpoint);
+    proto[config_key::port] = portOf(node.endpoint);
+    // MTU and keepalive stay strings: the desktop daemon and the iOS extension
+    // read them as strings, the same way a v1 gateway config carries them.
+    proto[config_key::mtu] = QString::number(node.mtu);
+    proto[config_key::allowed_ips] = QJsonArray { QStringLiteral("0.0.0.0/0") };
+    proto[config_key::persistent_keep_alive] = QString::number(node.keepalive > 0 ? node.keepalive : 25);
+    // Junk parameters go in under the names the daemon and the iOS extension
+    // read (`Jc`, `H1`, `RandomTrailers`), not the api's lower_snake_case ones
+    // (`jc`, `h1`, `random_trailers`): keyed by `jc` the config carried no
+    // obfuscation at all, so the client handshaked with the default magic
+    // headers and the node silently dropped every packet.
+    const QJsonObject obfuscation = PeerConfigBuilder::obfuscationData(node);
+    for (auto it = obfuscation.constBegin(); it != obfuscation.constEnd(); ++it) {
+        proto[it.key()] = it.value();
+    }
+    if (!peerId.isEmpty()) {
+        proto[QStringLiteral("peer_id")] = peerId;
+    }
+    // When this config was provisioned. A peer tunnel older than a week is
+    // refreshed on the next connect: the address may have been recycled and the
+    // card's parameters may have moved.
+    proto[QStringLiteral("config_created_at")] = QDateTime::currentDateTimeUtc().toString(Qt::ISODate);
+    // iOS reads the JSON blob and uses its `config` field as the INI source.
+    proto[config_key::last_config] = QString(QJsonDocument(proto).toJson(QJsonDocument::Compact));
+    return proto;
+}
+
+// The protocol object of a peer card inside the container a row stores
+// (`{container, <alias>, <containerName>}`); it sits under one of the two names.
+QJsonObject protoOfContainer(const QJsonObject &container)
+{
+    // The container names its own type; the same object is written under the
+    // short protocol alias and under that name, so either key resolves it.
+    const QString name = container.value(config_key::container).toString();
+    QJsonObject protoObject = container.value(name).toObject();
+    if (!protoObject.value(config_key::config).toString().isEmpty()) {
+        return protoObject;
+    }
+    // Any other key that carries a built config (an older row keyed it by the
+    // protocol alias only).
+    for (auto it = container.constBegin(); it != container.constEnd(); ++it) {
+        if (it.key() == QLatin1String(config_key::container)) {
+            continue;
+        }
+        const QJsonObject candidate = it.value().toObject();
+        if (!candidate.value(config_key::config).toString().isEmpty()) {
+            return candidate;
+        }
+    }
+    return {};
+}
+
+// A fresh protocol object for a peer card, built from the card's CURRENT nodes
+// while keeping the identity the peer already has — private key, assigned
+// address and peer id. Empty when the container carries no identity to keep.
+//
+// This is what makes the settings screen honest before a connect: the api
+// re-rolls the obfuscation profile under a stable card id, and a peer card
+// carries no `payload` (ffcore sets `payload = None` for `PeerProto::Amnezia`),
+// so nothing but the card itself says the profile moved. Rendering the tunnel
+// from the cached container and the fresh nodes is local work: no
+// `POST /v1/peers`, no new peer slot, no device-limit burn.
+QJsonObject rebuiltPeerProto(const PoolCard &card, const QJsonObject &cachedContainer,
+                             const QStringList &disabledHosts)
+{
+    // A client_config card is built from its payload, never from a peer
+    // identity: it has no peer, and re-rendering it here would produce a config
+    // the shard does not know.
+    if (card.kind.compare(QLatin1String("client_config"), Qt::CaseInsensitive) == 0) {
+        return {};
+    }
+    if (card.nodes.isEmpty() || cachedContainer.isEmpty()) {
+        return {};
+    }
+    const QJsonObject cached = protoOfContainer(cachedContainer);
+    const QString privateKey = cached.value(config_key::client_priv_key).toString();
+    const QString publicKey = cached.value(config_key::client_pub_key).toString();
+    const QString peerAddress = cached.value(config_key::client_ip).toString();
+    if (privateKey.isEmpty() || peerAddress.isEmpty()) {
+        return {}; // no peer identity to preserve: only a create call can mint one
+    }
+
+    const auto hostOf = [](const QString &endpoint) {
+        const int colon = endpoint.lastIndexOf(QLatin1Char(':'));
+        return colon > 0 ? endpoint.left(colon) : endpoint;
+    };
+    // Prefer the node the cached tunnel was dialling, so the assigned address
+    // stays on the node that knows it; otherwise take the first enabled one.
+    const QString cachedHost = hostOf(cached.value(config_key::hostName).toString());
+    const PoolNode *target = nullptr;
+    for (const auto &node : card.nodes) {
+        if (hostOf(node.endpoint) != cachedHost || node.serverPublicKey.isEmpty()) {
+            continue;
+        }
+        target = &node;
+        break;
+    }
+    if (!target) {
+        for (const auto &node : card.nodes) {
+            if (node.serverPublicKey.isEmpty() || hostOf(node.endpoint).isEmpty()
+                || disabledHosts.contains(hostOf(node.endpoint))) {
+                continue;
+            }
+            target = &node;
+            break;
+        }
+    }
+    if (!target) {
+        return {};
+    }
+
+    QJsonObject proto = protoForNode(card, *target, privateKey, publicKey, peerAddress,
+                                     cached.value(QStringLiteral("peer_id")).toString());
+    if (proto.value(config_key::config).toString().isEmpty()) {
+        return {};
+    }
+    // The fingerprint this config was built from, inside the config itself, so
+    // the next refresh — and the next app start — compares against the card the
+    // tunnel really came from.
+    proto[QStringLiteral("payloadHash")] = payloadFingerprint(card.nodes);
+    // The peer itself was not re-created, so its age must not reset: the connect
+    // path refreshes a week-old tunnel before dialling it (the address may have
+    // been recycled), and stamping "now" on every refresh would hide that.
+    const QString createdAt = cached.value(QStringLiteral("config_created_at")).toString();
+    if (!createdAt.isEmpty()) {
+        proto[QStringLiteral("config_created_at")] = createdAt;
+        proto[config_key::last_config] = QString(QJsonDocument(proto).toJson(QJsonDocument::Compact));
+    }
+    return proto;
 }
 
 QString payloadFingerprint(const QJsonArray &nodeJson)

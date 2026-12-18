@@ -31,6 +31,10 @@
 
 namespace
 {
+using frkn::peers::protoForNode;
+using frkn::peers::protoOfContainer;
+using frkn::peers::rebuiltPeerProto;
+
 using namespace frkn::peers;
 
 constexpr char kPeerCardId[] = "peerCardId";
@@ -135,50 +139,6 @@ PoolNode nodeFromJson(const QJsonObject &object)
     node.hasObfuscation = object.value(QStringLiteral("hasObfuscation")).toBool(!node.obfuscation.isEmpty());
     node.payload = object.value(QStringLiteral("payload")).toObject();
     return node;
-}
-
-// Complete protocol config for one node of a card: the INI the platform layers
-// parse plus the JSON fields they read. Used both when the tunnel is created and
-// when the connect switches to another endpoint of the card, so both paths
-// produce exactly the same shape.
-QJsonObject protoForNode(const PoolCard &card, const PoolNode &node, const QString &privateKey,
-                         const QString &publicKey, const QString &peerAddress, const QString &peerId)
-{
-    QJsonObject proto;
-    proto[config_key::config] = PeerConfigBuilder::build(card, node, privateKey, peerAddress);
-    proto[config_key::client_priv_key] = privateKey;
-    proto[config_key::client_pub_key] = publicKey;
-    proto[config_key::client_ip] = peerAddress;
-    proto[config_key::server_pub_key] = node.serverPublicKey;
-    proto[config_key::hostName] = hostOf(node.endpoint);
-    proto[config_key::port] = portOf(node.endpoint);
-    // MTU and keepalive stay strings: the desktop daemon and the iOS extension
-    // read them as strings, the same way a v1 gateway config carries them.
-    proto[config_key::mtu] = QString::number(node.mtu);
-    proto[config_key::allowed_ips] = QJsonArray { QStringLiteral("0.0.0.0/0") };
-    proto[config_key::persistent_keep_alive] = QString::number(node.keepalive > 0 ? node.keepalive : 25);
-    // Junk parameters go in under the names the daemon and the iOS extension
-    // read (`Jc`, `H1`, `RandomTrailers`), not the api's lower_snake_case ones
-    // (`jc`, `h1`, `random_trailers`): keyed by `jc` the config carried no
-    // obfuscation at all, so the client handshaked with the default magic
-    // headers and the node silently dropped every packet — the tunnel never
-    // reached Connected and passed no traffic.
-    const QJsonObject obfuscation = PeerConfigBuilder::obfuscationData(node);
-    for (auto it = obfuscation.constBegin(); it != obfuscation.constEnd(); ++it) {
-        proto[it.key()] = it.value();
-    }
-    if (!peerId.isEmpty()) {
-        proto[QStringLiteral("peer_id")] = peerId;
-    }
-    // When this config was provisioned. A peer tunnel older than a week is
-    // refreshed on the next connect (PeersImportController::ensureTunnelForRow):
-    // the address may have been recycled and the card's parameters may have
-    // moved, so dialling a stale tunnel blind is what leaves the user staring at
-    // a spinner.
-    proto[QLatin1String(kConfigCreatedAt)] = QDateTime::currentDateTimeUtc().toString(Qt::ISODate);
-    // iOS reads the JSON blob and uses its `config` field as the INI source.
-    proto[config_key::last_config] = QString(QJsonDocument(proto).toJson(QJsonDocument::Compact));
-    return proto;
 }
 
 // `kind` of a card, as /v1/locations states it: absent (or anything unknown)
@@ -542,7 +502,8 @@ const PoolCard *activeCardOf(const PoolGroup &group, const QString &storedProto)
 // `peerVariants`, and the row's protocol/container/container key are derived
 // from the card's own `proto` — never assumed to be AmneziaWG.
 QJsonObject buildPoolRow(const QString &subscriptionId, const PoolGroup &group, const PoolCard &card,
-                         const QJsonArray &variants)
+                         const QJsonArray &variants, const QJsonObject &cachedContainer,
+                         const QStringList &disabledHosts)
 {
     const QString proto = protoOfCard(card);
     const QString protocol = protocolForProto(proto);
@@ -650,15 +611,23 @@ QJsonObject buildPoolRow(const QString &subscriptionId, const PoolGroup &group, 
     row[QStringLiteral("peerPayloadHashes")] = payloadHashes;
     row[QStringLiteral("peerPayloadHash")] = payloadHashes.value(card.cardId).toString();
 
-    // The container exists from the first display (the list shows
-    // the protocol). A peer card's config appears only after the tunnel is
-    // created — see ensureTunnelForRow — because it needs the address the api
-    // assigns to this device. A client_config card needs nothing from the api
-    // (its payload is enough), so the config is ready here: the connect dials
-    // at once and the latency probe works before the first connect.
+    // The container exists from the first display (the list shows the protocol),
+    // and for two of the three cases the config is ready before any connect:
+    //
+    //   * a client_config card is built from its payload — nothing comes from
+    //     the api, so the connect dials at once and the latency probe works;
+    //   * a peer card that already HAS a tunnel is re-rendered here from the
+    //     fresh nodes, keeping the identity the peer already owns. Without this
+    //     the settings card kept showing the INI of the previous profile until a
+    //     connect rebuilt it: the api re-rolls obfuscation under a stable card
+    //     id and a peer card carries no payload, so that screen was the only
+    //     place the staleness showed;
+    //   * a peer card with no tunnel yet has nothing to show — its config needs
+    //     the address `POST /v1/peers` assigns, so it appears on first connect
+    //     (ensureTunnelForRow).
     QJsonObject protoConfig = isClientConfigCard(card)
             ? clientConfigForNode(card, card.nodes.first())
-            : QJsonObject();
+            : rebuiltPeerProto(card, cachedContainer, disabledHosts);
     QJsonObject container;
     container[config_key::container] = containerName;
     // Both spellings: the platform layers read the short alias, iOS also looks
@@ -1033,6 +1002,34 @@ void PeersImportController::buildCardRows(const QString &subscriptionId, bool ma
                 }
 
                 QJsonArray rows;
+                // The tunnel every stored row already holds, by card id. The
+                // rows below are rebuilt from the api answer alone, so without
+                // this a peer row would carry no config and the settings screen
+                // would keep showing the OLD cached one — the very staleness
+                // this rebuild exists to remove.
+                QHash<QString, QJsonObject> cachedContainers;
+                for (int i = 0; i < m_serversModel->getServersCount(); ++i) {
+                    const QJsonObject storedRow = m_serversModel->serverRow(i);
+                    if (storedRow.value(QLatin1String(kPeerSubscriptionId)).toString() != subscriptionId) {
+                        continue;
+                    }
+                    const QString activeCard = storedRow.value(QLatin1String(kPeerCardId)).toString();
+                    const QJsonArray storedContainers = storedRow.value(config_key::containers).toArray();
+                    if (!activeCard.isEmpty() && !storedContainers.isEmpty()
+                        && !storedContainers.at(0).toObject().isEmpty()) {
+                        cachedContainers.insert(activeCard, storedContainers.at(0).toObject());
+                    }
+                    // A protocol the pool serves but the row is not showing keeps
+                    // its tunnel in the per-variant cache.
+                    const QJsonObject perVariant =
+                            storedRow.value(QStringLiteral("peerVariantConfigs")).toObject();
+                    for (auto it = perVariant.constBegin(); it != perVariant.constEnd(); ++it) {
+                        if (!it.value().toObject().isEmpty() && !cachedContainers.contains(it.key())) {
+                            cachedContainers.insert(it.key(), it.value().toObject());
+                        }
+                    }
+                }
+
                 // One card per protocol in the answer, one row per pool in the
                 // list: "Russia" is one row with a protocol choice, not AWG and
                 // WireGuard side by side.
@@ -1094,7 +1091,9 @@ void PeersImportController::buildCardRows(const QString &subscriptionId, bool ma
                              << "variants" << variants.size()
                              << "active" << protoOfCard(*active)
                              << "stored" << (storedProto.isEmpty() ? QStringLiteral("<default>") : storedProto);
-                    rows.append(buildPoolRow(subscriptionId, withNodes, *active, variants));
+                    rows.append(buildPoolRow(subscriptionId, withNodes, *active, variants,
+                                             cachedContainers.value(active->cardId),
+                                             m_settings ? m_settings->poolDisabledEndpoints() : QStringList()));
                 }
 
                 qDebug() << "[PEERS] cards for" << subscriptionId << ":" << cards.size()
@@ -1979,73 +1978,21 @@ bool PeersImportController::rebuildPeerConfigIfChanged(const int serverIndex, co
     if (!containers.isEmpty()) {
         container = containers.at(0).toObject();
     }
-    QString name = container.value(config_key::container).toString();
-    if (name.isEmpty()) {
-        name = containerNameForProto(protoOfCard(card));
+    if (protoOfContainer(container).isEmpty()) {
         container = row.value(QStringLiteral("peerVariantConfigs")).toObject().value(cardId).toObject();
-        if (!container.isEmpty()) {
-            name = container.value(config_key::container).toString();
-            if (name.isEmpty()) {
-                name = containerNameForProto(protoOfCard(card));
-            }
-        }
     }
-    QJsonObject cached = container.value(name).toObject();
-    if (cached.isEmpty()) {
-        cached = container.value(protocolKeyForProto(protoOfCard(card))).toObject();
-    }
-    if (cached.isEmpty()) {
+    if (container.isEmpty() || container.value(config_key::container).toString().isEmpty()) {
         return false;
     }
 
-    const QString privateKey = cached.value(config_key::client_priv_key).toString();
-    const QString publicKey = cached.value(config_key::client_pub_key).toString();
-    const QString peerAddress = cached.value(config_key::client_ip).toString();
-    if (privateKey.isEmpty() || peerAddress.isEmpty()) {
-        return false; // nothing to keep the peer identity with
-    }
-
-    // Prefer the node the cached tunnel was dialling, so the assigned address
-    // stays on the node that knows it; otherwise take the first enabled one.
-    const QString cachedHost = hostOf(cached.value(QStringLiteral("hostName")).toString());
     const QStringList disabledHosts = m_settings ? m_settings->poolDisabledEndpoints() : QStringList();
-    const PoolNode *target = nullptr;
-    for (const auto &node : card.nodes) {
-        if (hostOf(node.endpoint) != cachedHost || node.serverPublicKey.isEmpty()) {
-            continue;
-        }
-        target = &node;
-        break;
-    }
-    if (!target) {
-        for (const auto &node : card.nodes) {
-            if (node.serverPublicKey.isEmpty() || hostOf(node.endpoint).isEmpty()
-                || disabledHosts.contains(hostOf(node.endpoint))) {
-                continue;
-            }
-            target = &node;
-            break;
-        }
-    }
-    if (!target) {
+    const QJsonObject stored = rebuiltPeerProto(card, container, disabledHosts);
+    if (stored.isEmpty()) {
         return false;
     }
-
-    const QJsonObject proto = protoForNode(card, *target, privateKey, publicKey, peerAddress,
-                                           cached.value(QStringLiteral("peer_id")).toString());
-    if (proto.value(config_key::config).toString().isEmpty()) {
-        return false;
-    }
-    QJsonObject entry;
-    entry[config_key::container] = name;
-    entry[protocolKeyForProto(protoOfCard(card))] = proto;
-    entry[name] = proto;
-
-    QJsonObject stored = proto;
-    stored[QStringLiteral("payloadHash")] = payloadFingerprint(card.nodes);
     m_serversModel->setPeerConfig(cardId, stored);
-    qDebug().noquote() << QStringLiteral("[PEERS] peer config rebuilt for %1 (node %2, dial parameters moved)")
-                                  .arg(cardId, hostOf(target->endpoint));
+    qDebug().noquote() << QStringLiteral("[PEERS] peer config rebuilt for %1 (node %2)")
+                                  .arg(cardId, stored.value(config_key::hostName).toString());
     Q_UNUSED(serverIndex)
     return true;
 }

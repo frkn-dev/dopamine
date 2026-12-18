@@ -33,18 +33,20 @@
 
 #include <QCoreApplication>
 #include <QJsonArray>
+#include <QJsonDocument>
 #include <QJsonObject>
 #include <QString>
+#include <QStringList>
+
+// The real header, so the test cannot drift from the structs it exercises.
+#include "core/peerConfigBuilder.h"
 
 #include <cstdio>
 
 // The functions under test are file-local to peerConfigBuilder.cpp's namespace
 // `frkn::peers`. Declaring them here keeps the test free of a private header,
 // and the linker resolves them against the object file the app already builds.
-namespace frkn::peers
-{
-QString payloadFingerprint(const QJsonArray &nodeJson);
-}
+
 
 namespace
 {
@@ -189,6 +191,151 @@ int main(int argc, char *argv[])
         const QString a = fingerprintOf(node);
         check(!a.isEmpty(), "a client_config node still fingerprints from its payload");
         check(a != fingerprintOf(moved), "changing a client_config payload still moves the fingerprint");
+    }
+
+    // ---- the settings card must show the CURRENT profile before a connect ----
+    //
+    // A peer card has no payload: only the card states its dial parameters, and
+    // the peer identity (keys, address, peer id) lives in the cached container.
+    // Re-rendering must keep that identity and take every parameter from the
+    // fresh card — locally, so no api call and no new peer slot.
+
+    const auto makeCard = [](const QString &i1) {
+        frkn::peers::PoolCard card;
+        card.cardId = QStringLiteral("super-duper:at2:amnezia_peer");
+        card.pool = QStringLiteral("at2");
+        card.proto = QStringLiteral("amnezia_peer");
+        card.kind = QStringLiteral("peer");
+
+        frkn::peers::PoolNode node;
+        node.endpoint = QStringLiteral("177.177.20.174:4444");
+        node.serverPublicKey = QStringLiteral("RtMMChW0BkbqS8JYEBTHEfDlOit5GazfnKIduaNiNlo=");
+        node.mtu = 1280;
+        node.keepalive = 25;
+        node.dns = QStringList { QStringLiteral("1.1.1.1"), QStringLiteral("1.0.0.1") };
+        QJsonObject obfuscation;
+        obfuscation.insert(QStringLiteral("jc"), 5);
+        obfuscation.insert(QStringLiteral("jmin"), 69);
+        obfuscation.insert(QStringLiteral("jmax"), 136);
+        obfuscation.insert(QStringLiteral("s1"), 48);
+        obfuscation.insert(QStringLiteral("h1"), QStringLiteral("100000-200000"));
+        obfuscation.insert(QStringLiteral("i1"), i1);
+        node.obfuscation = obfuscation;
+        node.hasObfuscation = true;
+        card.nodes.append(node);
+        return card;
+    };
+
+    // A container as the row stores it, with the identity the api assigned.
+    const auto makeContainer = [](const frkn::peers::PoolCard &card) {
+        frkn::peers::PoolNode node = card.nodes.first();
+        QJsonObject proto = frkn::peers::protoForNode(card, node, QStringLiteral("client-priv-key"),
+                                                      QStringLiteral("client-pub-key"),
+                                                      QStringLiteral("10.95.0.2"),
+                                                      QStringLiteral("be2d555f-cbf9-4233-bbcb-fc1410008a9d"));
+        QJsonObject container;
+        container.insert(QStringLiteral("container"), QStringLiteral("amnezia-awg"));
+        container.insert(QStringLiteral("awg"), proto);
+        container.insert(QStringLiteral("amnezia-awg"), proto);
+        return container;
+    };
+
+    const auto ini = [](const QJsonObject &proto) { return proto.value(QStringLiteral("config")).toString(); };
+
+    // (6) client_config does not regress: it still comes from the payload path,
+    // and the rebuilt path refuses a client_config card outright.
+    {
+        frkn::peers::PoolCard card = makeCard(QStringLiteral("<r 128>"));
+        card.kind = QStringLiteral("client_config");
+        QJsonObject payload;
+        payload.insert(QStringLiteral("server"), QStringLiteral("195.133.80.155"));
+        payload.insert(QStringLiteral("port"), 8446);
+        payload.insert(QStringLiteral("auth"), QStringLiteral("7e92be2a-848a-47cd-9429-80e504acebde"));
+        card.nodes[0].payload = payload;
+        check(frkn::peers::rebuiltPeerProto(card, makeContainer(card), QStringList()).isEmpty(),
+              "a client_config card is never re-rendered on the peer path");
+    }
+
+    // (3) Rebuilding keeps the peer identity and takes I1 from the fresh card.
+    {
+        const frkn::peers::PoolCard oldCard = makeCard(QStringLiteral("<r 128>"));
+        const QJsonObject container = makeContainer(oldCard);
+        const frkn::peers::PoolCard freshCard = makeCard(QStringLiteral("<b 0x16030100e6>"));
+
+        const QJsonObject rebuilt = frkn::peers::rebuiltPeerProto(freshCard, container, QStringList());
+        check(!rebuilt.isEmpty(), "a peer card with a cached tunnel is re-rendered");
+        check(rebuilt.value(QStringLiteral("client_priv_key")).toString() == QStringLiteral("client-priv-key"),
+              "the rebuild keeps the client private key");
+        check(rebuilt.value(QStringLiteral("client_ip")).toString() == QStringLiteral("10.95.0.2"),
+              "the rebuild keeps the assigned address");
+        check(rebuilt.value(QStringLiteral("peer_id")).toString()
+                      == QStringLiteral("be2d555f-cbf9-4233-bbcb-fc1410008a9d"),
+              "the rebuild keeps the peer id");
+
+        // (4) The INI carries the NEW I1, not the cached one.
+        const QString text = ini(rebuilt);
+        check(text.contains(QStringLiteral("<b 0x16030100e6>")), "the rebuilt INI carries the new I1");
+        check(!text.contains(QStringLiteral("<r 128>")), "the rebuilt INI no longer carries the old I1");
+        const QJsonObject rebuiltAgain =
+                frkn::peers::rebuiltPeerProto(makeCard(QStringLiteral("<r 128>")), container, QStringList());
+        check(!rebuilt.value(QStringLiteral("payloadHash")).toString().isEmpty(),
+              "the rebuilt config records the fingerprint it was built from");
+        check(rebuilt.value(QStringLiteral("payloadHash")).toString()
+                      != rebuiltAgain.value(QStringLiteral("payloadHash")).toString(),
+              "a different I1 records a different fingerprint");
+    }
+
+    // (5) The node is chosen by the cached hostName when the fresh card still
+    // serves it; otherwise the first enabled one.
+    {
+        const frkn::peers::PoolCard oldCard = makeCard(QStringLiteral("<r 128>"));
+        const QJsonObject container = makeContainer(oldCard);
+
+        frkn::peers::PoolCard freshCard = makeCard(QStringLiteral("<b 0x16030100e6>"));
+        frkn::peers::PoolNode second;
+        second.endpoint = QStringLiteral("177.177.20.172:4444");
+        second.serverPublicKey = QStringLiteral("MRZbMCyDFWUyA+V5qZ5/AbuH8fwdtnzoFA7Qm7g9VGw=");
+        second.mtu = 1380;
+        second.keepalive = 25;
+        second.obfuscation = freshCard.nodes.first().obfuscation;
+        second.hasObfuscation = true;
+        freshCard.nodes.prepend(second); // the cached host is now the SECOND node
+
+        const QJsonObject rebuilt = frkn::peers::rebuiltPeerProto(freshCard, container, QStringList());
+        check(rebuilt.value(QStringLiteral("hostName")).toString() == QStringLiteral("177.177.20.174"),
+              "the rebuild keeps dialling the cached node, not the first one in the card");
+
+        // With the cached node gone, the first enabled node is taken.
+        frkn::peers::PoolCard movedCard = makeCard(QStringLiteral("<b 0x16030100e6>"));
+        movedCard.nodes[0].endpoint = QStringLiteral("177.177.20.173:4444");
+        const QJsonObject moved = frkn::peers::rebuiltPeerProto(movedCard, container, QStringList());
+        check(moved.value(QStringLiteral("hostName")).toString() == QStringLiteral("177.177.20.173"),
+              "with the cached node gone the first enabled node is used");
+    }
+
+    // (7) The peer's age survives a rebuild: the connect path refreshes a
+    // week-old tunnel, and stamping "now" on every refresh would hide that.
+    {
+        const frkn::peers::PoolCard oldCard = makeCard(QStringLiteral("<r 128>"));
+        QJsonObject container = makeContainer(oldCard);
+        const QString stamped = QStringLiteral("2026-11-01T00:00:00Z");
+        QJsonObject proto = container.value(QStringLiteral("amnezia-awg")).toObject();
+        proto.insert(QStringLiteral("config_created_at"), stamped);
+        container.insert(QStringLiteral("amnezia-awg"), proto);
+        container.insert(QStringLiteral("awg"), proto);
+
+        const QJsonObject rebuilt =
+                frkn::peers::rebuiltPeerProto(makeCard(QStringLiteral("<b 0x16030100e6>")), container, QStringList());
+        check(rebuilt.value(QStringLiteral("config_created_at")).toString() == stamped,
+              "the rebuild keeps the peer's provisioning timestamp");
+    }
+
+    // (3b) A card with no identity at all cannot be re-rendered: the caller must
+    // go through the create path, which mints the peer once.
+    {
+        const frkn::peers::PoolCard card = makeCard(QStringLiteral("<r 128>"));
+        check(frkn::peers::rebuiltPeerProto(card, QJsonObject(), QStringList()).isEmpty(),
+              "a card with no cached tunnel is not re-rendered");
     }
 
     std::printf("\n%s (%d failure%s)\n", g_failures == 0 ? "PASSED" : "FAILED", g_failures,

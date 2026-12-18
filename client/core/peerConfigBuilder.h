@@ -4,6 +4,7 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QString>
+#include <QStringList>
 
 #include "core/controllers/peersController.h"
 
@@ -67,6 +68,26 @@ public:
     // packet.
     static QJsonObject obfuscationData(const PoolNode &node);
 };
+
+// Complete protocol object for one node of a card (INI + the JSON fields the
+// platform layers read). Shared by the connect path, the endpoint failover and
+// the refresh-time rebuild so all three produce the same shape.
+QJsonObject protoForNode(const PoolCard &card, const PoolNode &node, const QString &privateKey,
+                         const QString &publicKey, const QString &peerAddress, const QString &peerId);
+
+// The protocol object inside a row's container, or empty when it carries none.
+QJsonObject protoOfContainer(const QJsonObject &container);
+
+// A peer card's tunnel re-rendered from the card's current nodes while keeping
+// the identity the peer already owns (private key, assigned address, peer id).
+// Empty when there is no identity to keep — then only a create call can mint one.
+//
+// This is what lets the settings card show the CURRENT obfuscation profile
+// before any connect: a peer card has no `payload`, so the card is the only
+// thing that says the profile moved, and re-rendering is local (no api call, no
+// new peer slot).
+QJsonObject rebuiltPeerProto(const PoolCard &card, const QJsonObject &cachedContainer,
+                             const QStringList &disabledHosts);
 
 // Fingerprint of the dial parameters of a `client_config` card.
 //
