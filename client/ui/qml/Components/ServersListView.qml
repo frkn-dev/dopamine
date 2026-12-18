@@ -149,35 +149,28 @@ ListViewType {
         return aliases[cc] !== undefined ? aliases[cc] : cc
     }
 
-    // The Slon row wears the elephant, not the country flag: the pool is the
-    // product, and its flag said "France" while the box actually fronts the
-    // traffic through the CDN entry point.
+    // The Slon row wears the elephant, not the country flag — and NOTHING else
+    // does.
     //
-    // `protocol` cannot carry it — every VLESS card is normalised to "vless",
-    // so `vless_xhttp_cdn` never matches it; the raw `proto` and the card id
-    // do.
+    // One condition only: the row's env starts with `bs`. Every Slony card lives
+    // on a `bs*` shard (`bs0001:slony`), and no other pool does.
+    //
+    // The previous rule asked the protocol, the card id and a list of words in
+    // the name ("slony", "bely slon", "слоны"). That matched more than the Slony
+    // pool: every VLESS card normalises its protocol, `vless_xhttp_cdn` appears
+    // in the id of any CDN-fronted card, and a pool whose name merely contained
+    // one of those words wore the elephant too. The user sees the elephant on a
+    // tunnel that is not a Slon — this is why.
     function isElephant(variant) {
-        const proto = (variant.proto || "").toLowerCase()
-        if (proto === "vless_xhttp_cdn" || variant.protocol === "vlessxhttpcdn") {
+        // `poolKey` is `<shard>:<pool>` ("bs0001:slony"), and the shard id IS the
+        // env — a v2 row carries no `api_config.env`, so `variant.env` is empty
+        // for exactly the rows this has to classify. Both are checked: a v1 row
+        // has the env and no pool key, a v2 row the other way round.
+        const key = ("" + (variant.poolKey || "")).toLowerCase()
+        if (key.startsWith("bs")) {
             return true
         }
-        const cardId = (variant.peerCardId || variant.cardId || "").toLowerCase()
-        if (cardId.indexOf(":slony:") >= 0 || cardId.indexOf("vless_xhttp_cdn") >= 0) {
-            return true
-        }
-        // The env says it regardless of naming: every Slony card lives on bs0001,
-        // and legacy v1 rows carry a latin "slony" the word list below misses.
-        const env = (variant.env || "").toLowerCase()
-        if (env === "bs0001") {
-            return true
-        }
-        const haystack = ((variant.name || "") + " " + (variant.groupName || "") + " " + (variant.pool || "")).toLowerCase()
-        return haystack.indexOf("belyslon") >= 0
-                || haystack.indexOf("bely slon") >= 0
-                || haystack.indexOf("slony") >= 0
-                || haystack.indexOf("слоны") >= 0
-                || haystack.indexOf("белый слон") >= 0
-                || haystack.indexOf("білий слон") >= 0
+        return ("" + (variant.env || "")).toLowerCase().startsWith("bs")
     }
 
     function protocolLabel(proto) {
