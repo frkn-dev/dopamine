@@ -1077,15 +1077,38 @@ void ServersModel::removeServer(const int serverIndex)
     endResetModel();
 }
 
+// A row the user added by hand (an imported .conf / QR profile) carries
+// `isThirdPartyConfig` inside its protocol config; a row that came from a
+// subscription never does. The legacy-v1 cleanup below drops every row without
+// `peerCardId`, which used to include those imports: adding a personal
+// WireGuard server to an account that has a v2 subscription removed it again
+// one tick later, and the server never appeared in the list.
+static bool isManualImport(const QJsonObject &row)
+{
+    const QJsonArray containers = row.value(config_key::containers).toArray();
+    for (const auto &value : containers) {
+        const QJsonObject container = value.toObject();
+        const QString name = container.value(config_key::container).toString();
+        if (name.isEmpty()) {
+            continue;
+        }
+        if (container.value(name).toObject().value(config_key::isThirdPartyConfig).toBool()) {
+            return true;
+        }
+    }
+    return false;
+}
+
 void ServersModel::dropLegacyRowsIfV2Present()
 {
     bool hasPeerCards = false;
     bool hasLegacy = false;
     for (const auto &row : m_servers) {
-        if (row.toObject().value(QStringLiteral("peerCardId")).toString().isEmpty()) {
-            hasLegacy = true;
-        } else {
+        const QJsonObject rowObject = row.toObject();
+        if (!rowObject.value(QStringLiteral("peerCardId")).toString().isEmpty()) {
             hasPeerCards = true;
+        } else if (!isManualImport(rowObject)) {
+            hasLegacy = true;
         }
         if (hasPeerCards && hasLegacy) {
             break;
@@ -1097,7 +1120,9 @@ void ServersModel::dropLegacyRowsIfV2Present()
 
     QJsonArray kept;
     for (const auto &row : m_servers) {
-        if (!row.toObject().value(QStringLiteral("peerCardId")).toString().isEmpty()) {
+        const QJsonObject rowObject = row.toObject();
+        if (!rowObject.value(QStringLiteral("peerCardId")).toString().isEmpty()
+                || isManualImport(rowObject)) {
             kept.append(row);
         }
     }
