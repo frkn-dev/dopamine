@@ -482,11 +482,18 @@ ListViewType {
             // minus the protocol segment) so a row written before `poolKey`
             // existed still lands in its pool's group instead of opening a second
             // "Russia" next to it.
+            //
+            // The v1 fallback ties a row to its own `sourceIndex`, never to a
+            // loop counter: rows without a subscription (a hand-added .conf, a
+            // share link) used to read `i` from the unrelated counting loop
+            // above, which threw `ReferenceError: i is not defined` and aborted
+            // the whole rebuild — the server list came up empty for anyone who
+            // had imported a config next to a subscription.
             const key = variant.isPeerPool
                     ? "peers|" + (variant.subscriptionId || "") + "|"
                       + (variant.poolKey || peerPoolKeyOf(variant.peerCardId) || pool || title)
                     : "v1|" + (variant.subscriptionId || "") + "|" + (pool || title)
-                      + (variant.subscriptionId ? "" : "|" + (variant.connectionUuid || i))
+                      + (variant.subscriptionId ? "" : "|" + (variant.connectionUuid || variant.sourceIndex))
 
             if (!byKey[key]) {
                 byKey[key] = {
