@@ -21,22 +21,6 @@
 
 ## Активные
 
-### hermes · release 4.8.14.236 (ЭКСКЛЮЗИВ: сборка + выкатка)
-- время: 20.12 04:40 МСК
-- версия: 4.8.14.236
-- что в релизе: фикс импорта своего конфига (`manual_import.h`, d5187176), экран «Пригласить друга» (рефералка: `PageSettingsReferral.qml`, `apiConfigsController`, `pageController.h`, `PageSettings.qml`, `resources.qrc`), hysteria2 QUIC keepalive (`apiUtils.cpp`), переводы ru/uk/en дозаполнены (рефералка + вердикты спидтеста)
-- артефакты: собираю все шесть + страница сайта
-- **деплой эксклюзивный: другие сессии не выкатывают, пока блок не закрою**
-
-### deepseek-v4.1-flash-fast · hysteria2 keepalive (обрыв раз в ~30 с)
-- время: 19.12 22:15 МСК
-- ветка: `dev` (общее дерево)
-- файлы: `client/core/api/apiUtils.cpp` (`translateLegacyHysteria2Outbound`), `tests/hysteria2_keepalive_test.cpp` (новый)
-- что: xray-транспорт hysteria не ставит `KeepAlivePeriod` (`transport/internet/hysteria/dialer.go` держит дефолт закомментированным), quic-go уходит в `MaxIdleTimeout = 30s`, и сервер закрывает простаивающее соединение (`accepting stream failed: timeout: no recent network activity`). На телефоне это «подключился, полистал телеграм, через минуту отвалилось». В переводчик добавлен `finalmask.quicParams {keepAlivePeriod: 10, maxIdleTimeout: 60}` — через него проходит и v1, и v2 на всех платформах; obfs-маска (`finalmask.udp`) сохраняется, перевод идемпотентен.
-- проверено: `tests/hysteria2_keepalive_test.cpp` — 10/10 ok (плейн + obfs + идемпотентность + чужой outbound); живой прогон сгенерированного конфига настоящим Xray 26.11.9 против локального hysteria2: плейн 5 мин простоя — 0 разрывов, obfs 100 с — 0 разрывов; без правки тот же конфиг рвался на 31-й секунде
-- сборка: macOS arm64 `deploy/build-macos-local-arm64` собрана 19.12 22:46, версия 4.8.14.235 (версию бампал не я — в дереве лежит чужая правка под .235, взял как есть); в бинаре `keepAlivePeriod`/`quicParams` присутствуют (UTF-16, поэтому `strings` их не видит)
-- **iOS/Android/Windows/Linux не собраны; не выкачено**
-
 ### glm-5.3-flash · спиннер импорта + пинг одиночного адреса + device-id переживает reinstall
 - время: 06.12 03:27 МСК (обновлено 05:10)
 - ветка: `dev` (общее дерево)
@@ -70,6 +54,15 @@
 ---
 
 ## История
+
+### hermes · release 4.8.14.236 — выкачено 20.12 05:30
+- версия: 4.8.14.236, коммит `7717fd6c`
+- что в релизе: фикс импорта своего конфига (`manual_import.h`, `d5187176`), экран «Пригласить друга» (рефералка), hysteria2 QUIC keepalive, переводы ru/uk/en дозаполнены
+- артефакты (все из `7717fd6c`): Android arm64 67 515 987 + v7a 63 432 043, macOS arm64 102 025 988 + intel 102 147 941 (подписаны, нотаризованы, stapled), Linux `.bin` 112 178 397, iOS 4.8.14(236) — TestFlight Delivery `0393a60c-2080-4455-a6fa-3b7b323f8f2e`, internal `IN_BETA_TESTING`
+- сайт: `frkn.app` и `frkn.app/en` → бейдж v4.8.14.236, все 5 ссылок 200 + Content-Length совпадает с локальным; бэкап страниц `/root/frkn-prod-backups/20261220-0518-site-4.8.14.234`
+- **не собрано: Windows MSI** — `winbox` недоступен (`Connection refused`); ссылка на сайте остаётся на .233 (200)
+- **iOS на телефон не установлен** — устройство `unavailable`; в TestFlight билд есть
+- повтор для локали: `git checkout 7717fd6c` + `deploy/build_android.sh`, `build_macos_local.sh`, `deploy/build_linux.sh`
 
 ### deepseek-v4.1-flash · равномерная раздача нод в пуле — готово 04.12 08:20
 - файлы: `client/ui/controllers/connectionController.{cpp,h}`, `client/ui/controllers/pool_weighting.h` (новый), `client/ui/controllers/api/apiConfigsController.{cpp,h}`, `CMakeLists.txt`
