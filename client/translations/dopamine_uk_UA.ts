@@ -7289,7 +7289,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation type="vanished">Приватний</translation>
     </message>
     <message>
-        <location line="+537"/>
+        <location line="+544"/>
         <source>Delete %1?</source>
         <translation>Видалити %1?</translation>
     </message>
@@ -7324,7 +7324,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation>Найшвидший доступний сервер</translation>
     </message>
     <message>
-        <location line="-470"/>
+        <location line="-477"/>
         <source>Subscription %1</source>
         <translation>Підписка %1</translation>
     </message>
@@ -7582,7 +7582,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
     <message>
         <location line="+8"/>
         <source>AmneziaWG protocol will be installed. It provides high connection speed and ensures stable operation even in the most challenging network conditions.</source>
-        <translation>Буде встановлено протокол AmneziaWG. Він забезпечує високу швидкість з'єднання та стабільну роботу навіть у найскладніших мережевих умовах.</translation>
+        <translation>Буде встановлено протокол AmneziaWG. Він забезпечує високу швидкість з&apos;єднання та стабільну роботу навіть у найскладніших мережевих умовах.</translation>
     </message>
 </context>
 <context>

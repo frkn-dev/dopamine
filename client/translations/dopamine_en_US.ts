@@ -6997,7 +6997,7 @@ For more detailed information, you can
         <translation type="vanished">Private</translation>
     </message>
     <message>
-        <location line="+537"/>
+        <location line="+544"/>
         <source>Delete %1?</source>
         <translation>Delete %1?</translation>
     </message>
@@ -7032,7 +7032,7 @@ For more detailed information, you can
         <translation>Fastest available server</translation>
     </message>
     <message>
-        <location line="-470"/>
+        <location line="-477"/>
         <source>Subscription %1</source>
         <translation>Subscription %1</translation>
     </message>

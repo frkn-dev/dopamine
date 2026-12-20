@@ -7454,7 +7454,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation type="vanished">Приватный</translation>
     </message>
     <message>
-        <location line="+537"/>
+        <location line="+544"/>
         <source>Delete %1?</source>
         <translation>Удалить %1?</translation>
     </message>
@@ -7489,7 +7489,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation>Самый быстрый доступный сервер</translation>
     </message>
     <message>
-        <location line="-470"/>
+        <location line="-477"/>
         <source>Subscription %1</source>
         <translation>Подписка %1</translation>
     </message>
