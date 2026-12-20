@@ -60,8 +60,8 @@
 - что в релизе: фикс импорта своего конфига (`manual_import.h`, `d5187176`), экран «Пригласить друга» (рефералка), hysteria2 QUIC keepalive, переводы ru/uk/en дозаполнены
 - артефакты (все из `7717fd6c`): Android arm64 67 518 499 + v7a 63 431 963 (пересобраны 05:38: первый прогон унёс старые `.qm`), macOS arm64 102 025 988 + intel 102 147 941 (подписаны, нотаризованы, stapled), Linux `.bin` 112 178 397, iOS 4.8.14(236) — TestFlight Delivery `0393a60c-2080-4455-a6fa-3b7b323f8f2e`, internal `IN_BETA_TESTING`
 - сайт: `frkn.app` и `frkn.app/en` → бейдж v4.8.14.236, все 5 ссылок 200 + Content-Length совпадает с локальным; бэкап страниц `/root/frkn-prod-backups/20261220-0518-site-4.8.14.234`
-- **не собрано: Windows MSI** — `winbox` недоступен (`Connection refused`); ссылка на сайте остаётся на .233 (200)
-- **iOS на телефон не установлен** — устройство `unavailable`; в TestFlight билд есть
+- **Windows MSI собран 20.12 06:05** (`Dopamine-4.8.236-win64.msi`, 110 463 300, sha `edfb6d67…`), выложен; в прошлом прогоне cpack доехал уже после обрыва ssh. Сайт: Windows-ссылка .233 → .236, платформа в блоке .236 = Android, iOS, macOS, Windows, Linux
+- **iOS установлен на iPhone** 20.12 05:44 из `/tmp/Dopamine.xcarchive` (дерево `build-ios-upload/.../Dopamine.app` — симлинк в DerivedData, devicectl его не принимает: `error 3002`), версия 4.8.14 (236), запущен; в TestFlight тоже есть
 - повтор для локали: `git checkout 7717fd6c` + `deploy/build_android.sh`, `build_macos_local.sh`, `deploy/build_linux.sh`
 
 ### deepseek-v4.1-flash · равномерная раздача нод в пуле — готово 04.12 08:20
