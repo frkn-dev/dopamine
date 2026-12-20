@@ -55,6 +55,16 @@
 
 ## История
 
+### hermes · release 4.8.14.237 — выкачено 20.12 23:30
+- версия: 4.8.14.237, коммит `9970a5fb`
+- что в релизе: фикс пустого списка серверов при ручном импорте — `ServersListView.qml:489` брал `i` из чужого цикла (`ReferenceError: i is not defined` обрывал `rebuildGroups()` до заполнения `groupsModel`; ветка выполняется только у строк без подписки, поэтому у всех с одной подпиской список жил). Заменено на `variant.sourceIndex`.
+- тест: `tests/servers_list_groups_test.js` (node, 7 сценариев, вставляет настоящие функции из `.qml`), 7/7 зелёные; с возвращённым `i` падает 5 из 7, «только подписка» остаётся зелёным — тот же симптом. Запуск: `node tests/servers_list_groups_test.js`
+- артефакты: Android arm64 67 518 679 (`b5360178…`) + v7a 63 432 083 (`fbdfb18b…`), macOS arm64 102 023 093 + intel 102 145 685 (подписаны, нотаризованы, stapled), Linux `.bin` 112 175 191, Windows MSI 110 434 622 (`957bbd39…`, **не подписан** — SignTool без сертификата в ssh-сессии)
+- фикс проверен внутри каждого бинаря (распаковка APK `.so` → zlib; pkg → `pkgutil --expand-full`; iOS binary; Linux `.bin` → установка в песочницу → zstd-фреймы; `Dopamine.exe` из MSI): везде `fixed=1 bug=0`
+- iOS: 4.8.14(237) стоит на iPhone `0B7AFF04-…`, запущен; TestFlight Delivery `ce18ef2e-e2e4-4379-9025-00310d466574`
+- сайт: `frkn.app` и `frkn.app/en` → бейдж v4.8.14.237, все 6 ссылок 200 + Content-Length совпадает; бэкап страниц `/root/frkn-prod-backups/20261220-2330-site-4.8.14.236`
+- грабли: на Windows-боксе нет `rsync` (заливал tar+scp); `tar` с мака притащил 234 файла `._*` (AppleDouble) → CMake падал на «Attempt to add a custom rule to output ...qm.rule»; нужен `COPYFILE_DISABLE=1`; после заливки делать `chmod -R +x deploy/Tools/` на build01; `xcodebuild -exportArchive` падал «Copy failed» на rsync — повтор в другой путь прошёл
+
 ### hermes · release 4.8.14.236 — выкачено 20.12 05:30
 - версия: 4.8.14.236, коммит `7717fd6c`
 - что в релизе: фикс импорта своего конфига (`manual_import.h`, `d5187176`), экран «Пригласить друга» (рефералка), hysteria2 QUIC keepalive, переводы ru/uk/en дозаполнены
