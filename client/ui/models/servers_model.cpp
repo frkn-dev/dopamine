@@ -8,6 +8,7 @@
 #include "core/api/apiDefs.h"
 #include "core/networkUtilities.h"
 #include "node_endpoints.h"
+#include "manual_import.h"
 #include "core/peerConfigBuilder.h"
 
 #if defined(Q_OS_IOS) || defined(MACOS_NE)
@@ -1083,54 +1084,23 @@ void ServersModel::removeServer(const int serverIndex)
 // `peerCardId`, which used to include those imports: adding a personal
 // WireGuard server to an account that has a v2 subscription removed it again
 // one tick later, and the server never appeared in the list.
-static bool isManualImport(const QJsonObject &row)
-{
-    const QJsonArray containers = row.value(config_key::containers).toArray();
-    for (const auto &value : containers) {
-        const QJsonObject container = value.toObject();
-        const QString name = container.value(config_key::container).toString();
-        if (name.isEmpty()) {
-            continue;
-        }
-        if (container.value(name).toObject().value(config_key::isThirdPartyConfig).toBool()) {
-            return true;
-        }
-    }
-    return false;
-}
-
+//
+// Both the predicate and the cleanup live in manual_import.h: the protocol
+// object is not stored under the container name (the importers write the short
+// protocol key next to it), and tests/manual_import_test.cpp compiles that very
+// header, so the test pins the code the app runs.
 void ServersModel::dropLegacyRowsIfV2Present()
 {
-    bool hasPeerCards = false;
-    bool hasLegacy = false;
-    for (const auto &row : m_servers) {
-        const QJsonObject rowObject = row.toObject();
-        if (!rowObject.value(QStringLiteral("peerCardId")).toString().isEmpty()) {
-            hasPeerCards = true;
-        } else if (!isManualImport(rowObject)) {
-            hasLegacy = true;
-        }
-        if (hasPeerCards && hasLegacy) {
-            break;
-        }
-    }
-    if (!hasPeerCards || !hasLegacy) {
+    int removed = 0;
+    const QJsonArray kept = manual_import::rowsSurvivingV2(m_servers, &removed);
+    if (removed == 0) {
         return;
-    }
-
-    QJsonArray kept;
-    for (const auto &row : m_servers) {
-        const QJsonObject rowObject = row.toObject();
-        if (!rowObject.value(QStringLiteral("peerCardId")).toString().isEmpty()
-                || isManualImport(rowObject)) {
-            kept.append(row);
-        }
     }
 
     // Removing them here — from storage, in the model's own index space — keeps
     // every later Settings::removeServer(i)/editServer(i) pointing at the row it
     // means. Auto-select and the connect path then simply have nothing v1 to see.
-    qInfo() << "[SUBSCRIPTION] dropping" << (m_servers.size() - kept.size())
+    qInfo() << "[SUBSCRIPTION] dropping" << removed
             << "legacy v1 rows: a peers subscription replaced them";
 
     m_settings->setServersArray(kept);
