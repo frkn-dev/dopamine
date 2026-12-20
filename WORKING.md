@@ -21,6 +21,22 @@
 
 ## Активные
 
+### hermes · release 4.8.14.236 (ЭКСКЛЮЗИВ: сборка + выкатка)
+- время: 20.12 04:40 МСК
+- версия: 4.8.14.236
+- что в релизе: фикс импорта своего конфига (`manual_import.h`, d5187176), экран «Пригласить друга» (рефералка: `PageSettingsReferral.qml`, `apiConfigsController`, `pageController.h`, `PageSettings.qml`, `resources.qrc`), hysteria2 QUIC keepalive (`apiUtils.cpp`), переводы ru/uk/en дозаполнены (рефералка + вердикты спидтеста)
+- артефакты: собираю все шесть + страница сайта
+- **деплой эксклюзивный: другие сессии не выкатывают, пока блок не закрою**
+
+### deepseek-v4.1-flash-fast · hysteria2 keepalive (обрыв раз в ~30 с)
+- время: 19.12 22:15 МСК
+- ветка: `dev` (общее дерево)
+- файлы: `client/core/api/apiUtils.cpp` (`translateLegacyHysteria2Outbound`), `tests/hysteria2_keepalive_test.cpp` (новый)
+- что: xray-транспорт hysteria не ставит `KeepAlivePeriod` (`transport/internet/hysteria/dialer.go` держит дефолт закомментированным), quic-go уходит в `MaxIdleTimeout = 30s`, и сервер закрывает простаивающее соединение (`accepting stream failed: timeout: no recent network activity`). На телефоне это «подключился, полистал телеграм, через минуту отвалилось». В переводчик добавлен `finalmask.quicParams {keepAlivePeriod: 10, maxIdleTimeout: 60}` — через него проходит и v1, и v2 на всех платформах; obfs-маска (`finalmask.udp`) сохраняется, перевод идемпотентен.
+- проверено: `tests/hysteria2_keepalive_test.cpp` — 10/10 ok (плейн + obfs + идемпотентность + чужой outbound); живой прогон сгенерированного конфига настоящим Xray 26.11.9 против локального hysteria2: плейн 5 мин простоя — 0 разрывов, obfs 100 с — 0 разрывов; без правки тот же конфиг рвался на 31-й секунде
+- сборка: macOS arm64 `deploy/build-macos-local-arm64` собрана 19.12 22:46, версия 4.8.14.235 (версию бампал не я — в дереве лежит чужая правка под .235, взял как есть); в бинаре `keepAlivePeriod`/`quicParams` присутствуют (UTF-16, поэтому `strings` их не видит)
+- **iOS/Android/Windows/Linux не собраны; не выкачено**
+
 ### glm-5.3-flash · спиннер импорта + пинг одиночного адреса + device-id переживает reinstall
 - время: 06.12 03:27 МСК (обновлено 05:10)
 - ветка: `dev` (общее дерево)

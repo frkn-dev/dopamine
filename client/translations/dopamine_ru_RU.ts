@@ -76,7 +76,12 @@
 <context>
     <name>ApiConfigsController</name>
     <message>
-        <location filename="../ui/controllers/api/apiConfigsController.cpp" line="+1190"/>
+        <location filename="../ui/controllers/api/apiConfigsController.cpp" line="+1095"/>
+        <source>Join me on FRKN — we both get 5 GB of Super Duper: %1</source>
+        <translation>Присоединяйся к FRKN — мы оба получим 5 ГБ Super Duper: %1</translation>
+    </message>
+    <message>
+        <location line="+201"/>
         <location line="+236"/>
         <location line="+25"/>
         <location line="+430"/>
@@ -364,7 +369,7 @@ for the best server...</source>
     <message>
         <location line="+1"/>
         <source>Send failed: %1</source>
-        <translation type="unfinished">Не удалось отправить: %1</translation>
+        <translation>Не удалось отправить: %1</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -1813,37 +1818,37 @@ The test runs with the VPN off: through a tunnel every number would describe the
     <message>
         <location line="+47"/>
         <source>4K multi</source>
-        <translation type="unfinished">4K ×N</translation>
+        <translation>4K мульти</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Good 4K</source>
-        <translation type="unfinished">4K норм</translation>
+        <translation>Хорошо для 4K</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Good HD</source>
-        <translation type="unfinished">HD норм</translation>
+        <translation>Хорошо для HD</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Calls</source>
-        <translation type="unfinished">Звонки</translation>
+        <translation>Звонки</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Web</source>
-        <translation type="unfinished">Веб</translation>
+        <translation>Веб</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Weak</source>
-        <translation type="unfinished">Слабо</translation>
+        <translation>Слабо</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>lag</source>
-        <translation type="unfinished">лаг</translation>
+        <translation>задержки</translation>
     </message>
     <message>
         <source>What this is
@@ -2279,7 +2284,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Настройки</translation>
     </message>
     <message>
-        <location line="+96"/>
+        <location line="+97"/>
         <source>Support</source>
         <translation>Поддержка</translation>
     </message>
@@ -2287,6 +2292,11 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <location line="+26"/>
         <source>Subscription</source>
         <translation>Подписка</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Invite a friend</source>
+        <translation>Пригласить друга</translation>
     </message>
     <message>
         <location line="+24"/>
@@ -2303,12 +2313,12 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="vanished">Список соединений</translation>
     </message>
     <message>
-        <location line="-52"/>
+        <location line="-65"/>
         <source>Connection</source>
         <translation>Соединение</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+39"/>
         <source>Application</source>
         <translation>Приложение</translation>
     </message>
@@ -2379,12 +2389,12 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="obsolete">Невозможно сбросить настройки во время активного соединения</translation>
     </message>
     <message>
-        <location line="-143"/>
+        <location line="-157"/>
         <source>Close application</source>
         <translation>Закрыть приложение</translation>
     </message>
     <message>
-        <location line="+47"/>
+        <location line="+48"/>
         <source>Split tunneling</source>
         <translation>Раздельное туннелирование</translation>
     </message>
@@ -4431,6 +4441,70 @@ The test measures from your device, with the VPN off - through a tunnel every nu
     </message>
 </context>
 <context>
+    <name>PageSettingsReferral</name>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsReferral.qml" line="+58"/>
+        <source>Invite a friend</source>
+        <translation>Пригласить друга</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Your friend pays for any subscription through your link — you both get 5 GB of Super Duper. There is no limit on how many friends.</source>
+        <translation>Друг оплачивает любую подписку по твоей ссылке — вы оба получаете по 5 ГБ Super Duper. Количество друзей не ограничено.</translation>
+    </message>
+    <message>
+        <location line="+36"/>
+        <source>Point a phone camera at the code — checkout opens with your code already applied</source>
+        <translation>Наведи камеру телефона на код — оплата откроется с уже подставленным кодом</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Paid through your link: %1 · credited: %2 GB</source>
+        <translation>Оплатили по твоей ссылке: %1 · начислено: %2 ГБ</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Add a subscription first — only a paid subscription can invite.</source>
+        <translation>Сначала оформи подписку — приглашать может только оплаченная.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>You cannot invite yet: a trial earns no bonuses. Buy any subscription and the link starts working.</source>
+        <translation>Пока приглашать нельзя: на триале бонусы не начисляются. Купи любую подписку — и ссылка заработает.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Your referral code</source>
+        <translation>Твой реферальный код</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <location line="+23"/>
+        <source>Copied</source>
+        <translation>Скопировано</translation>
+    </message>
+    <message>
+        <location line="-13"/>
+        <source>Your link</source>
+        <translation>Твоя ссылка</translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <source>Share with a friend</source>
+        <translation>Поделиться с другом</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Link copied</source>
+        <translation>Ссылка скопирована</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>One bonus per friend, after their first payment. Gigabytes are added to Super Duper and spent like ordinary traffic.</source>
+        <translation>Один бонус за друга — после его первой оплаты. Гигабайты добавляются к Super Duper и тратятся как обычный трафик.</translation>
+    </message>
+</context>
+<context>
     <name>PageSettingsRuAppsHelp</name>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsRuAppsHelp.qml" line="+34"/>
@@ -5206,7 +5280,7 @@ Can&apos;t be disabled for current server</source>
     <message>
         <location line="+24"/>
         <source>Continue</source>
-        <translation type="unfinished">Продолжить</translation>
+        <translation>Продолжить</translation>
     </message>
     <message>
         <location line="+25"/>
@@ -5226,7 +5300,7 @@ Can&apos;t be disabled for current server</source>
     <message>
         <location line="+29"/>
         <source>Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard config</source>
-        <translation type="unfinished">Не удалось распознать ввод — вставьте ключ активации, frkn:// ссылку, UUID подписки, vless:// конфигурацию или конфиг WireGuard</translation>
+        <translation>Не распознано — вставьте ключ активации, ссылку frkn://, UUID подписки, конфигурацию vless:// или конфиг WireGuard</translation>
     </message>
 </context>
 <context>
@@ -5386,6 +5460,15 @@ Can&apos;t be disabled for current server</source>
         <location line="+16"/>
         <source>Restore from backup</source>
         <translation>Восстановить из резервной копии</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+18"/>
+        <location line="+19"/>
+        <location line="+15"/>
+        <location line="+14"/>
+        <source></source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="-62"/>
@@ -6764,6 +6847,11 @@ While it offers a blend of security, stability, and speed, it&apos;s essential t
         <translation>DNS</translation>
     </message>
     <message>
+        <location line="+26"/>
+        <source></source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location line="+7"/>
         <source>WireGuard is a modern, streamlined VPN protocol offering stable connectivity and excellent performance across all devices. It uses fixed encryption settings, delivering lower latency and higher data transfer speeds compared to older VPN protocols. However, WireGuard is easily identifiable by DPI systems due to its distinctive packet signatures, making it susceptible to blocking.
 
@@ -7661,12 +7749,12 @@ This means that AmneziaWG keeps the fast performance of the original while addin
     <message>
         <location filename="../containers/containers_defs.cpp" line="+105"/>
         <source>Automatic</source>
-        <translation type="unfinished">Автоматическая</translation>
+        <translation>Автоматически</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>AmneziaWG protocol will be installed. It provides high connection speed and ensures stable operation even in the most challenging network conditions.</source>
-        <translation type="unfinished">Будет установлен протокол AmneziaWG. Обеспечивает высокую скорость подключения и стабильную работу даже в самых сложных сетевых условиях.</translation>
+        <translation>Будет установлен протокол AmneziaWG. Он обеспечивает высокую скорость соединения и стабильную работу даже в самых сложных сетевых условиях.</translation>
     </message>
 </context>
 <context>

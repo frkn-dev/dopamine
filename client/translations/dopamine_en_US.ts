@@ -76,7 +76,12 @@
 <context>
     <name>ApiConfigsController</name>
     <message>
-        <location filename="../ui/controllers/api/apiConfigsController.cpp" line="+1190"/>
+        <location filename="../ui/controllers/api/apiConfigsController.cpp" line="+1095"/>
+        <source>Join me on FRKN — we both get 5 GB of Super Duper: %1</source>
+        <translation>Join me on FRKN — we both get 5 GB of Super Duper: %1</translation>
+    </message>
+    <message>
+        <location line="+201"/>
         <location line="+236"/>
         <location line="+25"/>
         <location line="+430"/>
@@ -350,7 +355,7 @@ the best server…</translation>
     <message>
         <location line="+1"/>
         <source>Send failed: %1</source>
-        <translation type="unfinished">Send failed: %1</translation>
+        <translation>Send failed: %1</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -2057,7 +2062,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Settings</translation>
     </message>
     <message>
-        <location line="+96"/>
+        <location line="+97"/>
         <source>Support</source>
         <translation>Support</translation>
     </message>
@@ -2065,6 +2070,11 @@ Already installed containers were found on the server. All installed containers 
         <location line="+26"/>
         <source>Subscription</source>
         <translation>Subscription</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Invite a friend</source>
+        <translation>Invite a friend</translation>
     </message>
     <message>
         <location line="+24"/>
@@ -2081,12 +2091,12 @@ Already installed containers were found on the server. All installed containers 
         <translation type="vanished">Connections List</translation>
     </message>
     <message>
-        <location line="-52"/>
+        <location line="-65"/>
         <source>Connection</source>
         <translation>Connection</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+39"/>
         <source>Application</source>
         <translation>Application</translation>
     </message>
@@ -2113,12 +2123,12 @@ Already installed containers were found on the server. All installed containers 
         <translation>Dev console</translation>
     </message>
     <message>
-        <location line="-143"/>
+        <location line="-157"/>
         <source>Close application</source>
         <translation>Close application</translation>
     </message>
     <message>
-        <location line="+47"/>
+        <location line="+48"/>
         <source>Split tunneling</source>
         <translation>Split tunneling</translation>
     </message>
@@ -4093,6 +4103,70 @@ Already installed containers were found on the server. All installed containers 
     </message>
 </context>
 <context>
+    <name>PageSettingsReferral</name>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsReferral.qml" line="+58"/>
+        <source>Invite a friend</source>
+        <translation>Invite a friend</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Your friend pays for any subscription through your link — you both get 5 GB of Super Duper. There is no limit on how many friends.</source>
+        <translation>Your friend pays for any subscription through your link — you both get 5 GB of Super Duper. There is no limit on how many friends.</translation>
+    </message>
+    <message>
+        <location line="+36"/>
+        <source>Point a phone camera at the code — checkout opens with your code already applied</source>
+        <translation>Point a phone camera at the code — checkout opens with your code already applied</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Paid through your link: %1 · credited: %2 GB</source>
+        <translation>Paid through your link: %1 · credited: %2 GB</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Add a subscription first — only a paid subscription can invite.</source>
+        <translation>Add a subscription first — only a paid subscription can invite.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>You cannot invite yet: a trial earns no bonuses. Buy any subscription and the link starts working.</source>
+        <translation>You cannot invite yet: a trial earns no bonuses. Buy any subscription and the link starts working.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Your referral code</source>
+        <translation>Your referral code</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <location line="+23"/>
+        <source>Copied</source>
+        <translation>Copied</translation>
+    </message>
+    <message>
+        <location line="-13"/>
+        <source>Your link</source>
+        <translation>Your link</translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <source>Share with a friend</source>
+        <translation>Share with a friend</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Link copied</source>
+        <translation>Link copied</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>One bonus per friend, after their first payment. Gigabytes are added to Super Duper and spent like ordinary traffic.</source>
+        <translation>One bonus per friend, after their first payment. Gigabytes are added to Super Duper and spent like ordinary traffic.</translation>
+    </message>
+</context>
+<context>
     <name>PageSettingsRuAppsHelp</name>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsRuAppsHelp.qml" line="+34"/>
@@ -4850,7 +4924,7 @@ Can&apos;t be disabled for current server</translation>
     <message>
         <location line="+24"/>
         <source>Continue</source>
-        <translation type="unfinished">Continue</translation>
+        <translation>Continue</translation>
     </message>
     <message>
         <location line="+25"/>
@@ -4870,7 +4944,7 @@ Can&apos;t be disabled for current server</translation>
     <message>
         <location line="+29"/>
         <source>Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard config</source>
-        <translation type="unfinished">Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard config</translation>
+        <translation>Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard config</translation>
     </message>
 </context>
 <context>
@@ -5023,6 +5097,15 @@ Can&apos;t be disabled for current server</translation>
         <location line="+16"/>
         <source>Restore from backup</source>
         <translation>Restore from backup</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+18"/>
+        <location line="+19"/>
+        <location line="+15"/>
+        <location line="+14"/>
+        <source></source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="-62"/>
@@ -6390,7 +6473,12 @@ Can&apos;t be disabled for current server</translation>
         <translation>SFTP file sharing service</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+25"/>
+        <source></source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>WireGuard is a modern, streamlined VPN protocol offering stable connectivity and excellent performance across all devices. It uses fixed encryption settings, delivering lower latency and higher data transfer speeds compared to older VPN protocols. However, WireGuard is easily identifiable by DPI systems due to its distinctive packet signatures, making it susceptible to blocking.
 
 Features:
@@ -6519,7 +6607,7 @@ Features:
 * Operates over UDP protocol</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+26"/>
         <source>AmneziaWG is a modern VPN protocol based on WireGuard, combining simplified architecture with high performance across all devices. It addresses WireGuard&apos;s main vulnerability (easy detection by DPI systems) through advanced obfuscation techniques, making VPN traffic indistinguishable from regular internet traffic.
 
 AmneziaWG is an excellent choice for those seeking a fast, stealthy VPN connection.
@@ -7161,12 +7249,12 @@ For more detailed information, you can
     <message>
         <location filename="../containers/containers_defs.cpp" line="+109"/>
         <source>Automatic</source>
-        <translation type="unfinished">Automatic</translation>
+        <translation>Automatic</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>AmneziaWG protocol will be installed. It provides high connection speed and ensures stable operation even in the most challenging network conditions.</source>
-        <translation type="unfinished">AmneziaWG protocol will be installed. It provides high connection speed and ensures stable operation even in the most challenging network conditions.</translation>
+        <translation>AmneziaWG protocol will be installed. It provides high connection speed and ensures stable operation even in the most challenging network conditions.</translation>
     </message>
 </context>
 <context>

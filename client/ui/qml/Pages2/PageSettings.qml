@@ -109,6 +109,7 @@ PageType {
 
     property list<QtObject> settingsEntries: [
         subscriptions,
+        referral,
         application,
         connection,
         howItWorks,
@@ -166,6 +167,19 @@ PageType {
         property bool isVisible: true
         readonly property var clickedHandler: function() {
             PageController.goToPage(PageEnum.PageSettingsSubscriptions)
+        }
+    }
+
+    QtObject {
+        id: referral
+
+        // Invite screen: code, link and QR in one place. Sits next to the other
+        // subscription entries because it is about the account, not the tunnel.
+        property string title: qsTr("Invite a friend")
+        readonly property string leftImagePath: "qrc:/images/controls/share-2.svg"
+        property bool isVisible: true
+        readonly property var clickedHandler: function() {
+            PageController.goToPage(PageEnum.PageSettingsReferral)
         }
     }
 

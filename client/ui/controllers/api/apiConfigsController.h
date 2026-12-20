@@ -40,6 +40,20 @@ public:
     Q_PROPERTY(int selectedPlanIndex READ selectedPlanIndex WRITE setSelectedPlanIndex NOTIFY selectedPlanIndexChanged)
     Q_PROPERTY(QString shortCode READ getShortCode NOTIFY shortCodeChanged)
 
+    // Referral invite: the code is the last 12 chars of the subscription id, so
+    // the cabinet and this screen always agree. Status comes from the public
+    // /v1/referral/status read, which also says whether this subscription may
+    // invite at all (a trial earns nothing, a paid one always may).
+    Q_PROPERTY(QString referralCode READ getReferralCode NOTIFY referralChanged)
+    Q_PROPERTY(QString referralLink READ getReferralLink NOTIFY referralChanged)
+    Q_PROPERTY(QString referralQrImage READ getReferralQrImage NOTIFY referralChanged)
+    Q_PROPERTY(int referralInvited READ getReferralInvited NOTIFY referralChanged)
+    Q_PROPERTY(int referralGrantedGib READ getReferralGrantedGib NOTIFY referralChanged)
+    Q_PROPERTY(bool referralEligible READ getReferralEligible NOTIFY referralChanged)
+    Q_PROPERTY(QString referralReason READ getReferralReason NOTIFY referralChanged)
+    Q_PROPERTY(bool referralLoading READ getReferralLoading NOTIFY referralChanged)
+
+
 
     // Occupancy of the pool behind a row (POST /v1/nodes/load): utilisation and
     // live peers per endpoint address. Cached for 60 s and never blocks the
@@ -64,6 +78,25 @@ public slots:
     Q_INVOKABLE void fetchShortCode();
     Q_INVOKABLE void copyShortCodeToClipboard();
     QString getShortCode() const { return m_shortCode; }
+
+    // Referral invite screen (Settings → Invite a friend). fetchReferralStatus
+    // asks the backend what this subscription has earned so far and whether it
+    // may invite; the code and link are derived locally so the screen paints
+    // even with no network. Sharing goes through the platform sheet.
+    Q_INVOKABLE void fetchReferralStatus();
+    Q_INVOKABLE void shareReferralLink();
+    Q_INVOKABLE void copyReferralLink();
+    Q_INVOKABLE void copyReferralCode();
+
+    QString getReferralCode() const { return m_referralCode; }
+    QString getReferralLink() const { return m_referralLink; }
+    QString getReferralQrImage() const { return m_referralQrImage; }
+    int getReferralInvited() const { return m_referralInvited; }
+    int getReferralGrantedGib() const { return m_referralGrantedGib; }
+    bool getReferralEligible() const { return m_referralEligible; }
+    QString getReferralReason() const { return m_referralReason; }
+    bool getReferralLoading() const { return m_referralLoading; }
+
 
     bool fillAvailableServices();
     bool importService();
@@ -180,6 +213,10 @@ signals:
     void sharedConnectionImported(const QString &message, int serverIndex);
     void connectionShareCreated(const QString &shareUrl, const QString &shareToken);
     void sharesListed(const QJsonArray &shares);
+
+    // every referral property above rides this one signal: the invite screen
+    // reads them together and never needs a partial update
+    void referralChanged();
     void shareRevoked(const QString &shareToken);
 
     void vpnKeyExportReady();
@@ -265,6 +302,18 @@ private:
     void finalizeSubscriptionConfigs();
 
     QList<QString> m_qrCodes;
+
+    // Referral invite state. Code and link are derived from the subscription id
+    // in fetchReferralStatus, so they exist offline; invited/granted/eligible
+    // only ever come from the backend.
+    QString m_referralCode;
+    QString m_referralLink;
+    QString m_referralQrImage;
+    int m_referralInvited = 0;
+    int m_referralGrantedGib = 0;
+    bool m_referralEligible = false;
+    QString m_referralReason;
+    bool m_referralLoading = false;
     QString m_vpnKey;
     QString m_shortCode;
 

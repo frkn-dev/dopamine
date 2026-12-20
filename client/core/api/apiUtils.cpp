@@ -284,6 +284,21 @@ QJsonObject apiUtils::translateLegacyHysteria2Outbound(const QJsonObject &outbou
     streamSettings[QStringLiteral("network")] = QStringLiteral("hysteria");
     streamSettings[QStringLiteral("tlsSettings")] = tlsSettings;
     streamSettings[QStringLiteral("hysteriaSettings")] = hysteriaSettings;
+    // QUIC keepalive. The hysteria transport of xray leaves KeepAlivePeriod
+    // unset (transport/internet/hysteria/dialer.go keeps the 10s default
+    // commented out), and quic-go then falls back to MaxIdleTimeout = 30s: an
+    // idle connection is closed by the SERVER ("accepting stream failed:
+    // timeout: no recent network activity") and the app has to redial. On a
+    // phone that reads as "connects, then drops every minute while I read
+    // Telegram". The official hysteria client pings every 10s, which is why it
+    // never shows this; we pin the same shape here. Both values are validated
+    // by xray (keepAlivePeriod 2..60, maxIdleTimeout 4..120).
+    QJsonObject quicParams;
+    quicParams[QStringLiteral("keepAlivePeriod")] = 10;
+    quicParams[QStringLiteral("maxIdleTimeout")] = 60;
+    QJsonObject finalMask = streamSettings.value(QStringLiteral("finalmask")).toObject();
+    finalMask[QStringLiteral("quicParams")] = quicParams;
+    streamSettings[QStringLiteral("finalmask")] = finalMask;
 
     QJsonObject settings;
     settings[QStringLiteral("version")] = 2;

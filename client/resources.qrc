@@ -145,6 +145,7 @@
         <file>ui/qml/Pages2/PageDevMenu.qml</file>
         <file>ui/qml/Pages2/PageHome.qml</file>
         <file>ui/qml/Pages2/PageHowItWorks.qml</file>
+        <file>ui/qml/Pages2/PageSettingsReferral.qml</file>
         <file>ui/qml/Pages2/PageSettings.qml</file>
         <file>ui/qml/Pages2/PageSettingsAbout.qml</file>
         <file>ui/qml/Pages2/PageSettingsApiServerInfo.qml</file>

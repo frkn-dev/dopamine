@@ -64,7 +64,10 @@ namespace PageLoader
         PageSettingsSubscriptions,
 
         // Settings → How it works (appended: existing values stay stable)
-        PageHowItWorks
+        PageHowItWorks,
+
+        // Settings → Invite a friend (appended: existing values stay stable)
+        PageSettingsReferral
     };
     Q_ENUM_NS(PageEnum)
 

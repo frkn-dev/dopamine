@@ -26,6 +26,10 @@
 #include <QRegularExpression>
 #include <QSet>
 #include <QTimer>
+#include <QDir>
+#include <QFile>
+#include <QJsonDocument>
+#include <QJsonObject>
 
 #include "platforms/ios/ios_controller.h"
 
@@ -1006,6 +1010,108 @@ void ApiConfigsController::copyShortCodeToClipboard()
 {
     auto clipboard = amnApp->getClipboard();
     clipboard->setText(m_shortCode);
+}
+
+void ApiConfigsController::fetchReferralStatus()
+{
+    const QString subscriptionId = resolveSubscriptionId();
+    if (subscriptionId.isEmpty()) {
+        if (m_referralCode.isEmpty()) {
+            m_referralReason = QStringLiteral("no_subscription");
+            emit referralChanged();
+        }
+        return;
+    }
+
+    // The code is the last 12 chars of the id — the same rule the cabinet uses,
+    // so a link copied in the app and one copied on the site are identical.
+    // Deriving it locally keeps the screen usable with no network.
+    const QString code = subscriptionId.right(12);
+    const QString link = QStringLiteral("https://frkn.org/pay?ref=") + code;
+    if (code != m_referralCode || link != m_referralLink) {
+        m_referralCode = code;
+        m_referralLink = link;
+        // One QR for a short URL: the series helper exists for multi-frame vpn://
+        // keys, which a 40-char link never needs.
+        m_referralQrImage = qrCodeUtils::generateQrCodeImageSeries(link.toUtf8()).value(0);
+        emit referralChanged();
+    }
+
+    m_referralLoading = true;
+    emit referralChanged();
+
+    QNetworkRequest request;
+    request.setUrl(QUrl(QStringLiteral("https://api.frkn.org/v1/referral/status?subscription_id=") + subscriptionId));
+    request.setRawHeader("Accept", "application/json");
+    request.setTransferTimeout(10000);
+
+    QNetworkReply *reply = amnApp->networkManager()->get(request);
+    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
+        reply->deleteLater();
+        m_referralLoading = false;
+
+        if (reply->error() != QNetworkReply::NoError) {
+            qWarning() << "[FRKN] referral status fetch failed:" << reply->errorString();
+            emit referralChanged();
+            return;
+        }
+
+        const QJsonObject body = QJsonDocument::fromJson(reply->readAll()).object();
+        // The api wraps payloads in `response`; accept both shapes.
+        const QJsonObject data = body.value(QStringLiteral("response")).toObject().isEmpty()
+                ? body
+                : body.value(QStringLiteral("response")).toObject();
+
+        m_referralInvited = data.value(QStringLiteral("invited")).toInt();
+        const qint64 grantedBytes = static_cast<qint64>(data.value(QStringLiteral("granted_bytes")).toDouble());
+        m_referralGrantedGib = static_cast<int>(grantedBytes / (1024LL * 1024LL * 1024LL));
+        // Absent field means the api could not judge: do not block the screen
+        // on a guess, only on an explicit "no".
+        m_referralEligible = data.value(QStringLiteral("eligible")).toBool(true);
+        m_referralReason = data.value(QStringLiteral("reason")).toString();
+
+        emit referralChanged();
+    });
+}
+
+void ApiConfigsController::copyReferralLink()
+{
+    auto clipboard = amnApp->getClipboard();
+    clipboard->setText(m_referralLink);
+}
+
+void ApiConfigsController::copyReferralCode()
+{
+    auto clipboard = amnApp->getClipboard();
+    clipboard->setText(m_referralCode);
+}
+
+void ApiConfigsController::shareReferralLink()
+{
+    if (m_referralLink.isEmpty()) {
+        return;
+    }
+
+    const QString message = tr("Join me on FRKN — we both get 5 GB of Super Duper: %1").arg(m_referralLink);
+
+#if defined(Q_OS_IOS)
+    // iOS has the system share sheet already wired (IosController::shareText).
+    // It takes file URLs, so hand it a text file: the sheet then offers
+    // WhatsApp/Telegram/Mail with our message prefilled.
+    const QString tempPath = QDir::tempPath() + QStringLiteral("/frkn-invite.txt");
+    QFile file(tempPath);
+    if (file.open(QIODevice::WriteOnly)) {
+        file.write(message.toUtf8());
+        file.close();
+        IosController::Instance()->shareText({ QUrl::fromLocalFile(tempPath).toString() });
+        return;
+    }
+#endif
+
+    // Android has no text-share bridge in this client and the desktop has no
+    // share sheet at all: copy instead, which every platform does have.
+    copyReferralLink();
+    emit referralChanged();
 }
 
 bool ApiConfigsController::fillAvailableServices()
