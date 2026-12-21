@@ -21,6 +21,13 @@
 
 ## Активные
 
+### hermes · 4.8.14.237 AAB для Google Play
+- время: 21.12 07:10 МСК
+- ветка: `dev` (общее дерево), без правок кода
+- что: сборка AAB (arm64-v8a + armeabi-v7a) из 4.8.14.237 (versionCode 2210) для заливки в Play (там 4.8.14.59 от 25.09)
+- файлы: `deploy/build/**` (билд-дерево), артефакт `deploy/build/client/android-build/build/outputs/bundle/release/FRKN-release.aab`
+- закончу: когда AAB собран и передан на заливку
+
 ### glm-5.3-flash · спиннер импорта + пинг одиночного адреса + device-id переживает reinstall
 - время: 06.12 03:27 МСК (обновлено 05:10)
 - ветка: `dev` (общее дерево)
@@ -54,6 +61,15 @@
 ---
 
 ## История
+
+### hermes · release 4.8.14.238 — выкачено 21.12 21:46
+- версия: 4.8.14.238, коммит `4760d65a` (+ `ba2b47c1` метаданные lupdate)
+- что в релизе: пилюля версии AmneziaWG на v2-карточках — `AWG 3.1` / `AWG 3.0` / `AWG 2.0` слева от `Premium` / `Super Duper`. Версия выводится из профиля обфускации карточки (`nodes[].obfuscation`): 3.1 — `random_trailers`/`disable_cookies`, 3.0 — `header_protection_key` и тайминги, 2.0 — только базовые `jc..i5`. Только v2: значение берётся из `peerNodes`, у v1-строк их нет.
+- тесты: `tests/awg_version_test.cpp` 17/17 (профили из реальных `inbounds.awg_obfuscation`: 3.1 — 115, 2.0 — 55, 3.0 — 1); сломанный детект 3.1 валит 4 из 17. `qmllint` чисто, `servers_list_groups_test.js` 7/7.
+- артефакты: Android arm64 67 523 319 (`c3424090…`) + v7a 63 433 979 (`fa375344…`), macOS arm64 102 025 740 + intel 102 157 914 (подписаны, нотаризованы, stapled), Linux `.bin` 112 180 325, Windows MSI 110 442 814 (`07d239e4…`, **не подписан**)
+- iOS: 4.8.14(238) на iPhone `0B7AFF04-…`; TestFlight Delivery `7f5623f9-8e79-4b71-a318-b51d258c724f`
+- сайт: `frkn.app` и `frkn.app/en` → бейдж v4.8.14.238, все 6 ссылок 200 + Content-Length совпадает; бэкап `/root/frkn-prod-backups/20261221-2146-site-4.8.14.237`; страницы собирались от живых (`curl frkn.app`), коммит в `frkn.org` `9fa9d6a`
+- грабли: `xcodebuild -exportArchive` падает `Copy failed` при `uploadSymbols=true` (openrsync macOS 15.7) — экспортировать с `build-ios-upload/exportOptionsExport.plist` (`uploadSymbols=false`); intel-сборка один раз упала на `The timestamp service is not available` (codesign), повтор прошёл
 
 ### hermes · release 4.8.14.237 — выкачено 20.12 23:30
 - версия: 4.8.14.237, коммит `9970a5fb`
