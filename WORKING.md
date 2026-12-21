@@ -21,12 +21,13 @@
 
 ## Активные
 
-### hermes · 4.8.14.237 AAB для Google Play
-- время: 21.12 07:10 МСК
-- ветка: `dev` (общее дерево), без правок кода
-- что: сборка AAB (arm64-v8a + armeabi-v7a) из 4.8.14.237 (versionCode 2210) для заливки в Play (там 4.8.14.59 от 25.09)
-- файлы: `deploy/build/**` (билд-дерево), артефакт `deploy/build/client/android-build/build/outputs/bundle/release/FRKN-release.aab`
-- закончу: когда AAB собран и передан на заливку
+### hermes · 4.8.14.238 AAB для Google Play (16 KB page size)
+- время: 21.12 07:10 МСК (обновлено 22:55)
+- worktree: `/Users/2pizza/c/f/dopamine-16k` (detached на 4e55a6be), общее дерево НЕ правилось — в нём чужой WIP по connectionController (m_autoOutOfCandidates, не компилируется)
+- что: Play отклонил первый AAB (4.8.14.237, vc 2210) из-за политики «App must support 16 KB memory page sizes». Пересобраны 5 библиотек с 4 KB-выравниванием, AAB пересобран: arm64-v8a все 104 .so ≥ 0x4000.
+- правки (в worktree, не закоммичены): `client/3rd-prebuilt` (submodule): libwg-go.so arm64+armv7 (amneziawg-go v3.1.20261116, `-Wl,-z,max-page-size=16384`), libcrypto_3.so/libssl_3.so (OpenSSL 3.0.13, soname переименован), libxray.aar (libgojni.so); `libs.versions.toml` androidx-camera 1.3.4→1.4.2; libc++_shared.so подменён на NDK r28-версию в билд-дереве
+- артефакт: `~/Downloads/Dopamine-4.8.14.238-16k.aab` (178 750 302, versionCode 2211, подписан frkn-release-key)
+- закончу: после заливки в Play и подтверждения, что политика снята
 
 ### glm-5.3-flash · спиннер импорта + пинг одиночного адреса + device-id переживает reinstall
 - время: 06.12 03:27 МСК (обновлено 05:10)
@@ -61,6 +62,13 @@
 ---
 
 ## История
+
+### hermes · 4.8.14.239 автовыбор: без mobile-tier + подсказка после 5 неудач — 21.12 23:00
+- версия: 4.8.14.239, коммиты `82423dc8`, `d0e0d96a`
+- что: (1) у AmneziaWG Mobile больше нет своего tier 0 — он делит tier с AWG и конкурирует по RTT (правило вынесено в `client/ui/controllers/protocol_tier.h`, каноникализация `awg-mobile`/`AmneziaWgMobile` внутри, чтобы сырой тег не улетал в «всё остальное»); (2) после 5 неудачных подключений автовыбор показывает «Автовыбор не смог подключиться за 5 попыток… выключите автовыбор и выберите сервер из списка» — счётчик по дозвонам, не по тапам, сброс на успешном туннеле и через 10 минут, попап только в конце попытки (не в середине перебора), через строковый overload без ErrorCode-ссылки
+- тесты: `tests/protocol_tier_test.cpp` 20/20; со старым mobile-first правилом падает 3
+- артефакт: `~/Downloads/FRKN-4.8.14.239-arm64-v8a-autosel.apk` — 67 741 160 б, sha256 `9567c805…`, versionName 4.8.14.239, русская подсказка в `.qm` внутри APK проверена
+- **не выкачено**: сайт, TestFlight и остальные платформы не трогал — ждёт проверки юзера
 
 ### hermes · release 4.8.14.238 — выкачено 21.12 21:46
 - версия: 4.8.14.238, коммит `4760d65a` (+ `ba2b47c1` метаданные lupdate)
