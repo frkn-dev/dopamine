@@ -9,6 +9,7 @@
 #include "core/networkUtilities.h"
 #include "node_endpoints.h"
 #include "manual_import.h"
+#include "awg_version.h"
 #include "core/peerConfigBuilder.h"
 
 #if defined(Q_OS_IOS) || defined(MACOS_NE)
@@ -2253,6 +2254,17 @@ QVariantMap ServersModel::getServerDisplayData(const int serverIndex) const
     }
     const QString cardId = server.value(QStringLiteral("peerCardId")).toString();
 
+    // Which AmneziaWG the card runs (3.1 / 3.0 / 2.0) — the badge next to
+    // "Premium"/"Super Duper". A v2 card carries the node's obfuscation profile
+    // in `peerNodes`, and the keys present in it are the only statement of the
+    // kernel module version (see awg_version.h). Only AWG rows get one: a pool
+    // serving hysteria2 or plain WireGuard has no AWG profile to show, and a v1
+    // row has no `peerNodes` at all — its badge is intentionally not derived.
+    QString awgVersion;
+    if (!cardId.isEmpty() && protocol == QLatin1String("awg")) {
+        awgVersion = awg_version::ofNodes(server.value(QStringLiteral("peerNodes")).toArray());
+    }
+
     const QString name = data(serverIndex, NameRole).toString();
     return {
         { QStringLiteral("sourceIndex"), serverIndex },
@@ -2275,6 +2287,7 @@ QVariantMap ServersModel::getServerDisplayData(const int serverIndex) const
         // legacy v1 groups. v1 config rows carry neither and never merge.
         { QStringLiteral("isPeerPool"), !cardId.isEmpty() },
         { QStringLiteral("peerCardId"), cardId },
+        { QStringLiteral("awgVersion"), awgVersion },
         // Subscription of the pool, so the list can tell which subscription a
         // pooled row belongs to without parsing auth_data. Rows written before
         // `peerSubscriptionId` existed fall back to `subscriptionId` (both are

@@ -114,6 +114,17 @@ ListViewType {
         return ""
     }
 
+    // Version pill of an AWG pool ("AWG 3.1"). The value is derived in C++ from
+    // the card's obfuscation profile (client/ui/models/awg_version.h) and is
+    // only present on v2 AWG rows; an empty string hides the pill.
+    function awgVersionLabel(variant) {
+        if (!variant) {
+            return ""
+        }
+        const version = ("" + (variant.awgVersion || "")).trim()
+        return version === "" ? "" : "AWG " + version
+    }
+
     function tapServerRow(sourceIndex) {
         SettingsController.autoServerSelection = false
         const previousRow = root.selectedIndex
@@ -832,6 +843,36 @@ ListViewType {
 
                                 Item {
                                     Layout.fillWidth: true
+                                }
+
+                                // AWG kernel version of the card ("AWG 3.1"),
+                                // read off its obfuscation profile. Same quiet
+                                // pill as the pool kind beside it, and only on
+                                // AWG rows: the C++ side sends an empty string
+                                // everywhere else, which hides it.
+                                Rectangle {
+                                    id: awgVersionBadge
+
+                                    Layout.alignment: Qt.AlignVCenter
+
+                                    visible: root.awgVersionLabel(variant) !== ""
+                                    implicitWidth: awgVersionBadgeLabel.implicitWidth + 14
+                                    implicitHeight: 20
+                                    radius: 6
+
+                                    color: "transparent"
+                                    border.width: 1
+                                    border.color: DopamineStyle.color.slateGray
+
+                                    CaptionTextType {
+                                        id: awgVersionBadgeLabel
+
+                                        anchors.centerIn: parent
+
+                                        text: root.awgVersionLabel(variant)
+                                        color: DopamineStyle.color.mutedGray
+                                        font.pixelSize: 11
+                                    }
                                 }
 
                                 Rectangle {
