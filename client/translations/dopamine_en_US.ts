@@ -6949,7 +6949,7 @@ For more detailed information, you can
 <context>
     <name>ServersListView</name>
     <message>
-        <location filename="../ui/qml/Components/ServersListView.qml" line="+265"/>
+        <location filename="../ui/qml/Components/ServersListView.qml" line="+276"/>
         <source>All</source>
         <translation>All</translation>
     </message>
@@ -6958,7 +6958,7 @@ For more detailed information, you can
         <translation type="vanished">Disconnect to switch the protocol</translation>
     </message>
     <message>
-        <location line="-170"/>
+        <location line="-181"/>
         <location line="+11"/>
         <source>Super Duper</source>
         <translation>Super Duper</translation>
@@ -6970,7 +6970,7 @@ For more detailed information, you can
         <translation>Selfhosted</translation>
     </message>
     <message>
-        <location line="+95"/>
+        <location line="+106"/>
         <source>Subscription</source>
         <translation>Subscription</translation>
     </message>
@@ -6987,7 +6987,7 @@ For more detailed information, you can
         <translation type="vanished">Reverse</translation>
     </message>
     <message>
-        <location line="-109"/>
+        <location line="-120"/>
         <location line="+11"/>
         <source>Premium</source>
         <translation>Premium</translation>
@@ -6997,7 +6997,7 @@ For more detailed information, you can
         <translation type="vanished">Private</translation>
     </message>
     <message>
-        <location line="+544"/>
+        <location line="+555"/>
         <source>Delete %1?</source>
         <translation>Delete %1?</translation>
     </message>
@@ -7017,12 +7017,12 @@ For more detailed information, you can
         <translation>Cancel</translation>
     </message>
     <message>
-        <location line="+273"/>
+        <location line="+303"/>
         <source>offline</source>
         <translation>offline</translation>
     </message>
     <message>
-        <location line="-243"/>
+        <location line="-273"/>
         <source>Auto-select</source>
         <translation>Auto-select</translation>
     </message>

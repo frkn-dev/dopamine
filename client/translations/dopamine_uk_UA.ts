@@ -7241,7 +7241,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
 <context>
     <name>ServersListView</name>
     <message>
-        <location filename="../ui/qml/Components/ServersListView.qml" line="+265"/>
+        <location filename="../ui/qml/Components/ServersListView.qml" line="+276"/>
         <source>All</source>
         <translation>Всі</translation>
     </message>
@@ -7250,7 +7250,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation type="vanished">Відключіться, щоб змінити протокол</translation>
     </message>
     <message>
-        <location line="-170"/>
+        <location line="-181"/>
         <location line="+11"/>
         <source>Super Duper</source>
         <translation>Super Duper</translation>
@@ -7262,7 +7262,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation>Selfhosted</translation>
     </message>
     <message>
-        <location line="+95"/>
+        <location line="+106"/>
         <source>Subscription</source>
         <translation>Підписка</translation>
     </message>
@@ -7279,7 +7279,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation type="vanished">Зворотний</translation>
     </message>
     <message>
-        <location line="-109"/>
+        <location line="-120"/>
         <location line="+11"/>
         <source>Premium</source>
         <translation>Преміум</translation>
@@ -7289,7 +7289,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation type="vanished">Приватний</translation>
     </message>
     <message>
-        <location line="+544"/>
+        <location line="+555"/>
         <source>Delete %1?</source>
         <translation>Видалити %1?</translation>
     </message>
@@ -7309,12 +7309,12 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation>Відмінити</translation>
     </message>
     <message>
-        <location line="+273"/>
+        <location line="+303"/>
         <source>offline</source>
         <translation>офлайн</translation>
     </message>
     <message>
-        <location line="-243"/>
+        <location line="-273"/>
         <source>Auto-select</source>
         <translation>Автовибір</translation>
     </message>
