@@ -177,39 +177,39 @@
 <context>
     <name>ConnectionController</name>
     <message>
-        <location filename="../ui/controllers/connectionController.h" line="+374"/>
-        <location filename="../ui/controllers/connectionController.cpp" line="+325"/>
+        <location filename="../ui/controllers/connectionController.h" line="+403"/>
+        <location filename="../ui/controllers/connectionController.cpp" line="+327"/>
         <location line="+1553"/>
         <location line="+268"/>
-        <location line="+438"/>
-        <location line="+26"/>
-        <location line="+47"/>
+        <location line="+429"/>
+        <location line="+57"/>
+        <location line="+50"/>
         <location line="+10"/>
-        <location line="+156"/>
-        <location line="+26"/>
-        <location line="+61"/>
+        <location line="+159"/>
+        <location line="+28"/>
+        <location line="+62"/>
         <location line="+134"/>
         <location line="+20"/>
-        <location line="+7"/>
+        <location line="+14"/>
         <source>Connect</source>
         <translation>Connect</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/connectionController.cpp" line="-2267"/>
+        <location filename="../ui/controllers/connectionController.cpp" line="-2305"/>
         <location line="+1143"/>
         <location line="+148"/>
         <location line="+19"/>
         <location line="+36"/>
         <location line="+32"/>
-        <location line="+20"/>
-        <location line="+737"/>
+        <location line="+21"/>
+        <location line="+767"/>
         <source>Connecting...</source>
         <translation>Connecting...</translation>
     </message>
     <message>
-        <location line="-2280"/>
+        <location line="-2311"/>
         <location line="+1354"/>
-        <location line="+931"/>
+        <location line="+962"/>
         <source>Connected</source>
         <translation>Connected</translation>
     </message>
@@ -230,7 +230,7 @@ for the best server...</source>
 for the best server...</translation>
     </message>
     <message>
-        <location line="-2493"/>
+        <location line="-2524"/>
         <location line="+11"/>
         <source>Connected — no internet</source>
         <translation>Connected — no internet</translation>
@@ -286,8 +286,8 @@ for the best server...</translation>
         <location line="-866"/>
         <location line="+121"/>
         <location line="+933"/>
-        <location line="+328"/>
-        <location line="+598"/>
+        <location line="+315"/>
+        <location line="+642"/>
         <location line="+9"/>
         <location line="+38"/>
         <location line="+21"/>
@@ -296,8 +296,13 @@ for the best server...</translation>
 the best server…</translation>
     </message>
     <message>
-        <location line="-359"/>
-        <location line="+366"/>
+        <location line="-474"/>
+        <source>Auto-select could not connect after %1 attempts. Something is wrong — turn off Auto-select and pick a server from the list.</source>
+        <translation>Auto-select could not connect after %1 attempts. Something is wrong — turn off Auto-select and pick a server from the list.</translation>
+    </message>
+    <message>
+        <location line="+109"/>
+        <location line="+372"/>
         <source>Preparing...</source>
         <translation>Preparing...</translation>
     </message>
@@ -310,7 +315,7 @@ the best server…</translation>
         <translation type="vanished">Settings updated successfully</translation>
     </message>
     <message>
-        <location line="-2311"/>
+        <location line="-2342"/>
         <source>Too many devices on this subscription. Remove an old device in your account and try again</source>
         <translation>Too many devices on this subscription. Remove an old device in your account and try again</translation>
     </message>

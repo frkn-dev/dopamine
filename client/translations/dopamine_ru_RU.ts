@@ -183,26 +183,26 @@
  Пожалуйста, установите протокол</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/connectionController.cpp" line="+804"/>
+        <location filename="../ui/controllers/connectionController.cpp" line="+806"/>
         <location line="+1143"/>
         <location line="+148"/>
         <location line="+19"/>
         <location line="+36"/>
         <location line="+32"/>
-        <location line="+20"/>
-        <location line="+737"/>
+        <location line="+21"/>
+        <location line="+767"/>
         <source>Connecting...</source>
         <translation>Подключение...</translation>
     </message>
     <message>
-        <location line="-2280"/>
+        <location line="-2311"/>
         <location line="+1354"/>
-        <location line="+931"/>
+        <location line="+962"/>
         <source>Connected</source>
         <translation>Подключено</translation>
     </message>
     <message>
-        <location line="-2384"/>
+        <location line="-2415"/>
         <location line="+11"/>
         <source>Connected — no internet</source>
         <translation>Подключено — интернета нет</translation>
@@ -227,8 +227,8 @@
         <location line="-47"/>
         <location line="+121"/>
         <location line="+933"/>
-        <location line="+328"/>
-        <location line="+598"/>
+        <location line="+315"/>
+        <location line="+642"/>
         <location line="+9"/>
         <location line="+38"/>
         <location line="+21"/>
@@ -237,7 +237,7 @@
 сервер…</translation>
     </message>
     <message>
-        <location line="-2034"/>
+        <location line="-2065"/>
         <source>Subscription expired</source>
         <translation>Подписка истекла</translation>
     </message>
@@ -268,8 +268,13 @@
         <translation>Подключение…</translation>
     </message>
     <message>
-        <location line="+823"/>
-        <location line="+366"/>
+        <location line="+739"/>
+        <source>Auto-select could not connect after %1 attempts. Something is wrong — turn off Auto-select and pick a server from the list.</source>
+        <translation>Автовыбор не смог подключиться за %1 попыток. Что-то не так — выключите автовыбор и выберите сервер из списка вручную.</translation>
+    </message>
+    <message>
+        <location line="+109"/>
+        <location line="+372"/>
         <source>Preparing...</source>
         <translation>Подготовка...</translation>
     </message>
@@ -295,25 +300,25 @@
         <translation>Переподключение...</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/connectionController.h" line="+374"/>
-        <location filename="../ui/controllers/connectionController.cpp" line="-2672"/>
+        <location filename="../ui/controllers/connectionController.h" line="+403"/>
+        <location filename="../ui/controllers/connectionController.cpp" line="-2703"/>
         <location line="+1553"/>
         <location line="+268"/>
-        <location line="+438"/>
-        <location line="+26"/>
-        <location line="+47"/>
+        <location line="+429"/>
+        <location line="+57"/>
+        <location line="+50"/>
         <location line="+10"/>
-        <location line="+156"/>
-        <location line="+26"/>
-        <location line="+61"/>
+        <location line="+159"/>
+        <location line="+28"/>
+        <location line="+62"/>
         <location line="+134"/>
         <location line="+20"/>
-        <location line="+7"/>
+        <location line="+14"/>
         <source>Connect</source>
         <translation>Подключиться</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/connectionController.cpp" line="-18"/>
+        <location filename="../ui/controllers/connectionController.cpp" line="-25"/>
         <source>Disconnecting...</source>
         <translation>Отключение...</translation>
     </message>
@@ -324,7 +329,7 @@ for the best server...</source>
 лучшего сервера...</translation>
     </message>
     <message>
-        <location line="-2305"/>
+        <location line="-2336"/>
         <source>Too many devices on this subscription. Remove an old device in your account and try again</source>
         <translation>Слишком много устройств на этой подписке. Удалите старое устройство в личном кабинете и попробуйте снова</translation>
     </message>
