@@ -720,6 +720,13 @@ void CoreController::initErrorMessagesHandler()
         emit m_vpnConnection->connectionStateChanged(Vpn::ConnectionState::Disconnected);
     });
 
+    // Auto-select spent its attempts without a tunnel: tell the user to pick a
+    // server by hand. The sentence is already translated on the controller side,
+    // so it goes through the string overload — no ErrorCode link, because the
+    // failure is not one server's.
+    connect(m_connectionController.get(), &ConnectionController::autoSelectionGaveUp, this,
+            [this](const QString &message) { emit m_pageController->showErrorMessage(message); });
+
     connect(m_apiConfigsController.get(), &ApiConfigsController::errorOccurred, m_pageController.get(),
             qOverload<ErrorCode>(&PageController::showErrorMessage));
 }

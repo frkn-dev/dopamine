@@ -93,6 +93,13 @@ signals:
 
     void connectionErrorOccurred(ErrorCode errorCode);
 
+    // Auto-select could not bring a tunnel up for too many attempts in a row.
+    // Carries the ready-to-show sentence (translated here, where tr() lives), so
+    // the UI only has to put it on screen. Not an ErrorCode: it is a hint, not a
+    // failure of one server, and the code link in the error popup would be
+    // misleading.
+    void autoSelectionGaveUp(const QString &message);
+
     void connectButtonClicked();
     void preparingConfig();
     void prepareConfig();
@@ -285,6 +292,11 @@ private:
     void connectCurrentAutoCandidate();
     void cancelAutoSelection();
     void finalizeAutoSuccess();
+    // Counts one candidate dial that produced no tunnel.
+    void noteAutoDialFailed();
+    // Raises autoSelectionGaveUp when the accumulated failures reach the budget.
+    // Called only where an attempt ends, never mid-run.
+    void checkAutoGiveUp();
     // Re-binds the candidate list to the current row layout after a model reset;
     // a candidate whose row is gone is dropped instead of being dialled by a
     // number that now belongs to another server.
@@ -336,6 +348,14 @@ private:
     AutoPhase m_autoPhase = AutoPhase::None;
     QList<AutoCandidate> m_autoCandidates;
     int m_autoCandidatePos = 0;
+    // Failed auto dials accumulated in the current window (reset on success and
+    // after kAutoGiveUpWindowMs).
+    int m_autoFailedDials = 0;
+    qint64 m_autoLastFailureMs = 0;
+    // Set when an auto attempt exhausted its candidates on Error/Unknown; the
+    // shared Error handler below is what reports it, so the failure is counted
+    // there — after the generic error popup, not before it.
+    bool m_autoOutOfCandidates = false;
     bool m_autoAdvancing = false; // teardown states between attempts are not a user cancel
     bool m_autoAwaitingTraffic = false; // connected to an unprobed server, waiting for bytes
     QTimer *m_autoProbeTimer;
@@ -346,7 +366,16 @@ private:
     static constexpr int kAutoProbeTimeoutMs = 10000;
     static constexpr int kAutoAttemptTimeoutMs = 15000;
     static constexpr int kAutoTrafficTimeoutMs = 8000;
-    // ---
+    // How many failed CONNECTIONS (candidates dialled that did not come up, any
+    // address) may pile up before the UI suggests picking a server manually.
+    // Counted per dial, not per tap: one attempt already walks the whole
+    // candidate list, so six dead servers in one tap earn the hint as well as
+    // five separate taps do.
+    static constexpr int kAutoGiveUpDials = 5;
+    // The counter forgets failures older than this: a dial that failed half an
+    // hour ago in another network says nothing about this one.
+    static constexpr qint64 kAutoGiveUpWindowMs = 10 * 60 * 1000;
+    // ———
 
     void continueConnection();
 

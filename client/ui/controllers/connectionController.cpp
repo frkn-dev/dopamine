@@ -16,6 +16,7 @@
 #include <QRandomGenerator>
 
 #include "ui/controllers/pool_weighting.h"
+#include "ui/controllers/protocol_tier.h"
 #include <QRegularExpression>
 #include <QSettings>
 #include <QSet>
@@ -279,6 +280,7 @@ ConnectionController::ConnectionController(const QSharedPointer<ServersModel> &s
             return;
         }
         qDebug() << "[AUTO] attempt timed out" << (m_autoAwaitingTraffic ? "(no traffic)" : "") << ", trying next candidate";
+        noteAutoDialFailed();
         m_autoCandidatePos++;
         connectCurrentAutoCandidate();
     });
@@ -2197,6 +2199,7 @@ bool ConnectionController::retryWithNextIp()
         // tunnel's teardown Disconnected is misread as this attempt failing
         // and the candidate gets skipped mid-retry
         m_autoAdvancing = true;
+        noteAutoDialFailed();
         m_autoAttemptTimer->start(kAutoAttemptTimeoutMs);
     }
     m_connectionStateText = tr("Connecting...");
@@ -2208,26 +2211,12 @@ bool ConnectionController::retryWithNextIp()
 
 int ConnectionController::tierForRow(int row) const
 {
-    const QString filterProtocol = m_serversModel->data(row, ServersModel::Roles::ServiceProtocolFilterRole).toString().toLower();
-    if (filterProtocol == QStringLiteral("awg-mobile") || filterProtocol == QStringLiteral("amneziawgmobile")) {
-        return 0; // AmneziaWgMobile first
-    }
+    // The rule lives in protocol_tier.h so tests/protocol_tier_test.cpp pins the
+    // ordering the app runs. AmneziaWG Mobile has no tier of its own any more:
+    // it is the same protocol on a different entry port and competes with plain
+    // AWG on measured latency.
     const QString protocol = m_serversModel->data(row, ServersModel::Roles::ServiceProtocolRole).toString();
-    if (protocol == QStringLiteral("awg")) {
-        return 1;
-    }
-    if (protocol == QStringLiteral("hysteria2")) {
-        return 2;
-    }
-    if (protocol == QStringLiteral("wireguard")) {
-        return 3;
-    }
-    if (protocol == QStringLiteral("vless")) {
-        // VLESS goes (almost) last: a CDN/REALITY TCP probe answers fast even on
-        // a node that proxies nothing, which used to outrank healthy AWG rows
-        return isVlessCdnRow(row) ? 4 : 5;
-    }
-    return 6;
+    return protocol_tier::tierOf(protocol, protocol == QLatin1String("vless") && isVlessCdnRow(row));
 }
 
 bool ConnectionController::isVlessCdnRow(int row) const
@@ -2502,6 +2491,10 @@ void ConnectionController::finalizeAutoSuccess()
     m_autoAdvancing = false;
     m_autoCandidates.clear();
     m_autoCandidatePos = 0;
+    // A working tunnel wipes the failure budget: the next failure starts over.
+    m_autoFailedDials = 0;
+    m_autoLastFailureMs = 0;
+    m_autoOutOfCandidates = false;
     resetIpPool();
     // isConnectionInProgress just flipped to false — QML must know, otherwise
     // the connect-button spinner keeps spinning forever under the "Connected" text
@@ -2589,6 +2582,37 @@ void ConnectionController::onServersModelReset()
     startAutoSelection();
 }
 
+void ConnectionController::noteAutoDialFailed()
+{
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    if (m_autoLastFailureMs != 0 && now - m_autoLastFailureMs > kAutoGiveUpWindowMs) {
+        m_autoFailedDials = 0; // stale failures say nothing about this network
+    }
+    m_autoLastFailureMs = now;
+    ++m_autoFailedDials;
+}
+
+// Called once per auto attempt that ended without a tunnel, never in the middle
+// of one: a popup that interrupts the run while it is still trying the next
+// candidate reads as "it gave up" and makes the user cancel a run that would
+// have worked. The threshold counts FAILED CONNECTIONS (candidates dialled that
+// did not come up), so one tap that walks six dead servers is enough to earn the
+// hint, and five separate taps are enough too.
+void ConnectionController::checkAutoGiveUp()
+{
+    if (m_autoFailedDials < kAutoGiveUpDials) {
+        return;
+    }
+    // Reset so the hint is not repeated on every further attempt: the user has
+    // been told once, and a second popup on the next tap would be nagging.
+    m_autoFailedDials = 0;
+    m_autoOutOfCandidates = false;
+    qWarning() << "[AUTO] giving up after" << kAutoGiveUpDials << "failed connections";
+    emit autoSelectionGaveUp(tr("Auto-select could not connect after %1 attempts. Something is "
+                                "wrong — turn off Auto-select and pick a server from the list.")
+                                     .arg(kAutoGiveUpDials));
+}
+
 void ConnectionController::connectCurrentAutoCandidate()
 {
     // A row captured during the probe round can be gone, or can name another
@@ -2609,6 +2633,9 @@ void ConnectionController::connectCurrentAutoCandidate()
         m_isConnectionInProgress = false;
         m_connectionStateText = tr("Connect");
         failOrRetry(m_vpnConnection->lastError());
+        // After failOrRetry: its error popup is the generic "server did not
+        // answer", and the hint has to be what the user reads last.
+        checkAutoGiveUp();
         emit connectionStateChanged();
         return;
     }
@@ -2788,6 +2815,7 @@ void ConnectionController::onConnectionStateChanged(Vpn::ConnectionState state)
                 m_state = state;
                 return;
             }
+            noteAutoDialFailed();
             m_autoCandidatePos++;
             if (m_autoCandidatePos < m_autoCandidates.size()) {
                 // candidate failed quietly — try the next one, no error UI yet
@@ -2796,6 +2824,7 @@ void ConnectionController::onConnectionStateChanged(Vpn::ConnectionState state)
                 return;
             }
             m_autoPhase = AutoPhase::None; // out of candidates: report the error below
+            m_autoOutOfCandidates = true;
         } else if (state == Vpn::ConnectionState::Reconnecting) {
             // The Android service recycles the tunnel by itself on network events
             // (NetworkState callback -> "Reconnect VPN"), and the WG status job
@@ -2809,6 +2838,7 @@ void ConnectionController::onConnectionStateChanged(Vpn::ConnectionState state)
                 m_state = state;
                 return;
             }
+            noteAutoDialFailed();
             m_autoCandidatePos++;
             if (m_autoCandidatePos < m_autoCandidates.size()) {
                 m_state = state;
@@ -2824,6 +2854,7 @@ void ConnectionController::onConnectionStateChanged(Vpn::ConnectionState state)
             m_currentEndpoint.clear();
             emit disconnectFromVpn();
             failOrRetry(m_vpnConnection->lastError());
+            checkAutoGiveUp();
             emit connectionStateChanged();
             return;
         } else if (state == Vpn::ConnectionState::Disconnected && !m_autoAdvancing) {
@@ -2836,6 +2867,7 @@ void ConnectionController::onConnectionStateChanged(Vpn::ConnectionState state)
                 m_state = state;
                 return;
             }
+            noteAutoDialFailed();
             m_autoCandidatePos++;
             if (m_autoCandidatePos < m_autoCandidates.size()) {
                 m_state = state;
@@ -2849,6 +2881,7 @@ void ConnectionController::onConnectionStateChanged(Vpn::ConnectionState state)
             m_connectionStateText = tr("Connect");
             m_currentEndpoint.clear();
             failOrRetry(m_vpnConnection->lastError());
+            checkAutoGiveUp();
             emit connectionStateChanged();
             return;
         }
@@ -3064,6 +3097,13 @@ void ConnectionController::onConnectionStateChanged(Vpn::ConnectionState state)
         m_connectionStateText = tr("Connect");
         m_manualConnectTimer->stop();
         failOrRetry(getLastConnectionError());
+        // An auto attempt that ran out of candidates lands here: the generic
+        // error popup is already up, so the hint (if the budget is spent) is
+        // what the user reads last.
+        if (m_autoOutOfCandidates) {
+            m_autoOutOfCandidates = false;
+            checkAutoGiveUp();
+        }
         break;
     }
     case Vpn::ConnectionState::Unknown: {
@@ -3071,6 +3111,10 @@ void ConnectionController::onConnectionStateChanged(Vpn::ConnectionState state)
         m_connectionStateText = tr("Connect");
         m_manualConnectTimer->stop();
         failOrRetry(getLastConnectionError());
+        if (m_autoOutOfCandidates) {
+            m_autoOutOfCandidates = false;
+            checkAutoGiveUp();
+        }
         break;
     }
     }
