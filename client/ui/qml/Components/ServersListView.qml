@@ -750,6 +750,20 @@ ListViewType {
                 Keys.onEnterPressed: autoSelectButton.clicked()
                 Keys.onReturnPressed: autoSelectButton.clicked()
             }
+
+            // Separator between the auto-select entry and the server list: the
+            // two are different kinds of choice (one row that picks a node for
+            // you, then the concrete servers), and without a line the button
+            // reads as just the first server.
+            DividerType {
+                id: autoSelectDivider
+
+                Layout.topMargin: 4
+                Layout.bottomMargin: 4
+
+                // No line when there is nothing below it to separate from.
+                visible: groupsModel.count > 0
+            }
         }
     }
 
