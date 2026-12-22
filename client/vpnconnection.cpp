@@ -35,6 +35,8 @@
 #endif
 
 #include "core/builtinSplitPresets.h"
+#include "core/cidr_collapse.h"
+#include "core/split_preset_policy.h"
 #include "core/networkUtilities.h"
 #include "vpnconnection.h"
 
@@ -547,12 +549,30 @@ void VpnConnection::appendSplitTunnelingConfig()
                 sitesJsonArray.append(site);
             }
 
-            if (sitesJsonArray.isEmpty()) {
+            if (SplitPresetPolicy::hasUsableSelection(static_cast<int>(routeMode),
+                                                      !sitesJsonArray.isEmpty(),
+                                                      m_settings->splitPresetsEnabled().size())) {
+                if (routeMode == Settings::VpnOnlyForwardSites) {
+                    // In include mode the tunnel's own DNS servers must be
+                    // reachable through it, otherwise nothing resolves at all —
+                    // and with a preset-only selection there is no manual list
+                    // to carry them, so they are appended unconditionally.
+                    const QString dns1 = m_vpnConfiguration.value(config_key::dns1).toString();
+                    const QString dns2 = m_vpnConfiguration.value(config_key::dns2).toString();
+                    for (const QString &dns : { dns1, dns2 }) {
+                        if (!dns.isEmpty() && !sitesJsonArray.contains(dns)) {
+                            sitesJsonArray.append(dns);
+                        }
+                    }
+                }
+            } else {
+                // Nothing selected: a split direction would carry no traffic at
+                // all, so fall back to a full tunnel instead of connecting to a
+                // black hole. This is the guard that used to fire whenever the
+                // manual list was empty — including when the user had merely
+                // checked a service preset, which silently turned
+                // "only these through the VPN" into "everything through it".
                 routeMode = Settings::RouteMode::VpnAllSites;
-            } else if (routeMode == Settings::VpnOnlyForwardSites) {
-                // Allow traffic to Amnezia DNS
-                sitesJsonArray.append(m_vpnConfiguration.value(config_key::dns1).toString());
-                sitesJsonArray.append(m_vpnConfiguration.value(config_key::dns2).toString());
             }
         }
     }
@@ -575,41 +595,47 @@ void VpnConnection::appendSplitTunnelingConfig()
         }
 
         const QStringList enabledPresets = m_settings->splitPresetsEnabled();
-        if (!enabledPresets.isEmpty()) {
-            struct PresetBucket
-            {
-                QStringList cidrs;
-                QStringList hosts;
-            };
-            PresetBucket followMode;
-            PresetBucket alwaysDirect;
-            PresetBucket alwaysVpn;
+        struct PresetBucket
+        {
+            QStringList cidrs;
+            QStringList hosts;
+        };
+        PresetBucket alwaysDirect;
+        PresetBucket alwaysVpn;
 
-            const QJsonArray presets = BuiltinSplitPresets::mergeWithApi(
-                    QJsonDocument::fromJson(m_settings->splitPresetsCache().toUtf8()).array());
-            for (const auto &value : presets) {
-                const QJsonObject preset = value.toObject();
-                const QString id = preset.value("id").toString();
-                if (!enabledPresets.contains(id)) {
-                    continue;
-                }
-                PresetBucket *bucket = &followMode;
-                if (id == QLatin1String("builtin-ru-direct")
-                    || id == QLatin1String("builtin-ru-banking")) {
-                    bucket = &alwaysDirect;
-                } else if (id == QLatin1String("builtin-ru-vpn")) {
-                    bucket = &alwaysVpn;
-                }
-                const QJsonArray domains = preset.value("domains").toArray();
-                for (const auto &domain : domains) {
-                    const QString entry = domain.toString();
-                    if (NetworkUtilities::checkIpSubnetFormat(entry)) {
-                        bucket->cidrs.append(entry);
-                    } else if (!entry.isEmpty()) {
-                        bucket->hosts.append(entry);
-                    }
+        const QJsonArray presets = BuiltinSplitPresets::mergeWithApi(
+                QJsonDocument::fromJson(m_settings->splitPresetsCache().toUtf8()).array());
+        for (const auto &value : presets) {
+            const QJsonObject preset = value.toObject();
+            const QString id = preset.value("id").toString();
+            if (!enabledPresets.contains(id)) {
+                continue;
+            }
+
+            // Direction decides the side, not the preset's name: "RU
+            // services" checked under "only selected go through the VPN"
+            // means those services DO go through it. Pinning it to the
+            // direct side made that intent impossible and produced an empty
+            // include set.
+            const SplitPresetPolicy::Side side =
+                    SplitPresetPolicy::sideFor(id, static_cast<int>(routeMode));
+            if (side == SplitPresetPolicy::Side::None) {
+                continue;
+            }
+            PresetBucket *bucket = side == SplitPresetPolicy::Side::Include
+                    ? &alwaysVpn
+                    : &alwaysDirect;
+
+            const QJsonArray domains = preset.value("domains").toArray();
+            for (const auto &domain : domains) {
+                const QString entry = domain.toString();
+                if (NetworkUtilities::checkIpSubnetFormat(entry)) {
+                    bucket->cidrs.append(entry);
+                } else if (!entry.isEmpty()) {
+                    bucket->hosts.append(entry);
                 }
             }
+        }
 
             auto parseSubnet = [](const QString &cidr) -> QPair<QHostAddress, int> {
                 const QStringList parts = cidr.split('/');
@@ -623,12 +649,12 @@ void VpnConnection::appendSplitTunnelingConfig()
 
             auto flattenBucket = [&](const PresetBucket &bucket) -> QJsonArray {
                 QJsonArray out;
-                QList<QPair<QHostAddress, int>> nets;
+                QVector<CidrCollapse::Block> nets;
                 for (const QString &cidr : bucket.cidrs) {
                     out.append(cidr);
                     const auto net = parseSubnet(cidr);
                     if (net.second >= 0) {
-                        nets.append(net);
+                        nets.append(CidrCollapse::Block{ net.first.toIPv4Address(), net.second });
                     }
                 }
 
@@ -650,31 +676,34 @@ void VpnConnection::appendSplitTunnelingConfig()
                                 });
                     }
                     loop.exec();
+
+                    // Every A record, not just the first one. YouTube and friends
+                    // answer with a whole run of addresses; keeping one of them
+                    // left the rest on the wrong side of the tunnel and the site
+                    // worked or failed depending on which address won the race.
+                    QVector<quint32> addresses;
                     for (const QHostInfo &hostInfo : resolvedInfos) {
                         for (const auto &addr : hostInfo.addresses()) {
                             if (addr.protocol() != QAbstractSocket::IPv4Protocol) {
                                 continue;
                             }
-                            bool covered = false;
-                            for (const auto &net : nets) {
-                                if (addr.isInSubnet(net.first, net.second)) {
-                                    covered = true;
-                                    break;
-                                }
-                            }
-                            if (!covered) {
-                                out.append(addr.toString());
-                            }
-                            break;
+                            addresses.append(addr.toIPv4Address());
                         }
+                    }
+
+                    // Collapse back into aligned blocks so a preset full of CDN
+                    // domains does not turn into thousands of routes.
+                    for (const QString &cidr : CidrCollapse::collapseToStrings(addresses, nets)) {
+                        out.append(cidr);
                     }
                 }
                 return out;
             };
 
-            const QJsonArray followIps = flattenBucket(followMode);
-            const QJsonArray directIps = flattenBucket(alwaysDirect);
-            const QJsonArray vpnIps = flattenBucket(alwaysVpn);
+            // The policy already assigned every checked preset to one side, so
+            // the two buckets are the whole preset contribution.
+            const QJsonArray includeIps = flattenBucket(alwaysVpn);
+            const QJsonArray excludeIps = flattenBucket(alwaysDirect);
 
             auto appendAll = [](QJsonArray &dst, const QJsonArray &src) {
                 for (const auto &v : src) {
@@ -682,13 +711,8 @@ void VpnConnection::appendSplitTunnelingConfig()
                 }
             };
 
-            if (routeMode == Settings::VpnOnlyForwardSites) {
-                appendAll(includeSitesJsonArray, followIps);
-                appendAll(includeSitesJsonArray, vpnIps);
-            } else {
-                appendAll(excludeSitesJsonArray, followIps);
-                appendAll(excludeSitesJsonArray, directIps);
-            }
+            appendAll(includeSitesJsonArray, includeIps);
+            appendAll(excludeSitesJsonArray, excludeIps);
 
             const QVector<QPair<QHostAddress, int>> sharedCdn = {
                 { QHostAddress(QStringLiteral("104.16.0.0")), 12 },
@@ -738,7 +762,6 @@ void VpnConnection::appendSplitTunnelingConfig()
                 }
             }
             excludeSitesJsonArray = filteredExclude;
-        }
     }
     m_vpnConfiguration.insert(config_key::splitTunnelIncludeSites, includeSitesJsonArray);
     m_vpnConfiguration.insert(config_key::splitTunnelExcludeSites, excludeSitesJsonArray);
