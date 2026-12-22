@@ -824,10 +824,12 @@ public:
         m_settings.setValue("Conf/autoServerSelection", enabled);
     }
 
-    // server list shows only a colored dot by default; this brings back the ping text
+    // The exact latency is on by default: the coloured dot alone cannot tell a
+    // 40 ms node from a 300 ms one, and that is the number users act on. An
+    // explicit `false` from the toggle is preserved as-is.
     bool isServerPingTextVisible() const
     {
-        return m_settings.value("Conf/showServerPingText", false).toBool();
+        return m_settings.value("Conf/showServerPingText", true).toBool();
     }
     void setServerPingTextVisible(bool visible)
     {

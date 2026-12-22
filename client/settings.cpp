@@ -64,11 +64,14 @@ Settings::Settings(QObject *parent) : QObject(parent), m_settings(ORGANIZATION_N
         m_settings.setValue("Conf/poolDisabledMigrated", true);
     }
 
-    // Endpoint toggles were shipped on by mistake; the intended default is off.
-    // Apply it once to installs that already stored the old default.
-    if (!m_settings.value("Conf/endpointTogglesDefaultOff", false).toBool()) {
-        m_settings.setValue("Conf/endpointTogglesAllowed", false);
-        m_settings.setValue("Conf/endpointTogglesDefaultOff", true);
+    // Endpoint toggles are ON by default: the owner wants the per-address
+    // switches available so a blocked entry can be turned off without a
+    // support request. An earlier build flipped the default to off and wrote
+    // that into existing installs; undo it once, then never touch the value
+    // again so an explicit `false` from the user survives.
+    if (!m_settings.value("Conf/endpointTogglesDefaultOn", false).toBool()) {
+        m_settings.setValue("Conf/endpointTogglesAllowed", true);
+        m_settings.setValue("Conf/endpointTogglesDefaultOn", true);
     }
 
     m_gatewayEndpoint = gatewayEndpoint;

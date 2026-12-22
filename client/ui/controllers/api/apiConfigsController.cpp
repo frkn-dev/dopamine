@@ -2984,6 +2984,18 @@ void ApiConfigsController::fetchSubscriptionFeed(const QString &subscriptionId,
                 const QJsonObject connectionObject = item.connectionObject;
                 const QString serviceType = serviceObject.value(configKey::serviceType).toString();
                 const QString serviceProtocol = serviceObject.value(configKey::serviceProtocol).toString();
+                // The connection's own protocol decides what config we ask for.
+                // A shared subscription (frkn://sub/shared/<token>) answers
+                // /v1/services with ONE service carrying vless, hysteria2 and
+                // awg-mobile connections side by side; taking the service-level
+                // protocol asked the backend for a vless config for every one of
+                // them, so the AWG/hysteria2 cards never materialised and the
+                // recipient saw only the protocol the service happened to name.
+                const QString connectionProtocolRaw =
+                        connectionObject.value(QStringLiteral("service_protocol")).toString();
+                const QString protocolForRequest = connectionProtocolRaw.isEmpty()
+                        ? serviceProtocol
+                        : connectionProtocolRaw;
                 const QString serverCountryCode = connectionObject.value(configKey::countryCode).toString();
                 const QString connectionUuid = connectionObject.value(QStringLiteral("connection_uuid")).toString();
                 const QString connectionLabel = connectionObject.value(QStringLiteral("connection_label")).toString();
@@ -2993,7 +3005,7 @@ void ApiConfigsController::fetchSubscriptionFeed(const QString &subscriptionId,
                 const QString servicesRev = connectionObject.value(QStringLiteral("config_rev")).toString();
 
                 qDebug().noquote() << "[SUBSCRIPTION] connection:"
-                                   << "protocol=" << serviceProtocol
+                                   << "protocol=" << protocolForRequest
                                    << "country=" << serverCountryCode
                                    << "uuid=" << connectionUuid
                                    << "node=" << nodeId
@@ -3001,7 +3013,7 @@ void ApiConfigsController::fetchSubscriptionFeed(const QString &subscriptionId,
                                    << "label=" << connectionLabel;
 
                 ++*inFlight;
-                const ProtocolData protocolData = generateProtocolData(serviceProtocol);
+                const ProtocolData protocolData = generateProtocolData(protocolForRequest);
                 GatewayRequestData gatewayRequestData { QSysInfo::productType(),
                                                         QString(APP_VERSION),
                                                         m_settings->getAppLanguage().name().split("_").first(),
@@ -3009,7 +3021,7 @@ void ApiConfigsController::fetchSubscriptionFeed(const QString &subscriptionId,
                                                         userCountryCode,
                                                         serverCountryCode,
                                                         serviceType,
-                                                        serviceProtocol,
+                                                        protocolForRequest,
                                                         authData };
 
                 QJsonObject apiPayload = gatewayRequestData.toJsonObject();
@@ -3019,11 +3031,11 @@ void ApiConfigsController::fetchSubscriptionFeed(const QString &subscriptionId,
                 if (!nodeId.isEmpty()) {
                     apiPayload["node_id"] = nodeId;
                 }
-                appendProtocolDataToApiPayload(serviceProtocol, protocolData, apiPayload);
+                appendProtocolDataToApiPayload(protocolForRequest, protocolData, apiPayload);
 
                 executeRequestAsync(QString("%1v1/config"), apiPayload, false,
                                     [pump, configSlots, pending, inFlight, anySuccess, skipped, decorate, outFailures, index, serviceObject,
-                                     connectionObject, serviceProtocol, serverCountryCode, connectionUuid, nodeId,
+                                     connectionObject, protocolForRequest, serverCountryCode, connectionUuid, nodeId,
                                      servicesRev, protocolData](ErrorCode errorCode, const QByteArray &responseBody) {
                     auto noteFailure = [outFailures, connectionUuid, nodeId]() {
                         const QString failureKey = connectionUuid + QLatin1Char('|') + nodeId;
@@ -3033,9 +3045,9 @@ void ApiConfigsController::fetchSubscriptionFeed(const QString &subscriptionId,
                     };
                     if (errorCode == ErrorCode::NoError) {
                         QJsonObject serverConfig;
-                        errorCode = fillServerConfig(serviceProtocol, protocolData, responseBody, serverConfig);
+                        errorCode = fillServerConfig(protocolForRequest, protocolData, responseBody, serverConfig);
                         if (errorCode != ErrorCode::NoError) {
-                            qWarning() << "[SUBSCRIPTION] failed to fill config for" << serviceProtocol << serverCountryCode << ":"
+                            qWarning() << "[SUBSCRIPTION] failed to fill config for" << protocolForRequest << serverCountryCode << ":"
                                        << static_cast<int>(errorCode);
                             noteFailure();
                         } else {
@@ -3056,7 +3068,7 @@ void ApiConfigsController::fetchSubscriptionFeed(const QString &subscriptionId,
                         // property of the shard, not a broken subscription:
                         // failing the whole reload over it left the user with an
                         // empty list instead of the configs that DO exist.
-                        qWarning() << "[SUBSCRIPTION] no config for" << serviceProtocol << serverCountryCode
+                        qWarning() << "[SUBSCRIPTION] no config for" << protocolForRequest << serverCountryCode
                                    << "(ret" << static_cast<int>(errorCode) << ") - skipped";
                         // Count it: the finish below treats "everything skipped,
                         // nothing failed" as a successful reload, and without
@@ -3064,7 +3076,7 @@ void ApiConfigsController::fetchSubscriptionFeed(const QString &subscriptionId,
                         // still stamped the subscription as "reload failed".
                         ++*skipped;
                     } else {
-                        qWarning() << "[SUBSCRIPTION] failed to fetch config for" << serviceProtocol << serverCountryCode << ":"
+                        qWarning() << "[SUBSCRIPTION] failed to fetch config for" << protocolForRequest << serverCountryCode << ":"
                                    << static_cast<int>(errorCode);
                         noteFailure();
                     }
