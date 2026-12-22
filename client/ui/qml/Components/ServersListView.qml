@@ -218,7 +218,42 @@ ListViewType {
             return qsTr("Subscription")
         }
         const tail = cleaned.length > 8 ? cleaned.slice(cleaned.length - 8) : cleaned
+        // A share token names the subscription it was imported from: labelling
+        // it "Subscription 3f2a91bc" hid the fact that someone shared it, and
+        // the recipient has no way to tell the two apart in the picker.
+        if (root.isSharedSubscription(id)) {
+            return qsTr("Shared · %1").arg(tail)
+        }
         return qsTr("Subscription %1").arg(tail)
+    }
+
+    // True when at least one row of this subscription came from a share link.
+    // Cached per rebuild: getServerDisplayData() builds a full map per row, and
+    // this is asked once per subscription in the picker.
+    property var sharedSubscriptionCache: ({})
+
+    function refreshSharedSubscriptionCache() {
+        const cache = ({})
+        for (let i = 0; i < ServersModel.getServersCount(); ++i) {
+            const variant = ServersModel.getServerDisplayData(i)
+            const id = variant.subscriptionId || ""
+            if (id === "") {
+                continue
+            }
+            if (variant.isShared === true) {
+                cache[id] = true
+            } else if (!(id in cache)) {
+                cache[id] = false
+            }
+        }
+        root.sharedSubscriptionCache = cache
+    }
+
+    function isSharedSubscription(id) {
+        if (!id) {
+            return false
+        }
+        return root.sharedSubscriptionCache[id] === true
     }
 
     // `<shard>:<pool>` of a peers card id (`<shard>:<pool>:<proto>`). Rows
@@ -266,6 +301,7 @@ ListViewType {
 
     function rebuildSubscriptionsModel() {
         const subs = ServersModel.availableSubscriptions
+        root.refreshSharedSubscriptionCache()
         if (root.subscriptionFilter !== "" && root.subscriptionFilter !== "all"
                 && root.subscriptionFilter !== root.otherSubscriptionValue
                 && subs.indexOf(root.subscriptionFilter) < 0) {

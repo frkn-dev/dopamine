@@ -66,14 +66,22 @@ namespace
     QString subscriptionIdOfServer(const QJsonObject &server)
     {
         const QJsonObject apiConfig = server.value(configKey::apiConfig).toObject();
-        if (apiConfig.value(QStringLiteral("shared")).toBool()) {
-            return QString();
-        }
         QJsonObject authData = apiConfig.value(QStringLiteral("auth_data")).toObject();
         if (authData.isEmpty()) {
             authData = server.value(QStringLiteral("auth_data")).toObject();
         }
-        if (authData.contains(QStringLiteral("share_token"))) {
+        // A shared subscription (frkn://sub/shared/<token>) authenticates by its
+        // share token: there is no api_key in auth_data, so this used to return
+        // an empty id and every imported row landed in the list's "Other"
+        // bucket instead of grouping under the subscription it came from. The
+        // token is the subscription's identity for grouping, filtering and
+        // removal — prune still skips these rows via isFrknSubscriptionServer(),
+        // which stays false for shares.
+        const QString shareToken = authData.value(QStringLiteral("share_token")).toString();
+        if (!shareToken.isEmpty()) {
+            return shareToken;
+        }
+        if (apiConfig.value(QStringLiteral("shared")).toBool()) {
             return QString();
         }
         QString id = authData.value(apiDefs::key::apiKey).toString();
@@ -81,6 +89,22 @@ namespace
             id = authData.value(apiDefs::key::id).toString();
         }
         return id;
+    }
+
+    // A row imported from a share link, as opposed to a subscription's own
+    // server. Kept separate from subscriptionIdOfServer(): the id is used for
+    // grouping and removal, this flag only decides the label in the list.
+    bool isSharedServer(const QJsonObject &server)
+    {
+        const QJsonObject apiConfig = server.value(configKey::apiConfig).toObject();
+        if (apiConfig.value(QStringLiteral("shared")).toBool()) {
+            return true;
+        }
+        QJsonObject authData = apiConfig.value(QStringLiteral("auth_data")).toObject();
+        if (authData.isEmpty()) {
+            authData = server.value(QStringLiteral("auth_data")).toObject();
+        }
+        return authData.contains(QStringLiteral("share_token"));
     }
 
     // ── Peers pool rows ────────────────────────────────────────────────────
@@ -2220,6 +2244,14 @@ QVariantMap ServersModel::getServerDisplayData(const int serverIndex) const
     if (subscriptionId.isEmpty()) {
         subscriptionId = authData.value(apiDefs::key::id).toString();
     }
+    // Shared imports group under their share token instead of falling into the
+    // "Other" bucket; the flag lets the list label them as shared rather than
+    // printing a raw subscription number.
+    const QString shareToken = authData.value(QStringLiteral("share_token")).toString();
+    if (!shareToken.isEmpty()) {
+        subscriptionId = shareToken;
+    }
+    const bool isShared = isSharedServer(server);
 
     // The list works with canonical protocols only: the raw backend tag
     // (ServiceProtocolFilterRole, e.g. `amneziawgmobile`) is kept for the
@@ -2272,6 +2304,7 @@ QVariantMap ServersModel::getServerDisplayData(const int serverIndex) const
         { QStringLiteral("groupName"), localizedPool.isEmpty() ? name : localizedPool },
         { QStringLiteral("pool"), pool },
         { QStringLiteral("subscriptionId"), subscriptionId },
+        { QStringLiteral("isShared"), isShared },
         { QStringLiteral("connectionUuid"), apiConfig.value(QStringLiteral("connection_uuid")).toString() },
         { QStringLiteral("protocol"), protocol },
         { QStringLiteral("protocolRaw"), rawProtocol },
