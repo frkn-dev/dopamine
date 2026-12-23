@@ -19,3 +19,8 @@
 
     "x.ai",
     "grok.com",
+    "google.com",
+    "googleapis.com",
+    "googleusercontent.com",
+    "gstatic.com",
+    "clients6.google.com",

@@ -7,3 +7,4 @@
     "cdninstagram.com",
     "ig.me",
     "fbcdn.net",
+    "fbsbx.com",

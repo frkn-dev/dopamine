@@ -2,3 +2,4 @@
     "discord.gg",
     "discordapp.com",
     "discordcdn.com",
+    "discord.media",

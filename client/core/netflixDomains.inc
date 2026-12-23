@@ -4,3 +4,4 @@
     "dnm.nflximg.net",
     "art-s.nflximg.net",
     "nflxext.com",
+    "nflxso.net",

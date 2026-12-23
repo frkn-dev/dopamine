@@ -3,3 +3,4 @@
     "telegra.ph",
     "telesco.pe",
     "cdn4.telegram.org",
+    "cdn-telegram.org",

@@ -6,3 +6,6 @@
     "youtube-nocookie.com",
     "youtubei.googleapis.com",
     "youtube.googleapis.com",
+    "ggpht.com",
+    "gstatic.com",
+    "googleusercontent.com",

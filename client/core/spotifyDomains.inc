@@ -2,3 +2,4 @@
     "scdn.co",
     "i.scdn.co",
     "audio-fa.scdn.co",
+    "spotifycdn.com",
