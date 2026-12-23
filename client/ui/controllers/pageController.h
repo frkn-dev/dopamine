@@ -27,6 +27,7 @@ namespace PageLoader
         PageSettingsLogging,
         PageSettingsSplitTunneling,
         PageSettingsSplitTunnelingOverview,
+        PageSettingsSplitTunnelingInfo,
         PageSettingsSplitPresets,
         PageSettingsAppSplitTunneling,
         PageSettingsKillSwitch,

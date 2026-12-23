@@ -25,6 +25,25 @@ PageType {
         anchors.topMargin: 20 + SettingsController.safeAreaTopMargin
     }
 
+    // Entry point to the explanation page. Sits opposite the back arrow so the
+    // header area keeps its usual layout.
+    ImageButtonType {
+        id: infoButton
+
+        anchors.top: parent.top
+        anchors.right: parent.right
+        anchors.rightMargin: 16
+        anchors.topMargin: 20 + SettingsController.safeAreaTopMargin
+
+        implicitWidth: 40
+        implicitHeight: 40
+
+        image: "qrc:/images/controls/info.svg"
+        imageColor: DopamineStyle.color.paleGray
+
+        onClicked: PageController.goToPage(PageEnum.PageSettingsSplitTunnelingInfo)
+    }
+
     ListViewType {
         id: listView
 

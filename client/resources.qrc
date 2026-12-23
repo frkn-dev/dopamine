@@ -163,6 +163,7 @@
         <file>ui/qml/Pages2/PageSettingsServersList.qml</file>
         <file>ui/qml/Pages2/PageSettingsSplitTunneling.qml</file>
         <file>ui/qml/Pages2/PageSettingsSplitTunnelingOverview.qml</file>
+        <file>ui/qml/Pages2/PageSettingsSplitTunnelingInfo.qml</file>
         <file>ui/qml/Pages2/PageSettingsRuAppsHelp.qml</file>
         <file>ui/qml/Pages2/PageSetupWizardApiServiceInfo.qml</file>
         <file>ui/qml/Pages2/PageSetupWizardApiServicesList.qml</file>

@@ -4937,9 +4937,67 @@ The test measures from your device, with the VPN off - through a tunnel every nu
     </message>
 </context>
 <context>
+    <name>PageSettingsSplitTunnelingInfo</name>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsSplitTunnelingInfo.qml" line="+45"/>
+        <source>How split tunneling works</source>
+        <translation>Як працює роздільне тунелювання</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Two directions</source>
+        <translation>Два напрямки</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Choose where traffic goes. «Only selected through VPN» sends the services you tick into the tunnel and lets everything else go directly. «Everything through VPN except selected» does the opposite: the tunnel carries all traffic, and the ticked services bypass it.</source>
+        <translation>Виберіть, куди йде трафік. «Лише вибрані через VPN» надсилає позначені сервіси в тунель, решта йде напряму. «Усе через VPN, крім вибраних» — навпаки: тунель несе весь трафік, а позначені сервіси йдуть в обхід.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Presets are services</source>
+        <translation>Пресети — це сервіси</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>A preset is a ready-made list of domains for one service. A ticked preset follows the direction above, so the same «Gemini + Google services» preset can either pull Google into the tunnel or push it around it.</source>
+        <translation>Пресет — готовий список доменів одного сервісу. Позначений пресет підкоряється напрямку вище, тому той самий пресет «Gemini + Google сервіси» може як затягнути Google у тунель, так і вивести його в обхід.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Routing is decided by domain name</source>
+        <translation>Маршрут визначається за іменем домену</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>The client reads DNS queries and compares the requested name with the preset by suffix, so a preset entry example.com also covers api.example.com and www.example.com. Addresses of services hosted on content networks are added to the tunnel as they are resolved.</source>
+        <translation>Клієнт читає DNS-запити й порівнює запитане ім&apos;я з пресетом за суфіксом: запис example.com покриває api.example.com і www.example.com. Адреси сервісів, що живуть на CDN, додаються в тунель у міру їх визначення.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>What is not covered</source>
+        <translation>Що не покривається</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Traffic over IPv6, applications that resolve names through their own encrypted DNS (DoH/DoT), and addresses an application cached before you connected can still go around the tunnel. This is why a service occasionally has to be reopened or the connection restarted.</source>
+        <translation>Трафік через IPv6, застосунки з власним зашифрованим DNS (DoH/DoT) і адреси, закешовані застосунком до підключення, можуть пройти повз тунель. Тому сервіс інколи доводиться відкрити заново або перепідключитися.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>If a service does not open</source>
+        <translation>Якщо сервіс не відкривається</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Reconnect: the preset list is refreshed when the app starts and when the tunnel comes up, so a service added on the server appears after a restart rather than in the middle of a session.</source>
+        <translation>Перепідключіться: список пресетів оновлюється під час запуску застосунку та підняття тунелю, тому сервіс, доданий на сервері, з&apos;явиться після перезапуску, а не посеред сесії.</translation>
+    </message>
+</context>
+<context>
     <name>PageSettingsSplitTunnelingOverview</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsSplitTunnelingOverview.qml" line="+47"/>
+        <location filename="../ui/qml/Pages2/PageSettingsSplitTunnelingOverview.qml" line="+66"/>
         <source>Split tunneling</source>
         <translation>Роздільне тунелювання</translation>
     </message>
@@ -7246,7 +7304,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
 <context>
     <name>ServersListView</name>
     <message>
-        <location filename="../ui/qml/Components/ServersListView.qml" line="+276"/>
+        <location filename="../ui/qml/Components/ServersListView.qml" line="+312"/>
         <source>All</source>
         <translation>Всі</translation>
     </message>
@@ -7255,7 +7313,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation type="vanished">Відключіться, щоб змінити протокол</translation>
     </message>
     <message>
-        <location line="-181"/>
+        <location line="-217"/>
         <location line="+11"/>
         <source>Super Duper</source>
         <translation>Super Duper</translation>
@@ -7294,7 +7352,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation type="vanished">Приватний</translation>
     </message>
     <message>
-        <location line="+555"/>
+        <location line="+591"/>
         <source>Delete %1?</source>
         <translation>Видалити %1?</translation>
     </message>
@@ -7314,27 +7372,32 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation>Відмінити</translation>
     </message>
     <message>
-        <location line="+303"/>
+        <location line="+317"/>
         <source>offline</source>
         <translation>офлайн</translation>
     </message>
     <message>
-        <location line="-273"/>
+        <location line="-287"/>
         <source>Auto-select</source>
         <translation>Автовибір</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-508"/>
+        <source>Shared · %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+509"/>
         <source>Fastest available server</source>
         <translation>Найшвидший доступний сервер</translation>
     </message>
     <message>
-        <location line="-477"/>
+        <location line="-507"/>
         <source>Subscription %1</source>
         <translation>Підписка %1</translation>
     </message>
     <message>
-        <location line="+60"/>
+        <location line="+90"/>
         <source>Other</source>
         <translation>Інше</translation>
     </message>
@@ -7355,7 +7418,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation>Server #1</translation>
     </message>
     <message>
-        <location line="+203"/>
+        <location line="+206"/>
         <location line="+7"/>
         <source>Server</source>
         <translation>Server</translation>
@@ -7502,7 +7565,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
 <context>
     <name>VpnConnection</name>
     <message>
-        <location filename="../vpnconnection.cpp" line="+817"/>
+        <location filename="../vpnconnection.cpp" line="+860"/>
         <source>Mbps</source>
         <translation>Mbps</translation>
     </message>
