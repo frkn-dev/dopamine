@@ -513,12 +513,73 @@ bool IosController::connectVpn(frkn::Proto proto, const QJsonObject& configurati
 
 void IosController::disconnectVpn()
 {
+    stopDNSProxy();
+
     if (!m_currentTunnel) {
         return;
     }
 
     if ([m_currentTunnel.connection isKindOfClass:[NETunnelProviderSession class]]) {
         [(NETunnelProviderSession *)m_currentTunnel.connection stopTunnel];
+    }
+}
+
+void IosController::startDNSProxy()
+{
+    if (@available(iOS 14.0, *)) {
+        NEDNSProxyManager *manager = NEDNSProxyManager.sharedManager;
+
+        [manager loadFromPreferencesWithCompletionHandler:^(NSError *loadError) {
+            if (loadError) {
+                qDebug().nospace() << "IosController::startDNSProxy : load error " << loadError.localizedDescription.UTF8String;
+                return;
+            }
+
+            NEDNSProxyProviderProtocol *proto = [[NEDNSProxyProviderProtocol alloc] init];
+            proto.providerBundleIdentifier = [NSString stringWithUTF8String:DNS_PROXY_BUNDLEID];
+            manager.providerProtocol = proto;
+            manager.localizedDescription = @"Dopamine DNS";
+            manager.enabled = YES;
+
+            [manager saveToPreferencesWithCompletionHandler:^(NSError *saveError) {
+                if (saveError) {
+                    qDebug().nospace() << "IosController::startDNSProxy : save error " << saveError.localizedDescription.UTF8String;
+                    return;
+                }
+
+                // A DNS proxy needs no explicit start: saving with enabled=YES is
+                // what makes the system load the extension. Re-read it so the
+                // reported state reflects what the system actually did.
+                [manager loadFromPreferencesWithCompletionHandler:^(NSError *reloadError) {
+                    if (reloadError) {
+                        qDebug().nospace() << "IosController::startDNSProxy : reload error " << reloadError.localizedDescription.UTF8String;
+                        return;
+                    }
+                    qDebug().nospace() << "IosController::startDNSProxy : enabled="
+                                       << (manager.isEnabled ? "yes" : "no");
+                }];
+            }];
+        }];
+    }
+}
+
+void IosController::stopDNSProxy()
+{
+    if (@available(iOS 14.0, *)) {
+        NEDNSProxyManager *manager = NEDNSProxyManager.sharedManager;
+
+        if (!manager.isEnabled) {
+            return;
+        }
+
+        manager.enabled = NO;
+        [manager saveToPreferencesWithCompletionHandler:^(NSError *saveError) {
+            if (saveError) {
+                qDebug().nospace() << "IosController::stopDNSProxy : save error " << saveError.localizedDescription.UTF8String;
+                return;
+            }
+            qDebug() << "IosController::stopDNSProxy : disabled";
+        }];
     }
 }
 
@@ -1354,6 +1415,10 @@ void IosController::saveAndStartTunnel()
                         emit connectionStateChanged(Vpn::ConnectionState::Error);
                     } else {
                         qDebug().nospace() << "IosController::startTunnel :" << m_currentTunnel.localizedDescription << protocolName << " : Starting the tunnel succeeded";
+
+                        // Phase 1: bring the DNS proxy up next to the tunnel so we
+                        // can observe whether iOS keeps both providers alive.
+                        this->startDNSProxy();
                     }
             }];
         });

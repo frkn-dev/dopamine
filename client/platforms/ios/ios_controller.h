@@ -116,6 +116,8 @@ private:
 
     void startTunnel();
     void saveAndStartTunnel();
+    void startDNSProxy();
+    void stopDNSProxy();
     void emitConnectionStateIfChanged(Vpn::ConnectionState state);
 
 private:
