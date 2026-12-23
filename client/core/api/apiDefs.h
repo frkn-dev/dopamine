@@ -2,6 +2,7 @@
 #define APIDEFS_H
 
 #include <QString>
+#include <QStringList>
 
 namespace apiDefs
 {
@@ -81,6 +82,23 @@ namespace apiDefs
 
     const int requestTimeoutMsecs = 45 * 1000;
     const int proxyHealthTimeoutMsecs = 8 * 1000;
+
+    /// Entry points to the api backend, in the order they must be tried.
+    ///
+    /// Every request walks this list: the first host that answers wins, and the
+    /// next one is used only when the previous timed out or was unreachable.
+    /// Order matters — mirrors are listed from the most preferred to the last
+    /// resort, and `api.frkn.org` stays at the end so the canonical name is only
+    /// used when nothing else responds.
+    inline QStringList gatewayEndpoints()
+    {
+        return {
+            QStringLiteral("https://api.frkn.app/"),
+            QStringLiteral("https://api.fuckrkn1.org/"),
+            QStringLiteral("https://api.fuckrkn1.xyz/"),
+            QStringLiteral("https://api.frkn.org/"),
+        };
+    }
 }
 
 #endif // APIDEFS_H

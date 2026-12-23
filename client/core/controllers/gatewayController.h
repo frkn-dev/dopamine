@@ -70,7 +70,13 @@ private:
 
     int m_requestTimeoutMsecs;
     QString m_gatewayEndpoint;
-    QString m_fallbackEndpoint;
+    /// Endpoints in the order they must be tried: the caller's host first,
+    /// then every api mirror.
+    QStringList m_endpoints;
+    int m_endpointIndex = 0;
+
+    /// Moves to the next endpoint. False when the chain is exhausted.
+    bool tryNextEndpoint();
     bool m_isDevEnvironment = false;
     bool m_isStrictKillSwitchEnabled = false;
 

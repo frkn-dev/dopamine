@@ -4,6 +4,7 @@
 #include "QThread"
 
 #include "core/networkUtilities.h"
+#include "core/api/apiDefs.h"
 #include "version.h"
 
 #include "containers/containers_defs.h"
@@ -22,11 +23,13 @@ namespace
     // relay in CZ that fronts the same backend — kept as the fallback, because
     // when the relay is throttled or its route dies the direct name still
     // works, and vice versa.
-    constexpr char gatewayEndpoint[] = "https://api2.frkn.org/";
+    // The chain itself lives in apiDefs::gatewayEndpoints(); this is the first
+    // entry, kept as a member default so developer overrides still apply.
+    const QString gatewayEndpoint = apiDefs::gatewayEndpoints().value(0);
     // Secondary API host, tried once when the primary one times out / is
     // unreachable (see GatewayController). Must serve the same backend with a
     // TLS certificate covering this name.
-    constexpr char gatewayEndpointFallback[] = "https://api.frkn.org/";
+    const QString gatewayEndpointFallback = apiDefs::gatewayEndpoints().value(1);
 }
 
 Settings::Settings(QObject *parent) : QObject(parent), m_settings(ORGANIZATION_NAME, APPLICATION_NAME, this)
@@ -564,6 +567,22 @@ void Settings::setDevGatewayEndpoint()
 QString Settings::getGatewayEndpoint(bool isTestPurchase)
 {
     return isTestPurchase ? DEV_AGW_ENDPOINT : m_gatewayEndpoint;
+}
+
+QStringList Settings::getGatewayEndpoints(bool isTestPurchase)
+{
+    if (isTestPurchase) {
+        return { QString(DEV_AGW_ENDPOINT) };
+    }
+
+    // m_gatewayEndpoint can be overridden (dev builds, tests); the rest of the
+    // chain is fixed and always tried in the declared order.
+    QStringList chain = apiDefs::gatewayEndpoints();
+    if (chain.isEmpty()) {
+        return { m_gatewayEndpoint };
+    }
+    chain[0] = m_gatewayEndpoint;
+    return chain;
 }
 
 QString Settings::getGatewayEndpointFallback(bool isTestPurchase)

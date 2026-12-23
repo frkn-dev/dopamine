@@ -941,6 +941,8 @@ public:
     void setDevGatewayEndpoint();
     QString getGatewayEndpoint(bool isTestPurchase = false);
     QString getGatewayEndpointFallback(bool isTestPurchase = false);
+    /// Full endpoint chain, in the order requests must try them.
+    QStringList getGatewayEndpoints(bool isTestPurchase = false);
     bool isDevGatewayEnv(bool isTestPurchase = false);
     void toggleDevGatewayEnv(bool enabled);
 

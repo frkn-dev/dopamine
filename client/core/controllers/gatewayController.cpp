@@ -63,11 +63,40 @@ GatewayController::GatewayController(const QString &gatewayEndpoint, const bool 
                                      const bool isStrictKillSwitchEnabled, QObject *parent, const QString &fallbackEndpoint)
     : QObject(parent),
       m_gatewayEndpoint(gatewayEndpoint),
-      m_fallbackEndpoint(fallbackEndpoint),
       m_isDevEnvironment(isDevEnvironment),
       m_requestTimeoutMsecs(requestTimeoutMsecs),
       m_isStrictKillSwitchEnabled(isStrictKillSwitchEnabled)
 {
+    // Chain: the host the caller asked for first, then every api mirror in the
+    // declared order. A caller-supplied fallback keeps its old meaning and goes
+    // last, so existing call sites keep their behaviour.
+    QStringList chain;
+    chain << gatewayEndpoint;
+    for (const QString &endpoint : apiDefs::gatewayEndpoints()) {
+        if (!endpoint.isEmpty() && !chain.contains(endpoint)) {
+            chain << endpoint;
+        }
+    }
+    if (!fallbackEndpoint.isEmpty() && !chain.contains(fallbackEndpoint)) {
+        chain << fallbackEndpoint;
+    }
+    m_endpoints = chain;
+    m_endpointIndex = 0;
+}
+
+bool GatewayController::tryNextEndpoint()
+{
+    while (m_endpointIndex + 1 < m_endpoints.size()) {
+        ++m_endpointIndex;
+        const QString next = m_endpoints.at(m_endpointIndex);
+        if (next.isEmpty() || next == m_gatewayEndpoint) {
+            continue;
+        }
+        m_gatewayEndpoint = next;
+        m_proxyUrl.clear();
+        return true;
+    }
+    return false;
 }
 
 GatewayController::EncryptedRequestData GatewayController::prepareRequest(const QString &endpoint, const QJsonObject &apiPayload)
@@ -189,15 +218,12 @@ ErrorCode GatewayController::post(const QString &endpoint, const QJsonObject api
 {
     ErrorCode errorCode = doPost(endpoint, apiPayload, responseBody);
 
-    // The primary API host timed out or is unreachable — retry once against the
-    // fallback host (same backend, different name). HTTP-level errors (404/409/501)
-    // are not retried: the fallback would answer the same.
-    if (!m_fallbackEndpoint.isEmpty() && m_fallbackEndpoint != m_gatewayEndpoint
-        && (errorCode == ErrorCode::ApiConfigTimeoutError || errorCode == ErrorCode::ApiConfigDownloadError)) {
-        qWarning() << "[AGW] primary endpoint failed with" << static_cast<int>(errorCode)
-                   << "— retrying via fallback endpoint" << m_fallbackEndpoint;
-        m_gatewayEndpoint = m_fallbackEndpoint;
-        m_proxyUrl.clear();
+    // The API host timed out or is unreachable — try the next mirror in the chain.
+    // HTTP-level errors (404/409/501) are not retried: every mirror answers the same.
+    while ((errorCode == ErrorCode::ApiConfigTimeoutError || errorCode == ErrorCode::ApiConfigDownloadError)
+           && tryNextEndpoint()) {
+        qWarning() << "[AGW] endpoint failed with" << static_cast<int>(errorCode)
+                   << "— retrying via" << m_gatewayEndpoint;
         errorCode = doPost(endpoint, apiPayload, responseBody);
     }
     return errorCode;
@@ -208,12 +234,10 @@ ErrorCode GatewayController::postWithStatus(const QString &endpoint, const QJson
 {
     ErrorCode errorCode = doPost(endpoint, apiPayload, responseBody, &httpStatus);
 
-    if (!m_fallbackEndpoint.isEmpty() && m_fallbackEndpoint != m_gatewayEndpoint
-        && (errorCode == ErrorCode::ApiConfigTimeoutError || errorCode == ErrorCode::ApiConfigDownloadError)) {
-        qWarning() << "[AGW] primary endpoint failed with" << static_cast<int>(errorCode)
-                   << "— retrying via fallback endpoint" << m_fallbackEndpoint;
-        m_gatewayEndpoint = m_fallbackEndpoint;
-        m_proxyUrl.clear();
+    while ((errorCode == ErrorCode::ApiConfigTimeoutError || errorCode == ErrorCode::ApiConfigDownloadError)
+           && tryNextEndpoint()) {
+        qWarning() << "[AGW] endpoint failed with" << static_cast<int>(errorCode)
+                   << "— retrying via" << m_gatewayEndpoint;
         errorCode = doPost(endpoint, apiPayload, responseBody, &httpStatus);
     }
     return errorCode;
@@ -367,12 +391,9 @@ QFuture<QPair<ErrorCode, QByteArray>> GatewayController::postAsync(const QString
             // клиент не пробует второй хост и просто показывает ошибку.
             // В синхронном post() это уже было, в async — нет.
             const bool serverSideFailure = httpStatusCode >= 500;
-            if ((unreachable || serverSideFailure) && !m_fallbackEndpoint.isEmpty() && m_gatewayEndpoint != m_fallbackEndpoint) {
-                qWarning() << "[AGW] primary endpoint failed with" << replyError << "— retrying via fallback endpoint" << m_fallbackEndpoint;
-                const QString fallback = m_fallbackEndpoint;
-                QMetaObject::invokeMethod(this, [this, promise, endpoint, apiPayload, fallback]() {
-                    m_gatewayEndpoint = fallback;
-                    m_proxyUrl.clear();
+            if ((unreachable || serverSideFailure) && tryNextEndpoint()) {
+                qWarning() << "[AGW] endpoint failed with" << replyError << "— retrying via" << m_gatewayEndpoint;
+                QMetaObject::invokeMethod(this, [this, promise, endpoint, apiPayload]() {
                     auto *watcher = new QFutureWatcher<QPair<ErrorCode, QByteArray>>();
                     connect(watcher, &QFutureWatcherBase::finished, watcher, [promise, watcher]() {
                         const auto result = watcher->result();
