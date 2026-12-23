@@ -63,6 +63,45 @@ struct DNSAnswerParserTest {
         return Data(bytes)
     }
 
+    /// Builds a response carrying a CNAME record followed by an A record.
+    static func buildCnameResponse(question: String, target: String, address: String) -> Data {
+        var bytes: [UInt8] = []
+
+        bytes += [0x12, 0x34, 0x81, 0x80]
+        bytes += [0x00, 0x01]
+        bytes += [0x00, 0x02]                 // two answers
+        bytes += [0x00, 0x00, 0x00, 0x00]
+
+        for label in question.split(separator: ".") {
+            bytes.append(UInt8(label.count))
+            bytes += Array(label.utf8)
+        }
+        bytes.append(0x00)
+        bytes += [0x00, 0x01, 0x00, 0x01]
+
+        // Answer 1: CNAME, owner = pointer to the question name, rdata = target
+        bytes += [0xC0, 0x0C]
+        bytes += [0x00, 0x05, 0x00, 0x01]
+        bytes += [0x00, 0x00, 0x00, 0x3C]
+        var rdata: [UInt8] = []
+        for label in target.split(separator: ".") {
+            rdata.append(UInt8(label.count))
+            rdata += Array(label.utf8)
+        }
+        rdata.append(0x00)
+        bytes += [0x00, UInt8(rdata.count)]
+        bytes += rdata
+
+        // Answer 2: A record for the target, owner = pointer to answer 1's owner
+        bytes += [0xC0, 0x0C]
+        bytes += [0x00, 0x01, 0x00, 0x01]
+        bytes += [0x00, 0x00, 0x00, 0x3C]
+        bytes += [0x00, 0x04]
+        bytes += address.split(separator: ".").map { UInt8($0)! }
+
+        return Data(bytes)
+    }
+
     static func main() {
         // Compressed answer name (the normal shape on the wire).
         let compressed = buildResponse(name: "scontent-vie1-1.cdninstagram.com",
@@ -96,6 +135,16 @@ struct DNSAnswerParserTest {
         let full = buildResponse(name: "example.com", addresses: ["1.2.3.4"], compressed: true)
         check(DNSAnswerParser.ipv4Addresses(from: full.prefix(20)).isEmpty,
               "truncated response yields nothing")
+
+        // CNAME parsing: the target is what the app dials separately.
+        let cnameResponse = buildCnameResponse(question: "pbs.twimg.com",
+                                               target: "pbs.twimg.com.cdn.cloudflare.net",
+                                               address: "104.18.40.10")
+        let targets = DNSAnswerParser.cnameTargets(from: cnameResponse)
+        check(targets == ["pbs.twimg.com.cdn.cloudflare.net"],
+              "cname target parsed, got \(targets)")
+        check(DNSAnswerParser.ipv4Addresses(from: cnameResponse) == ["104.18.40.10"],
+              "A record following a CNAME is still collected")
 
         if failures == 0 {
             print("dns_answer_parser_test: all assertions passed")

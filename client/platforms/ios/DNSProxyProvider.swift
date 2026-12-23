@@ -32,6 +32,12 @@ final class DNSProxyProvider: NEDNSProxyProvider {
     private var domainsSide = ""
     /// Modification time of the preset file the current list came from.
     private var presetsFileMtime: Date?
+    /// CNAME target -> the matched preset name that produced it. A matched name
+    /// often answers with a CNAME on someone else's domain (pbs.twimg.com ->
+    /// pbs.twimg.com.cdn.cloudflare.net); the app then resolves that target on
+    /// its own, and by name it is not a subdomain of the preset, so without this
+    /// map its addresses never reach the tunnel and images stop loading.
+    private var trustedCnameTargets: [String: String] = [:]
 
     override func startProxy(options: [String: Any]? = nil,
                              completionHandler: @escaping (Error?) -> Void) {
@@ -295,7 +301,20 @@ final class DNSProxyProvider: NEDNSProxyProvider {
     /// are taken from the live response and handed to the tunnel through a file.
     private func recordAddressesIfNeeded(name: String, response: Data) {
         guard domainsSide == "include", !presetDomains.isEmpty else { return }
-        guard DomainMatch.firstMatch(name, presetDomains) != nil else { return }
+
+        let matched = DomainMatch.firstMatch(name, presetDomains)
+        let trustedOrigin = trustedCnameTargets[name.lowercased()]
+
+        // Either the queried name is in a preset, or it is a CNAME target we
+        // learned from a name that was.
+        guard matched != nil || trustedOrigin != nil else { return }
+
+        if matched != nil {
+            for target in DNSAnswerParser.cnameTargets(from: response) {
+                trustedCnameTargets[target.lowercased()] = matched
+                self.nlog("cname \(name) -> \(target) trusted")
+            }
+        }
 
         let addresses = DNSAnswerParser.ipv4Addresses(from: response)
         guard !addresses.isEmpty else { return }
@@ -337,6 +356,10 @@ final class DNSProxyProvider: NEDNSProxyProvider {
         }
 
         guard let matched = DomainMatch.firstMatch(name, presetDomains) else {
+            // A CNAME target learned from a matched name is on our side too.
+            if let origin = trustedCnameTargets[name.lowercased()] {
+                return "-> tunnel via \(origin) (cname)"
+            }
             // In include mode an unclassified name must eventually go INTO the
             // tunnel; logging it as unmatched is what makes that leak visible.
             return domainsSide == "include" ? "-> unmatched(leak)" : "-> tunnel"
