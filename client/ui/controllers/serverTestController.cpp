@@ -1,3 +1,4 @@
+#include "core/api/apiDefs.h"
 #include "serverTestController.h"
 
 #include "ui/models/node_endpoints.h"
@@ -529,7 +530,7 @@ void ServerTestController::fetchBenchMap(std::function<void()> then)
         return;
     }
     m_benchFetchInFlight = true;
-    QNetworkRequest request{ QUrl(QStringLiteral("https://api.frkn.org/status")) };
+    QNetworkRequest request{ QUrl(apiDefs::apiBase() + QStringLiteral("/status")) };
     request.setHeader(QNetworkRequest::UserAgentHeader, m_userAgent);
     request.setTransferTimeout(6000);
 

@@ -31,7 +31,7 @@
 
 namespace
 {
-    const QString frknApiBase = QStringLiteral("https://api.frkn.org/sub?id=");
+    const QString frknApiBase = apiDefs::apiBase() + QStringLiteral("/sub?id=");
 
     // FRKN short code from the ЛК: Crockford base32, 10 significant chars.
     // The display form is k7f2-9mxq-4t, the stored form is contiguous, and the

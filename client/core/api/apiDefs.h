@@ -99,6 +99,21 @@ namespace apiDefs
             QStringLiteral("https://api.frkn.org/"),
         };
     }
+
+    /// Base URL for callers that build their own request instead of going through
+    /// GatewayController: the preferred mirror, without a trailing slash.
+    ///
+    /// Every hardcoded `https://api.frkn.org/...` in the client now builds on this,
+    /// so a mirror change is a one-line edit here and no call site silently keeps
+    /// talking to the last host of the chain.
+    inline QString apiBase()
+    {
+        QString base = gatewayEndpoints().value(0);
+        if (base.endsWith(QLatin1Char('/'))) {
+            base.chop(1);
+        }
+        return base;
+    }
 }
 
 #endif // APIDEFS_H

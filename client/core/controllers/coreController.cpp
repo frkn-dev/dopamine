@@ -1,3 +1,4 @@
+#include "core/api/apiDefs.h"
 #include "coreController.h"
 
 #include <QDirIterator>
@@ -414,7 +415,7 @@ void CoreController::initControllers()
                                 // not a short code after all — legacy subscriber-id flow;
                                 // its result signals drive the page, busy stays on
                                 m_importController->fetchAndImportFromUrl(
-                                        QStringLiteral("https://api.frkn.org/sub?id=") + QUrl::toPercentEncoding(code));
+                                        apiDefs::apiBase() + QStringLiteral("/sub?id=") + QUrl::toPercentEncoding(code));
                                 return;
                             }
 

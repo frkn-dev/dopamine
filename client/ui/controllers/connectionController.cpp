@@ -3,6 +3,7 @@
 #include "connectionController.h"
 
 #include "core/errorstrings.h"
+#include "core/api/apiDefs.h"
 #include "ui/models/node_endpoints.h"
 
 #include <QDateTime>
@@ -11,6 +12,7 @@
 #include <QHostAddress>
 #include <QJsonArray>
 #include <QHostInfo>
+#include <QUrl>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QRandomGenerator>
@@ -1985,7 +1987,9 @@ void ConnectionController::startPostConnectCheck()
 
     // Активная проверка: резолв имени через туннель. Если resolver молчит —
     // трафик внутрь уходит, а ответы не возвращаются.
-    QHostInfo::lookupHost(QStringLiteral("api.frkn.org"), this, [this](const QHostInfo &info) {
+    // Имя берём из цепочки зеркал, чтобы проверка не зависела от одного хоста.
+    const QString apiProbeHost = QUrl(apiDefs::apiBase()).host();
+    QHostInfo::lookupHost(apiProbeHost, this, [this](const QHostInfo &info) {
         if (!m_isConnected || !m_postCheckPending) {
             return;
         }

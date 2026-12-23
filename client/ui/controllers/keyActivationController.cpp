@@ -1,3 +1,4 @@
+#include "core/api/apiDefs.h"
 #include "keyActivationController.h"
 
 #include <QJsonDocument>
@@ -11,7 +12,7 @@
 
 namespace
 {
-    const QString keyApiBase = QStringLiteral("https://api.frkn.org/key");
+    const QString keyApiBase = apiDefs::apiBase() + QStringLiteral("/key");
 
     // Key activation goes to the shard flow, not to `/key/activate`. The site
     // gets there through its browser `Origin`, which the api whitelists; the app
@@ -19,7 +20,7 @@ namespace
     // catalogue and the payer would get v1 connections and no grant at all —
     // no cards, no shards. `/v1/activate` states the flow explicitly and answers
     // the same envelope (`response.instance.Key`), so nothing else changes here.
-    const QString activateApiUrl = QStringLiteral("https://api.frkn.org/v1/activate");
+    const QString activateApiUrl = apiDefs::apiBase() + QStringLiteral("/v1/activate");
 
     QJsonObject keyObjectFromResponse(const QByteArray &responseData)
     {

@@ -981,7 +981,7 @@ void ApiConfigsController::fetchShortCode()
     }
 
     QNetworkRequest request;
-    request.setUrl(QUrl(QStringLiteral("https://api.frkn.org/short?subscription_id=") + subscriptionId));
+    request.setUrl(QUrl(apiDefs::apiBase() + QStringLiteral("/short?subscription_id=") + subscriptionId));
     request.setRawHeader("Accept", "application/json");
     request.setTransferTimeout(10000);
 
@@ -1041,7 +1041,7 @@ void ApiConfigsController::fetchReferralStatus()
     emit referralChanged();
 
     QNetworkRequest request;
-    request.setUrl(QUrl(QStringLiteral("https://api.frkn.org/v1/referral/status?subscription_id=") + subscriptionId));
+    request.setUrl(QUrl(apiDefs::apiBase() + QStringLiteral("/v1/referral/status?subscription_id=") + subscriptionId));
     request.setRawHeader("Accept", "application/json");
     request.setTransferTimeout(10000);
 

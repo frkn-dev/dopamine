@@ -122,7 +122,7 @@ QString formatLimit(qint64 limit)
 QString fetchShortCode(const QString &subscriptionId)
 {
     QNetworkAccessManager manager; // lives in the worker thread on purpose
-    QNetworkRequest request(QUrl(QStringLiteral("https://api.frkn.org/short?subscription_id=") + subscriptionId));
+    QNetworkRequest request(QUrl(apiDefs::apiBase() + QStringLiteral("/short?subscription_id=") + subscriptionId));
     request.setRawHeader("Accept", "application/json");
     request.setTransferTimeout(10000);
 
@@ -252,7 +252,7 @@ bool fetchAccountInfo(Settings &settings, QSharedPointer<GatewayController> &gat
 bool fetchSubscriptionFacts(const QString &subscriptionId, SubscriptionRow &row)
 {
     QNetworkAccessManager manager; // lives in the worker thread on purpose
-    QNetworkRequest request(QUrl(QStringLiteral("https://api.frkn.org/subscription/") + subscriptionId));
+    QNetworkRequest request(QUrl(apiDefs::apiBase() + QStringLiteral("/subscription/") + subscriptionId));
     request.setRawHeader("Accept", "application/json");
     // Under the iOS watchdog budget: this wait blocks a worker thread.
     request.setTransferTimeout(2200);

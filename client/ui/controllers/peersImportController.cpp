@@ -654,7 +654,7 @@ QJsonObject buildPoolRow(const QString &subscriptionId, const PoolGroup &group, 
 bool subscriptionIsSuspended(Settings &settings, const QString &subscriptionId)
 {
     QNetworkAccessManager manager; // worker thread
-    QNetworkRequest request(QUrl(QStringLiteral("https://api.frkn.org/subscription/") + subscriptionId));
+    QNetworkRequest request(QUrl(apiDefs::apiBase() + QStringLiteral("/subscription/") + subscriptionId));
     request.setRawHeader("Accept", "application/json");
     request.setTransferTimeout(2200);
 
