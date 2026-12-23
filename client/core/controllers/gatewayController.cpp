@@ -216,6 +216,7 @@ GatewayController::DecryptionResult GatewayController::tryDecryptResponseBody(co
 
 ErrorCode GatewayController::post(const QString &endpoint, const QJsonObject apiPayload, QByteArray &responseBody)
 {
+    qWarning() << "[AGW] request via" << m_gatewayEndpoint << endpoint;
     ErrorCode errorCode = doPost(endpoint, apiPayload, responseBody);
 
     // The API host timed out or is unreachable — try the next mirror in the chain.
@@ -232,6 +233,7 @@ ErrorCode GatewayController::post(const QString &endpoint, const QJsonObject api
 ErrorCode GatewayController::postWithStatus(const QString &endpoint, const QJsonObject apiPayload, QByteArray &responseBody,
                                             int &httpStatus)
 {
+    qWarning() << "[AGW] request via" << m_gatewayEndpoint << endpoint;
     ErrorCode errorCode = doPost(endpoint, apiPayload, responseBody, &httpStatus);
 
     while ((errorCode == ErrorCode::ApiConfigTimeoutError || errorCode == ErrorCode::ApiConfigDownloadError)
@@ -331,6 +333,7 @@ ErrorCode GatewayController::doPost(const QString &endpoint, const QJsonObject &
 
 QFuture<QPair<ErrorCode, QByteArray>> GatewayController::postAsync(const QString &endpoint, const QJsonObject apiPayload)
 {
+    qWarning() << "[AGW] request via" << m_gatewayEndpoint << endpoint;
     auto promise = QSharedPointer<QPromise<QPair<ErrorCode, QByteArray>>>::create();
     promise->start();
 
