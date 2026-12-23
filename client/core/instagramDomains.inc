@@ -8,3 +8,7 @@
     "ig.me",
     "fbcdn.net",
     "fbsbx.com",
+    "facebook.com",
+    "fb.com",
+    "threads.net",
+    "threads.com",
