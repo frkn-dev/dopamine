@@ -714,6 +714,26 @@ void VpnConnection::appendSplitTunnelingConfig()
             appendAll(includeSitesJsonArray, includeIps);
             appendAll(excludeSitesJsonArray, excludeIps);
 
+            // Keep the preset DOMAINS (not the resolved addresses) for the iOS
+            // DNS proxy. Presets list apex domains while apps dial subdomains,
+            // so only a name-based set can classify "api.openai.com" under an
+            // "openai.com" preset; a frozen /32 set cannot.
+            QJsonArray presetDomains;
+            QString domainsSide;
+            if (!alwaysVpn.hosts.isEmpty()) {
+                for (const QString &host : alwaysVpn.hosts) {
+                    presetDomains.append(host);
+                }
+                domainsSide = QStringLiteral("include");
+            } else if (!alwaysDirect.hosts.isEmpty()) {
+                for (const QString &host : alwaysDirect.hosts) {
+                    presetDomains.append(host);
+                }
+                domainsSide = QStringLiteral("exclude");
+            }
+            m_vpnConfiguration.insert(config_key::splitTunnelDomains, presetDomains);
+            m_vpnConfiguration.insert(config_key::splitTunnelDomainsSide, domainsSide);
+
             const QVector<QPair<QHostAddress, int>> sharedCdn = {
                 { QHostAddress(QStringLiteral("104.16.0.0")), 12 },
                 { QHostAddress(QStringLiteral("104.64.0.0")), 10 },

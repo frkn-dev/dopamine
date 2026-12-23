@@ -137,6 +137,14 @@ namespace frkn
         // domain sets, consumed by the iOS network extension (see vpnconnection.cpp)
         constexpr char splitTunnelIncludeSites[] = "splitTunnelIncludeSites";
         constexpr char splitTunnelExcludeSites[] = "splitTunnelExcludeSites";
+        // Domain names (not addresses) of the presets that are active, kept
+        // before resolution so the iOS DNS proxy can classify by name. Presets
+        // list apex domains and apps dial subdomains, so the extension matches
+        // on suffixes; the resolved include/exclude sets above cannot do that.
+        constexpr char splitTunnelDomains[] = "splitTunnelDomains";
+        // Which side those domains belong to: "include" (through the VPN) or
+        // "exclude" (around it). Empty when no preset is active.
+        constexpr char splitTunnelDomainsSide[] = "splitTunnelDomainsSide";
 
         constexpr char splitTunnelApps[] = "splitTunnelApps";
         constexpr char appSplitTunnelType[] = "appSplitTunnelType";

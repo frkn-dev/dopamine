@@ -527,6 +527,43 @@ void IosController::disconnectVpn()
 void IosController::startDNSProxy()
 {
     if (@available(iOS 14.0, *)) {
+        // Hand the preset domain list to the extension: the two providers are
+        // separate processes and NEDNSProxyProvider exposes no configuration.
+        NSUserDefaults *defaults = [[NSUserDefaults alloc] initWithSuiteName:@"group.org.frkn.dopamine"];
+        if (defaults) {
+            const QJsonArray domains = m_rawConfig[config_key::splitTunnelDomains].toArray();
+            NSMutableArray<NSString *> *names = [NSMutableArray array];
+            for (const auto &value : domains) {
+                const QString entry = value.toString().trimmed();
+                if (!entry.isEmpty()) {
+                    [names addObject:entry.toNSString()];
+                }
+            }
+            [defaults setObject:names forKey:@"dnsProxyDomains"];
+            const QString side = m_rawConfig[config_key::splitTunnelDomainsSide].toString();
+            [defaults setObject:side.toNSString() forKey:@"dnsProxyDomainsSide"];
+
+            // Also write a file: the extension is long-lived and does not restart
+            // on every reconnect, so it re-reads this on each query. UserDefaults
+            // is cached per process and would keep the first (empty) list.
+            NSURL *container = [[NSFileManager defaultManager]
+                containerURLForSecurityApplicationGroupIdentifier:@"group.org.frkn.dopamine"];
+            if (container) {
+                NSDictionary *payload = @{
+                    @"domains": names,
+                    @"side": side.toNSString()
+                };
+                NSData *json = [NSJSONSerialization dataWithJSONObject:payload options:0 error:nil];
+                if (json) {
+                    [json writeToURL:[container URLByAppendingPathComponent:@"dnsPresets.json"]
+                         atomically:YES];
+                }
+            }
+
+            qDebug().nospace() << "IosController::startDNSProxy : preset domains=" << names.count
+                               << " side=" << side;
+        }
+
         NEDNSProxyManager *manager = NEDNSProxyManager.sharedManager;
 
         [manager loadFromPreferencesWithCompletionHandler:^(NSError *loadError) {

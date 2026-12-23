@@ -26,10 +26,18 @@ final class DNSProxyProvider: NEDNSProxyProvider {
     private var activeFlows = 0
     private let flowLock = NSLock()
 
+    /// Preset domains for this connection, handed over through the App Group.
+    private var presetDomains: [String] = []
+    /// "include" = those names go through the VPN, "exclude" = around it.
+    private var domainsSide = ""
+    /// Modification time of the preset file the current list came from.
+    private var presetsFileMtime: Date?
+
     override func startProxy(options: [String: Any]? = nil,
                              completionHandler: @escaping (Error?) -> Void) {
-        if let configured = UserDefaults(suiteName: "group.org.frkn.dopamine")?
-            .string(forKey: "dnsProxyUpstream") {
+        let defaults = UserDefaults(suiteName: "group.org.frkn.dopamine")
+
+        if let configured = defaults?.string(forKey: "dnsProxyUpstream") {
             let parsed = configured.split(separator: ",")
                 .map { $0.trimmingCharacters(in: .whitespaces) }
                 .filter { !$0.isEmpty }
@@ -38,8 +46,52 @@ final class DNSProxyProvider: NEDNSProxyProvider {
             }
         }
 
-        self.nlog("startProxy upstreams=\(upstreams.joined(separator: ","))")
+        if let stored = defaults?.stringArray(forKey: "dnsProxyDomains") {
+            presetDomains = stored
+        }
+        domainsSide = defaults?.string(forKey: "dnsProxyDomainsSide") ?? ""
+
+        // The file is the authoritative copy: the app rewrites it on every
+        // connect, while this extension may stay alive across reconnects.
+        self.refreshPresets()
+
+        self.nlog("startProxy upstreams=\(upstreams.joined(separator: ",")) "
+                  + "presets=\(presetDomains.count) side=\(domainsSide.isEmpty ? "none" : domainsSide)")
         completionHandler(nil)
+    }
+
+    /// Re-reads the preset list when the app has rewritten it.
+    ///
+    /// UserDefaults is cached per process, so a long-lived extension would keep
+    /// the list it saw at start-up — measured: the app enabled the proxy once,
+    /// the user then switched presets, reconnected, and the extension still
+    /// classified everything as "no-presets". The file's modification time is
+    /// the cheap invalidation signal.
+    private func refreshPresets() {
+        guard let container = FileManager.default
+            .containerURL(forSecurityApplicationGroupIdentifier: "group.org.frkn.dopamine") else {
+            return
+        }
+
+        let url = container.appendingPathComponent("dnsPresets.json")
+        let attributes = try? FileManager.default.attributesOfItem(atPath: url.path)
+        let modified = attributes?[.modificationDate] as? Date
+
+        if let modified, modified == presetsFileMtime {
+            return
+        }
+
+        guard let data = try? Data(contentsOf: url),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            return
+        }
+
+        presetsFileMtime = modified
+        presetDomains = (json["domains"] as? [String]) ?? []
+        domainsSide = (json["side"] as? String) ?? ""
+
+        self.nlog("presets refreshed from file: count=\(presetDomains.count) "
+                  + "side=\(domainsSide.isEmpty ? "none" : domainsSide)")
     }
 
     override func stopProxy(with reason: NEProviderStopReason,
@@ -104,7 +156,7 @@ final class DNSProxyProvider: NEDNSProxyProvider {
             for (index, datagram) in datagrams.enumerated() {
                 let endpoint = endpoints[index]
                 let name = DNSQueryName.parse(datagram) ?? "<unparsed>"
-                self.nlog("query name=\(name) bytes=\(datagram.count)")
+                self.nlog("query name=\(name) bytes=\(datagram.count) \(self.classify(name))")
 
                 group.enter()
                 self.forward(datagram: datagram) { [weak self] response in
@@ -229,6 +281,30 @@ final class DNSProxyProvider: NEDNSProxyProvider {
         self.queue.asyncAfter(deadline: .now() + 5) {
             finishOnce(nil)
         }
+    }
+
+    // MARK: - Classification
+
+    /// Decides which side a queried name belongs to, by suffix against the
+    /// preset domains. Phase 2 only records the decision: the actual route /
+    /// address handling is the next phase, so nothing is changed yet.
+    private func classify(_ name: String) -> String {
+        // The app may have switched presets since this extension started.
+        self.refreshPresets()
+
+        guard !presetDomains.isEmpty, !domainsSide.isEmpty else {
+            return "-> no-presets"
+        }
+
+        guard let matched = DomainMatch.firstMatch(name, presetDomains) else {
+            // In include mode an unclassified name must eventually go INTO the
+            // tunnel; logging it as unmatched is what makes that leak visible.
+            return domainsSide == "include" ? "-> unmatched(leak)" : "-> tunnel"
+        }
+
+        return domainsSide == "include"
+            ? "-> tunnel via \(matched)"
+            : "-> direct via \(matched)"
     }
 
     // MARK: - Bookkeeping
