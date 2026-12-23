@@ -23,6 +23,7 @@
 #include <QtConcurrent/QtConcurrent>
 
 #include "core/api/apiDefs.h"
+#include "core/api/apiFallback.h"
 #include "core/controllers/gatewayController.h"
 #include "core/controllers/peersController.h"
 #include "core/defs.h"
@@ -122,19 +123,14 @@ QString formatLimit(qint64 limit)
 QString fetchShortCode(const QString &subscriptionId)
 {
     QNetworkAccessManager manager; // lives in the worker thread on purpose
-    QNetworkRequest request(QUrl(apiDefs::apiBase() + QStringLiteral("/short?subscription_id=") + subscriptionId));
-    request.setRawHeader("Accept", "application/json");
-    request.setTransferTimeout(10000);
-
-    QNetworkReply *reply = manager.get(request);
-    QEventLoop loop;
-    QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
-    // Transfer timeout does not fire on every platform before the socket is up.
-    QTimer::singleShot(12000, &loop, &QEventLoop::quit);
-    loop.exec();
-
-    if (!reply->isFinished()) {
-        reply->abort();
+    // Transfer timeout does not fire on every platform before the socket is up,
+    // so getBlocking also guards the whole chain with its own timer.
+    QNetworkReply *reply = apiFallback::getBlocking(
+        &manager, QStringLiteral("/short?subscription_id=") + subscriptionId,
+        { { QByteArrayLiteral("Accept"), QByteArrayLiteral("application/json") } }, 10000);
+    if (!reply) {
+        qWarning() << "[SUBSCRIPTIONS] short code fetch failed: every mirror is down";
+        return {};
     }
     if (reply->error() != QNetworkReply::NoError) {
         qWarning() << "[SUBSCRIPTIONS] short code fetch failed:" << reply->errorString();
@@ -252,16 +248,13 @@ bool fetchAccountInfo(Settings &settings, QSharedPointer<GatewayController> &gat
 bool fetchSubscriptionFacts(const QString &subscriptionId, SubscriptionRow &row)
 {
     QNetworkAccessManager manager; // lives in the worker thread on purpose
-    QNetworkRequest request(QUrl(apiDefs::apiBase() + QStringLiteral("/subscription/") + subscriptionId));
-    request.setRawHeader("Accept", "application/json");
     // Under the iOS watchdog budget: this wait blocks a worker thread.
-    request.setTransferTimeout(2200);
-
-    QNetworkReply *reply = manager.get(request);
-    QEventLoop loop;
-    QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
-    QTimer::singleShot(2200, &loop, &QEventLoop::quit);
-    loop.exec();
+    QNetworkReply *reply = apiFallback::getBlocking(
+        &manager, QStringLiteral("/subscription/") + subscriptionId,
+        { { QByteArrayLiteral("Accept"), QByteArrayLiteral("application/json") } }, 2200);
+    if (!reply) {
+        return false;
+    }
 
     const bool ok = reply->error() == QNetworkReply::NoError;
     const QJsonObject sub = ok ? QJsonDocument::fromJson(reply->readAll()).object() : QJsonObject();

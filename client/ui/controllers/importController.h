@@ -40,6 +40,7 @@ public slots:
     QString getMaliciousWarningText();
 
     void fetchAndImportFromUrl(const QString &url);
+    void fetchApiPath(const QString &path);
     void importSubscriptionConfigs(bool replaceExisting = false);
     void queueConfigForConfirmation();
     int subscriptionConfigsCount() const;

@@ -13,6 +13,8 @@
 #include <QJsonArray>
 #include <QHostInfo>
 #include <QUrl>
+#include <functional>
+#include <memory>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QRandomGenerator>
@@ -1987,18 +1989,38 @@ void ConnectionController::startPostConnectCheck()
 
     // Активная проверка: резолв имени через туннель. Если resolver молчит —
     // трафик внутрь уходит, а ответы не возвращаются.
-    // Имя берём из цепочки зеркал, чтобы проверка не зависела от одного хоста.
-    const QString apiProbeHost = QUrl(apiDefs::apiBase()).host();
-    QHostInfo::lookupHost(apiProbeHost, this, [this](const QHostInfo &info) {
-        if (!m_isConnected || !m_postCheckPending) {
+    // Имена берём из цепочки зеркал: одно недоступное имя не должно выглядеть
+    // как «туннель не работает», поэтому пробуем по порядку, пока какое-нибудь
+    // не резолвится.
+    auto probeHosts = std::make_shared<QStringList>();
+    for (const QString &base : apiDefs::gatewayEndpoints()) {
+        const QString host = QUrl(base).host();
+        if (!host.isEmpty()) {
+            probeHosts->append(host);
+        }
+    }
+    auto probeIndex = std::make_shared<int>(0);
+    auto probe = std::make_shared<std::function<void()>>();
+    *probe = [this, probeHosts, probeIndex, probe]() {
+        if (*probeIndex >= probeHosts->size()) {
+            if (m_isConnected && m_postCheckPending) {
+                handleNoData(QStringLiteral("dns"));
+            }
             return;
         }
-        if (info.error() == QHostInfo::NoError) {
-            confirmTunnel();
-        } else {
-            handleNoData(QStringLiteral("dns"));
-        }
-    });
+        const QString host = probeHosts->at((*probeIndex)++);
+        QHostInfo::lookupHost(host, this, [this, probe](const QHostInfo &info) {
+            if (!m_isConnected || !m_postCheckPending) {
+                return;
+            }
+            if (info.error() == QHostInfo::NoError) {
+                confirmTunnel();
+            } else {
+                (*probe)();
+            }
+        });
+    };
+    (*probe)();
 }
 
 // Первые реальные байты (или успешный DNS через туннель) — только теперь

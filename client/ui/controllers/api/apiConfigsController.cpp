@@ -8,6 +8,7 @@
 #include "configurators/wireguard_configurator.h"
 #include "containers/containers_defs.h"
 #include "core/api/apiDefs.h"
+#include "core/api/apiFallback.h"
 #include "core/api/apiUtils.h"
 #include "core/controllers/gatewayController.h"
 #include "core/qrCodeUtils.h"
@@ -980,13 +981,22 @@ void ApiConfigsController::fetchShortCode()
         return;
     }
 
-    QNetworkRequest request;
-    request.setUrl(QUrl(apiDefs::apiBase() + QStringLiteral("/short?subscription_id=") + subscriptionId));
-    request.setRawHeader("Accept", "application/json");
-    request.setTransferTimeout(10000);
+    const QString shortPath = QStringLiteral("/short?subscription_id=") + subscriptionId;
 
-    QNetworkReply *reply = amnApp->networkManager()->get(request);
-    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
+    apiFallback::run(
+        amnApp->networkManager(), shortPath,
+        [](const QUrl &url) {
+            QNetworkRequest request(url);
+            request.setRawHeader("Accept", "application/json");
+            request.setTransferTimeout(10000);
+            return request;
+        },
+        [](QNetworkAccessManager *nam, const QNetworkRequest &request) { return nam->get(request); },
+        [this](QNetworkReply *reply) {
+        if (!reply) {
+            qWarning() << "[FRKN] short code fetch failed: every mirror is down";
+            return;
+        }
         reply->deleteLater();
 
         if (reply->error() != QNetworkReply::NoError) {
@@ -1040,13 +1050,24 @@ void ApiConfigsController::fetchReferralStatus()
     m_referralLoading = true;
     emit referralChanged();
 
-    QNetworkRequest request;
-    request.setUrl(QUrl(apiDefs::apiBase() + QStringLiteral("/v1/referral/status?subscription_id=") + subscriptionId));
-    request.setRawHeader("Accept", "application/json");
-    request.setTransferTimeout(10000);
+    const QString referralPath = QStringLiteral("/v1/referral/status?subscription_id=") + subscriptionId;
 
-    QNetworkReply *reply = amnApp->networkManager()->get(request);
-    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
+    apiFallback::run(
+        amnApp->networkManager(), referralPath,
+        [](const QUrl &url) {
+            QNetworkRequest request(url);
+            request.setRawHeader("Accept", "application/json");
+            request.setTransferTimeout(10000);
+            return request;
+        },
+        [](QNetworkAccessManager *nam, const QNetworkRequest &request) { return nam->get(request); },
+        [this](QNetworkReply *reply) {
+        if (!reply) {
+            m_referralLoading = false;
+            qWarning() << "[FRKN] referral status fetch failed: every mirror is down";
+            emit referralChanged();
+            return;
+        }
         reply->deleteLater();
         m_referralLoading = false;
 

@@ -414,8 +414,8 @@ void CoreController::initControllers()
                             if (status == 404) {
                                 // not a short code after all — legacy subscriber-id flow;
                                 // its result signals drive the page, busy stays on
-                                m_importController->fetchAndImportFromUrl(
-                                        apiDefs::apiBase() + QStringLiteral("/sub?id=") + QUrl::toPercentEncoding(code));
+                                m_importController->fetchApiPath(
+                                        QStringLiteral("/sub?id=") + QUrl::toPercentEncoding(code));
                                 return;
                             }
 

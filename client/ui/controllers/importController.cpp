@@ -14,6 +14,7 @@
 
 #include "dopamine_application.h"
 #include "core/api/apiDefs.h"
+#include "core/api/apiFallback.h"
 #include "core/api/apiUtils.h"
 #include "core/errorstrings.h"
 #include "core/qrCodeUtils.h"
@@ -31,8 +32,6 @@
 
 namespace
 {
-    const QString frknApiBase = apiDefs::apiBase() + QStringLiteral("/sub?id=");
-
     // FRKN short code from the ЛК: Crockford base32, 10 significant chars.
     // The display form is k7f2-9mxq-4t, the stored form is contiguous, and the
     // backend folds o->0 / i,l->1 — so the lookup form must do the same.
@@ -309,7 +308,7 @@ bool ImportController::extractConfigFromData(QString data)
 
         // Plain string without spaces and without :// — try as subscriber ID
         if (!urlCandidate.contains(' ') && !urlCandidate.contains("://") && !urlCandidate.isEmpty()) {
-            fetchAndImportFromUrl(frknApiBase + QUrl::toPercentEncoding(urlCandidate));
+            fetchApiPath(QStringLiteral("/sub?id=") + QUrl::toPercentEncoding(urlCandidate));
             return false;
         }
     }
@@ -993,6 +992,40 @@ void ImportController::handleSubscriptionResponse(const QByteArray &responseData
     }
 
     emit subscriptionConfigsReady(parsed);
+}
+
+void ImportController::fetchApiPath(const QString &path)
+{
+    // Same payload handling as fetchAndImportFromUrl, but the host comes from the
+    // mirror chain: a dead preferred mirror must not break an import.
+    if (QThread::currentThread() != this->thread()) {
+        QMetaObject::invokeMethod(this, [this, path]() { fetchApiPath(path); }, Qt::QueuedConnection);
+        return;
+    }
+
+    apiFallback::get(amnApp->networkManager(), path, [this](QNetworkReply *reply) {
+        if (!reply) {
+            qWarning() << "[FRKN] Subscription fetch failed: every mirror is down";
+            emit subscriptionErrorOccurred(tr("Failed to fetch configurations: %1")
+                                               .arg(tr("all mirrors are unreachable")));
+            return;
+        }
+        reply->deleteLater();
+
+        if (reply->error() != QNetworkReply::NoError) {
+            qWarning() << "[FRKN] Subscription fetch failed:" << reply->errorString() << "url:" << reply->url();
+            emit subscriptionErrorOccurred(tr("Failed to fetch configurations: %1").arg(reply->errorString()));
+            return;
+        }
+
+        QByteArray responseData = reply->readAll();
+        if (responseData.isEmpty()) {
+            emit subscriptionErrorOccurred(tr("Empty response from server"));
+            return;
+        }
+
+        handleSubscriptionResponse(responseData);
+    });
 }
 
 void ImportController::fetchAndImportFromUrl(const QString &url)

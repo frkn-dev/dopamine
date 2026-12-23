@@ -1,3 +1,4 @@
+#include "core/api/apiFallback.h"
 #include "core/api/apiDefs.h"
 #include "keyActivationController.h"
 
@@ -12,7 +13,6 @@
 
 namespace
 {
-    const QString keyApiBase = apiDefs::apiBase() + QStringLiteral("/key");
 
     // Key activation goes to the shard flow, not to `/key/activate`. The site
     // gets there through its browser `Origin`, which the api whitelists; the app
@@ -20,7 +20,6 @@ namespace
     // catalogue and the payer would get v1 connections and no grant at all —
     // no cards, no shards. `/v1/activate` states the flow explicitly and answers
     // the same envelope (`response.instance.Key`), so nothing else changes here.
-    const QString activateApiUrl = apiDefs::apiBase() + QStringLiteral("/v1/activate");
 
     QJsonObject keyObjectFromResponse(const QByteArray &responseData)
     {
@@ -48,14 +47,23 @@ void KeyActivationController::validateKey(const QString &code)
         return;
     }
 
-    QNetworkRequest request;
-    request.setUrl(QUrl(keyApiBase + QStringLiteral("/validate?key=") + QUrl::toPercentEncoding(code)));
-    request.setRawHeader("Accept", "application/json");
-    request.setTransferTimeout(45000);
+    const QString validatePath = QStringLiteral("/key/validate?key=") + QUrl::toPercentEncoding(code);
 
-    QNetworkReply *reply = amnApp->networkManager()->get(request);
-
-    connect(reply, &QNetworkReply::finished, this, [this, code, reply]() {
+    apiFallback::run(
+        amnApp->networkManager(), validatePath,
+        [](const QUrl &url) {
+            QNetworkRequest request(url);
+            request.setRawHeader("Accept", "application/json");
+            request.setTransferTimeout(45000);
+            return request;
+        },
+        [](QNetworkAccessManager *nam, const QNetworkRequest &request) { return nam->get(request); },
+        [this, code](QNetworkReply *reply) {
+        if (!reply) {
+            qWarning() << "[KEY] validate failed: every mirror is down";
+            emit keyErrorOccurred(tr("Connection failed, try again"));
+            return;
+        }
         reply->deleteLater();
 
         const QByteArray responseData = reply->readAll();
@@ -112,15 +120,26 @@ void KeyActivationController::activateKey(const QString &code, const QString &em
     body[QStringLiteral("subscription_id")] = QJsonValue::Null;
     body[QStringLiteral("email")] = email.isEmpty() ? QJsonValue(QJsonValue::Null) : QJsonValue(email);
 
-    QNetworkRequest request;
-    request.setUrl(QUrl(activateApiUrl));
-    request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
-    request.setRawHeader("Accept", "application/json");
-    request.setTransferTimeout(45000);
+    const QByteArray activateBody = QJsonDocument(body).toJson();
 
-    QNetworkReply *reply = amnApp->networkManager()->post(request, QJsonDocument(body).toJson());
-
-    connect(reply, &QNetworkReply::finished, this, [this, code, reply]() {
+    apiFallback::run(
+        amnApp->networkManager(), QStringLiteral("/v1/activate"),
+        [](const QUrl &url) {
+            QNetworkRequest request(url);
+            request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
+            request.setRawHeader("Accept", "application/json");
+            request.setTransferTimeout(45000);
+            return request;
+        },
+        [activateBody](QNetworkAccessManager *nam, const QNetworkRequest &request) { return nam->post(request, activateBody); },
+        [this, code](QNetworkReply *reply) {
+        if (!reply) {
+            // Every mirror refused: the key was never sent, so it stays unspent
+            // and the user can retry once the api is reachable again.
+            qWarning() << "[KEY] activate failed: every mirror is down";
+            emit keyErrorOccurred(tr("Connection failed, try again"));
+            return;
+        }
         reply->deleteLater();
 
         const QByteArray responseData = reply->readAll();
@@ -160,13 +179,21 @@ void KeyActivationController::activateKey(const QString &code, const QString &em
 
 void KeyActivationController::recoverActivation(const QString &code)
 {
-    QNetworkRequest request;
-    request.setUrl(QUrl(keyApiBase + QStringLiteral("/validate?key=") + QUrl::toPercentEncoding(code)));
-    request.setRawHeader("Accept", "application/json");
-    request.setTransferTimeout(45000);
-
-    QNetworkReply *reply = amnApp->networkManager()->get(request);
-    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
+    const QString validatePath = QStringLiteral("/key/validate?key=") + QUrl::toPercentEncoding(code);
+    apiFallback::run(
+        amnApp->networkManager(), validatePath,
+        [](const QUrl &url) {
+            QNetworkRequest request(url);
+            request.setRawHeader("Accept", "application/json");
+            request.setTransferTimeout(45000);
+            return request;
+        },
+        [](QNetworkAccessManager *nam, const QNetworkRequest &request) { return nam->get(request); },
+        [this](QNetworkReply *reply) {
+        if (!reply) {
+            emit keyErrorOccurred(tr("Connection failed, try again"));
+            return;
+        }
         reply->deleteLater();
         const QJsonObject key = keyObjectFromResponse(reply->readAll());
         const QString subscriptionId = key.value(QStringLiteral("subscription_id")).toString();

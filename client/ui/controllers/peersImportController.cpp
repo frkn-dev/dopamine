@@ -18,6 +18,7 @@
 
 #include "containers/containers_defs.h"
 #include "core/api/apiDefs.h"
+#include "core/api/apiFallback.h"
 #include "core/controllers/gatewayController.h"
 #include "core/controllers/peersController.h"
 #include "core/defs.h"
@@ -654,15 +655,12 @@ QJsonObject buildPoolRow(const QString &subscriptionId, const PoolGroup &group, 
 bool subscriptionIsSuspended(Settings &settings, const QString &subscriptionId)
 {
     QNetworkAccessManager manager; // worker thread
-    QNetworkRequest request(QUrl(apiDefs::apiBase() + QStringLiteral("/subscription/") + subscriptionId));
-    request.setRawHeader("Accept", "application/json");
-    request.setTransferTimeout(2200);
-
-    QNetworkReply *reply = manager.get(request);
-    QEventLoop loop;
-    QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
-    QTimer::singleShot(2200, &loop, &QEventLoop::quit);
-    loop.exec();
+    QNetworkReply *reply = apiFallback::getBlocking(
+        &manager, QStringLiteral("/subscription/") + subscriptionId,
+        { { QByteArrayLiteral("Accept"), QByteArrayLiteral("application/json") } }, 2200);
+    if (!reply) {
+        return false;
+    }
 
     const bool ok = reply->error() == QNetworkReply::NoError;
     const QJsonObject sub = ok ? QJsonDocument::fromJson(reply->readAll()).object() : QJsonObject();

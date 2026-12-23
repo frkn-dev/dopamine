@@ -1,4 +1,5 @@
 #include "core/api/apiDefs.h"
+#include "core/api/apiFallback.h"
 #include "serverTestController.h"
 
 #include "ui/models/node_endpoints.h"
@@ -530,19 +531,23 @@ void ServerTestController::fetchBenchMap(std::function<void()> then)
         return;
     }
     m_benchFetchInFlight = true;
-    QNetworkRequest request{ QUrl(apiDefs::apiBase() + QStringLiteral("/status")) };
-    request.setHeader(QNetworkRequest::UserAgentHeader, m_userAgent);
-    request.setTransferTimeout(6000);
-
-    QNetworkReply *reply = m_network.get(request);
-    connect(reply, &QNetworkReply::finished, this, [this, reply, then]() {
-        reply->deleteLater();
-        if (reply->error() != QNetworkReply::NoError) {
+    apiFallback::run(
+        &m_network, QStringLiteral("/status"),
+        [this](const QUrl &url) {
+            QNetworkRequest request(url);
+            request.setHeader(QNetworkRequest::UserAgentHeader, m_userAgent);
+            request.setTransferTimeout(6000);
+            return request;
+        },
+        [](QNetworkAccessManager *nam, const QNetworkRequest &request) { return nam->get(request); },
+        [this, then](QNetworkReply *reply) {
+        if (!reply) {
             m_benchFetchInFlight = false;
-            selftestLog(QStringLiteral("[SERVERTEST] /status failed: %1").arg(reply->errorString()));
+            selftestLog(QStringLiteral("[SERVERTEST] /status failed: every mirror is down"));
             then();
             return;
         }
+        reply->deleteLater();
         const QJsonObject root = QJsonDocument::fromJson(reply->readAll()).object();
         const QJsonArray nodes = root.value(QStringLiteral("response")).toArray();
         for (const QJsonValue &value : nodes) {
