@@ -39,6 +39,12 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     private let pathMonitorQueue = DispatchQueue(label: Constants.processQueueName + ".path-monitor")
     private let pathMonitor = NWPathMonitor()
     private var didReceiveInitialPathUpdate = false
+
+    /// Configuration the tunnel started with, kept so the address set can be
+    /// extended while the tunnel is live.
+    var routingConfiguration: TunnelConfiguration?
+    var dynamicRouteTimer: Timer?
+    var lastDynamicRouteKey: String?
     private var currentPath: Network.NWPath?
     private var currentPathSignature: String?
 
@@ -207,6 +213,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     override func stopTunnel(with reason: NEProviderStopReason, completionHandler: @escaping () -> Void) {
         pendingXrayRestart?.cancel()
         pendingXrayRestart = nil
+        stopDynamicRouteUpdates()
 
         guard let protoType else {
             completionHandler()

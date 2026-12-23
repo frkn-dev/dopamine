@@ -45,6 +45,7 @@ set_target_properties(dnsproxy PROPERTIES
 target_sources(dnsproxy PRIVATE
     ${CLIENT_ROOT_DIR}/platforms/ios/DNSProxyProvider.swift
     ${CLIENT_ROOT_DIR}/platforms/ios/DomainMatch.swift
+    ${CLIENT_ROOT_DIR}/platforms/ios/DNSAnswerParser.swift
 )
 
 find_library(FW_NETWORKEXTENSION NetworkExtension)

@@ -115,6 +115,7 @@ extension PacketTunnelProvider {
                 guard let adapterError else {
                     let interfaceName = self?.wgAdapter?.interfaceName ?? "unknown"
                     wg_log(.info, message: "Tunnel interface is \(interfaceName)")
+                    self?.startDynamicRouteUpdates(tunnelConfiguration: tunnelConfiguration)
                     completionHandler(nil)
                     return
                 }

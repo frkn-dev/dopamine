@@ -168,6 +168,8 @@ final class DNSProxyProvider: NEDNSProxyProvider {
                         return
                     }
 
+                    self.recordAddressesIfNeeded(name: name, response: response)
+
                     flow.writeDatagrams([response], sentBy: [endpoint]) { [weak self] writeError in
                         if let writeError {
                             self?.nlog("udp write failed name=\(name): \(writeError.localizedDescription)")
@@ -280,6 +282,44 @@ final class DNSProxyProvider: NEDNSProxyProvider {
         // A resolver that does not answer in time must not stall the flow.
         self.queue.asyncAfter(deadline: .now() + 5) {
             finishOnce(nil)
+        }
+    }
+
+    // MARK: - Include-side address collection
+
+    /// In include mode, a name that matches a preset only helps if its resolved
+    /// addresses reach the tunnel. The address set the tunnel was started with
+    /// is frozen, and the preset's apex domain does not necessarily resolve to
+    /// the host the app dials (`cdninstagram.com` has no A records at all, while
+    /// `scontent-vie1-1.cdninstagram.com` answers 31.13.84.52), so the addresses
+    /// are taken from the live response and handed to the tunnel through a file.
+    private func recordAddressesIfNeeded(name: String, response: Data) {
+        guard domainsSide == "include", !presetDomains.isEmpty else { return }
+        guard DomainMatch.firstMatch(name, presetDomains) != nil else { return }
+
+        let addresses = DNSAnswerParser.ipv4Addresses(from: response)
+        guard !addresses.isEmpty else { return }
+
+        guard let container = FileManager.default
+            .containerURL(forSecurityApplicationGroupIdentifier: "group.org.frkn.dopamine") else {
+            return
+        }
+        let url = container.appendingPathComponent("dnsAllowed.json")
+
+        var known = Set<String>()
+        if let data = try? Data(contentsOf: url),
+           let stored = try? JSONSerialization.jsonObject(with: data) as? [String] {
+            known.formUnion(stored)
+        }
+
+        let before = known.count
+        known.formUnion(addresses)
+        guard known.count != before else { return }
+
+        let list = Array(known).sorted()
+        if let json = try? JSONSerialization.data(withJSONObject: list, options: []) {
+            try? json.write(to: url, options: .atomic)
+            self.nlog("include addresses for \(name): +\(known.count - before) total=\(known.count)")
         }
     }
 

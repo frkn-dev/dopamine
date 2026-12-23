@@ -1,4 +1,5 @@
 "x.com",
+    "twimg.com",
     "twitter.com",
     "pbs.twimg.com",
     "abs.twimg.com",

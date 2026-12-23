@@ -1,4 +1,5 @@
 "netflix.com",
+    "nflximg.net",
     "nflxvideo.net",
     "dnm.nflximg.net",
     "art-s.nflximg.net",

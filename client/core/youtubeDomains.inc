@@ -1,4 +1,5 @@
 "youtube.com",
+    "ytimg.com",
     "googlevideo.com",
     "i.ytimg.com",
     "img.youtube.com",
