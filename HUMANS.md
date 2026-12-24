@@ -81,6 +81,22 @@
 
 
 ## Done
+- 2026-12-24 — **Релиз 4.8.14.243 собран и выкачен на frkn.app.** Артефакты: macOS
+  `Dopamine-arm64/intel-4.8.14.243.pkg` (подписаны Developer ID и нотаризованы), Android
+  `frkn-dopamine-4.8.14.243.apk` + `-armeabi-v7a` (`versionCode 2214`, 16 КБ `libc++_shared`),
+  Linux `Dopamine-4.8.14.243-linux-x64.bin` (build01), Windows `Dopamine-4.8.243-win64.msi`
+  (без подписи, ожидаемо). Все шесть ссылок на `frkn.app/dopamine/*` отдают 200 и совпадают
+  по `Content-Length` с локальными; бейдж и заметки обновлены на RU и EN, история 240 не тронута.
+  AAB `Dopamine-4.8.14.243.aab` (arm64-v8a + armeabi-v7a, 0 нарушений 16 КБ) — на владельце
+  для Play Console.
+  Что вошло: импорт по короткому коду ходит по зеркалам (`s.frkn.app` → `s.fuckrkn1.*` →
+  `s.frkn.org`) и говорит по-человечески, если все мертвы; `key_taken` объясняется текстом и
+  перевешивается бэкендом на новую подписку; плашка подписки показывает «N day(s) left ·
+  X GB left» (остаток из `remaining_bytes`); Renew и реф-ссылка ведут на `frkn.app/pay`;
+  пер-хостовый таймаут 8–10 с вместо 45 и запоминание последнего рабочего хоста.
+  Коммит `82bd7a7f` на ветке `dev`; в него же включены чужие правки из дерева: androidx-camera
+  1.3.4 → 1.4.2, обновлённые `.ts` (4 новые строки переведены на ru), `deploy/build_android_windows.ps1`,
+  заметка `WORKING.md`.
 - 2026-11-29 — **Релиз 4.8.14.199 собран и выкачен на frkn.app.** Артефакты: macOS
   `Dopamine-arm64/intel-4.8.14.199.pkg` (подписаны и нотаризованы Apple), Android
   `frkn-dopamine-4.8.14.199.apk` + `-armeabi-v7a` (`versionCode 2181`), Linux
