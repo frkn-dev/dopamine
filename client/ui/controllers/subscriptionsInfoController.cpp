@@ -537,6 +537,8 @@ void SubscriptionsInfoController::setActiveId(const QString &id)
     }
     m_activeId = id;
     emit activeIdChanged();
+    // Другая подписка в наборе — её же и предупреждения: строки уже под рукой.
+    updateAlerts(m_subscriptions);
     // Another subscription is being dialed: its numbers are the ones the plate
     // has to show, and the rows are already in hand.
     updateInfo(m_subscriptions);
@@ -717,7 +719,24 @@ void SubscriptionsInfoController::updateAlerts(const QVariantList &rows)
     AlertCandidate worst;
     const QDateTime now = QDateTime::currentDateTime();
 
-    for (const QVariant &entry : rows) {
+    // Плашка говорит только про ту подписку, которую приложение набирает.
+    // В списке серверов, кроме неё, живут вручную добавленные конфиги и серверы
+    // прошлых подписок — без этого фильтра баннер показывал «100% пакета
+    // использовано» и «214 дней осталось» из подписки, к которой пользователь
+    // сейчас не подключён (реальный случай 24.12: новый триал + старые конфиги).
+    QVariantList scoped;
+    if (!m_activeId.isEmpty()) {
+        for (const QVariant &entry : rows) {
+            if (entry.toMap().value(QStringLiteral("id")).toString() == m_activeId) {
+                scoped.append(entry);
+            }
+        }
+    }
+    if (scoped.isEmpty()) {
+        scoped = rows;
+    }
+
+    for (const QVariant &entry : scoped) {
         const QVariantMap row = entry.toMap();
         const QString id = row.value(QStringLiteral("id")).toString();
         const QString planTitle = row.value(QStringLiteral("planTitle")).toString();
