@@ -32,7 +32,7 @@ else()
 endif()
 # versionCode must keep growing monotonically (Google Play / APK update
 # requirement) — it does NOT follow the marketing version reset to 1.0.x
-set(APP_ANDROID_VERSION_CODE 2214)
+set(APP_ANDROID_VERSION_CODE 2215)
 
 if(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
     set(MZ_PLATFORM_NAME "linux")
