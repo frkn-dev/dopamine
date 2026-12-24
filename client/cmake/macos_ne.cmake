@@ -123,6 +123,10 @@ target_include_directories(${PROJECT} PRIVATE ${CMAKE_CURRENT_LIST_DIR})
 target_compile_options(${PROJECT} PRIVATE
     -DGROUP_ID=\"${BUILD_IOS_GROUP_IDENTIFIER}\"
     -DVPN_NE_BUNDLEID=\"${BUILD_IOS_APP_IDENTIFIER}.network-extension\"
+    # ios_controller.mm is shared with the iOS target and names the DNS proxy
+    # bundle unconditionally; without the define the archive build fails on
+    # "use of undeclared identifier 'DNS_PROXY_BUNDLEID'".
+    -DDNS_PROXY_BUNDLEID=\"${BUILD_IOS_APP_IDENTIFIER}.dns-proxy\"
 )
 
 set(WG_APPLE_SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/3rd/amneziawg-apple/Sources)
