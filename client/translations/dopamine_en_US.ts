@@ -76,7 +76,7 @@
 <context>
     <name>ApiConfigsController</name>
     <message>
-        <location filename="../ui/controllers/api/apiConfigsController.cpp" line="+1095"/>
+        <location filename="../ui/controllers/api/apiConfigsController.cpp" line="+1118"/>
         <source>Join me on FRKN — we both get 5 GB of Super Duper: %1</source>
         <translation>Join me on FRKN — we both get 5 GB of Super Duper: %1</translation>
     </message>
@@ -178,9 +178,9 @@
     <name>ConnectionController</name>
     <message>
         <location filename="../ui/controllers/connectionController.h" line="+403"/>
-        <location filename="../ui/controllers/connectionController.cpp" line="+327"/>
-        <location line="+1553"/>
-        <location line="+268"/>
+        <location filename="../ui/controllers/connectionController.cpp" line="+331"/>
+        <location line="+1564"/>
+        <location line="+290"/>
         <location line="+429"/>
         <location line="+57"/>
         <location line="+50"/>
@@ -195,9 +195,9 @@
         <translation>Connect</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/connectionController.cpp" line="-2305"/>
+        <location filename="../ui/controllers/connectionController.cpp" line="-2327"/>
         <location line="+1143"/>
-        <location line="+148"/>
+        <location line="+170"/>
         <location line="+19"/>
         <location line="+36"/>
         <location line="+32"/>
@@ -207,8 +207,8 @@
         <translation>Connecting...</translation>
     </message>
     <message>
-        <location line="-2311"/>
-        <location line="+1354"/>
+        <location line="-2344"/>
+        <location line="+1387"/>
         <location line="+962"/>
         <source>Connected</source>
         <translation>Connected</translation>
@@ -230,7 +230,7 @@ for the best server...</source>
 for the best server...</translation>
     </message>
     <message>
-        <location line="-2524"/>
+        <location line="-2557"/>
         <location line="+11"/>
         <source>Connected — no internet</source>
         <translation>Connected — no internet</translation>
@@ -247,6 +247,11 @@ for the best server...</translation>
     </message>
     <message>
         <location line="+30"/>
+        <source>This server is already taken by another device&apos;s tunnel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
         <location line="+280"/>
         <source>Could not prepare the tunnel</source>
         <translation>Could not prepare the tunnel</translation>
@@ -285,7 +290,7 @@ for the best server...</translation>
     <message>
         <location line="-866"/>
         <location line="+121"/>
-        <location line="+933"/>
+        <location line="+955"/>
         <location line="+315"/>
         <location line="+642"/>
         <location line="+9"/>
@@ -315,7 +320,7 @@ the best server…</translation>
         <translation type="vanished">Settings updated successfully</translation>
     </message>
     <message>
-        <location line="-2342"/>
+        <location line="-2375"/>
         <source>Too many devices on this subscription. Remove an old device in your account and try again</source>
         <translation>Too many devices on this subscription. Remove an old device in your account and try again</translation>
     </message>
@@ -409,7 +414,7 @@ the best server…</translation>
 <context>
     <name>CoreController</name>
     <message>
-        <location filename="../core/controllers/coreController.cpp" line="+221"/>
+        <location filename="../core/controllers/coreController.cpp" line="+222"/>
         <location line="+43"/>
         <source>Could not load servers (%1)</source>
         <translation>Could not load servers (%1)</translation>
@@ -428,6 +433,11 @@ the best server…</translation>
         <location line="+112"/>
         <source>Imported %1 configurations</source>
         <translation>Imported %1 configurations</translation>
+    </message>
+    <message>
+        <location line="+195"/>
+        <source>Could not check the subscription code: no server answered. Check your connection and try again.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -520,7 +530,7 @@ Can&apos;t be disabled for current server</translation>
 <context>
     <name>ImportController</name>
     <message>
-        <location filename="../ui/controllers/importController.cpp" line="+875"/>
+        <location filename="../ui/controllers/importController.cpp" line="+874"/>
         <source>Scanned %1 of %2.</source>
         <translation>Scanned %1 of %2.</translation>
     </message>
@@ -538,12 +548,20 @@ Can&apos;t be disabled for current server</translation>
         <translation>No valid configurations found at the provided URL</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+25"/>
+        <location line="+8"/>
+        <location line="+33"/>
         <source>Failed to fetch configurations: %1</source>
         <translation>Failed to fetch configurations: %1</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="-40"/>
+        <source>all mirrors are unreachable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <location line="+33"/>
         <source>Empty response from server</source>
         <translation>Empty response from server</translation>
     </message>
@@ -630,31 +648,34 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>KeyActivationController</name>
     <message>
-        <location filename="../ui/controllers/keyActivationController.cpp" line="+66"/>
+        <location filename="../ui/controllers/keyActivationController.cpp" line="+77"/>
         <source>Check the key — looks like a typo</source>
         <translation>Check the key — looks like a typo</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+72"/>
+        <location line="+85"/>
         <source>This key does not exist</source>
         <translation>This key does not exist</translation>
     </message>
     <message>
-        <location line="-70"/>
-        <location line="+74"/>
+        <location line="-98"/>
+        <location line="+15"/>
+        <location line="+63"/>
+        <location line="+24"/>
         <location line="+8"/>
-        <location line="+25"/>
+        <location line="+24"/>
+        <location line="+11"/>
         <source>Connection failed, try again</source>
         <translation>Connection failed, try again</translation>
     </message>
     <message>
-        <location line="-94"/>
+        <location line="-117"/>
         <source>Key is already activated</source>
         <translation>Key is already activated</translation>
     </message>
     <message>
-        <location line="+53"/>
+        <location line="+66"/>
         <source>No servers available right now. The key was not used — please contact support.</source>
         <translation>No servers available right now. The key was not used — please contact support.</translation>
     </message>
@@ -766,7 +787,7 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>PageHome</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageHome.qml" line="+226"/>
+        <location filename="../ui/qml/Pages2/PageHome.qml" line="+240"/>
         <source>Package traffic is used up</source>
         <translation>Package traffic is used up</translation>
     </message>
@@ -786,7 +807,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Subscription ends soon</translation>
     </message>
     <message>
-        <location line="-111"/>
+        <location line="-125"/>
         <source>Diagnostic Mode Enabled</source>
         <translation>Diagnostic Mode Enabled</translation>
     </message>
@@ -796,22 +817,21 @@ Already installed containers were found on the server. All installed containers 
         <translation>Dev gateway enabled</translation>
     </message>
     <message>
-        <location line="+102"/>
+        <location line="+131"/>
         <source>%1% of the package used</source>
         <translation>%1% of the package used</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="-5"/>
         <source>Renew to get access back</source>
         <translation>Renew to get access back</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>%1 day(s) left</source>
-        <translation>%1 day(s) left</translation>
+        <translation type="vanished">%1 day(s) left</translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+44"/>
         <source>Buy</source>
         <translation>Buy</translation>
     </message>
@@ -821,7 +841,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Renew</translation>
     </message>
     <message>
-        <location line="+305"/>
+        <location line="+311"/>
         <source>ms</source>
         <translation>ms</translation>
     </message>
@@ -1713,7 +1733,7 @@ Already installed containers were found on the server. All installed containers 
     </message>
     <message>
         <location line="+180"/>
-        <location filename="../ui/controllers/serverTestController.cpp" line="+397"/>
+        <location filename="../ui/controllers/serverTestController.cpp" line="+399"/>
         <source>Speed Test</source>
         <translation>Speed Test</translation>
     </message>
@@ -4674,9 +4694,67 @@ Already installed containers were found on the server. All installed containers 
     </message>
 </context>
 <context>
+    <name>PageSettingsSplitTunnelingInfo</name>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsSplitTunnelingInfo.qml" line="+45"/>
+        <source>How split tunneling works</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Two directions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Choose where traffic goes. «Only selected through VPN» sends the services you tick into the tunnel and lets everything else go directly. «Everything through VPN except selected» does the opposite: the tunnel carries all traffic, and the ticked services bypass it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Presets are services</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>A preset is a ready-made list of domains for one service. A ticked preset follows the direction above, so the same «Gemini + Google services» preset can either pull Google into the tunnel or push it around it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Routing is decided by domain name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>The client reads DNS queries and compares the requested name with the preset by suffix, so a preset entry example.com also covers api.example.com and www.example.com. Addresses of services hosted on content networks are added to the tunnel as they are resolved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>What is not covered</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Traffic over IPv6, applications that resolve names through their own encrypted DNS (DoH/DoT), and addresses an application cached before you connected can still go around the tunnel. This is why a service occasionally has to be reopened or the connection restarted.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>If a service does not open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Reconnect: the preset list is refreshed when the app starts and when the tunnel comes up, so a service added on the server appears after a restart rather than in the middle of a session.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>PageSettingsSplitTunnelingOverview</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsSplitTunnelingOverview.qml" line="+47"/>
+        <location filename="../ui/qml/Pages2/PageSettingsSplitTunnelingOverview.qml" line="+66"/>
         <source>Split tunneling</source>
         <translation>Split tunneling</translation>
     </message>
@@ -5979,7 +6057,7 @@ Can&apos;t be disabled for current server</translation>
         <translation>ChatGPT, Claude, Gemini, Perplexity, DeepSeek, Grok</translation>
     </message>
     <message>
-        <location filename="../core/errorstrings.cpp" line="+108"/>
+        <location filename="../core/errorstrings.cpp" line="+113"/>
         <source>The server did not respond in time. Try another server, or open the server card and tap Reload API config.</source>
         <translation>The server did not respond in time. Try another server, or open the server card and tap Reload API config.</translation>
     </message>
@@ -6137,7 +6215,7 @@ Can&apos;t be disabled for current server</translation>
         <translation>Can&apos;t find the colon separator between hostname and port</translation>
     </message>
     <message>
-        <location filename="../core/errorstrings.cpp" line="-79"/>
+        <location filename="../core/errorstrings.cpp" line="-84"/>
         <source>No error</source>
         <translation>No error</translation>
     </message>
@@ -6418,7 +6496,12 @@ Can&apos;t be disabled for current server</translation>
         <translation>This device already has the maximum number of tunnels</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+9"/>
+        <source>This server is already taken by another device&apos;s tunnel. Pick another location, or remove that tunnel in your account.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+13"/>
         <source>QFile error: The file could not be opened</source>
         <translation>QFile error: The file could not be opened</translation>
     </message>
@@ -6907,12 +6990,12 @@ For more detailed information, you can
         <translation>AmneziaWG Legacy is a outdated version of AmneziaWG protocol. To upgrade, install AmneziaWG and recreate users.</translation>
     </message>
     <message>
-        <location filename="../core/controllers/coreController.cpp" line="-297"/>
+        <location filename="../core/controllers/coreController.cpp" line="-492"/>
         <source>All configurations have already been added</source>
         <translation>All configurations have already been added</translation>
     </message>
     <message>
-        <location filename="../core/errorstrings.cpp" line="-26"/>
+        <location filename="../core/errorstrings.cpp" line="-31"/>
         <source>Too many devices on this subscription. Remove an old device in your account and try again</source>
         <translation>Too many devices on this subscription. Remove an old device in your account and try again</translation>
     </message>
@@ -6954,7 +7037,7 @@ For more detailed information, you can
 <context>
     <name>ServersListView</name>
     <message>
-        <location filename="../ui/qml/Components/ServersListView.qml" line="+276"/>
+        <location filename="../ui/qml/Components/ServersListView.qml" line="+312"/>
         <source>All</source>
         <translation>All</translation>
     </message>
@@ -6963,7 +7046,7 @@ For more detailed information, you can
         <translation type="vanished">Disconnect to switch the protocol</translation>
     </message>
     <message>
-        <location line="-181"/>
+        <location line="-217"/>
         <location line="+11"/>
         <source>Super Duper</source>
         <translation>Super Duper</translation>
@@ -7002,7 +7085,7 @@ For more detailed information, you can
         <translation type="vanished">Private</translation>
     </message>
     <message>
-        <location line="+555"/>
+        <location line="+591"/>
         <source>Delete %1?</source>
         <translation>Delete %1?</translation>
     </message>
@@ -7022,27 +7105,32 @@ For more detailed information, you can
         <translation>Cancel</translation>
     </message>
     <message>
-        <location line="+303"/>
+        <location line="+317"/>
         <source>offline</source>
         <translation>offline</translation>
     </message>
     <message>
-        <location line="-273"/>
+        <location line="-287"/>
         <source>Auto-select</source>
         <translation>Auto-select</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-508"/>
+        <source>Shared · %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+509"/>
         <source>Fastest available server</source>
         <translation>Fastest available server</translation>
     </message>
     <message>
-        <location line="-477"/>
+        <location line="-507"/>
         <source>Subscription %1</source>
         <translation>Subscription %1</translation>
     </message>
     <message>
-        <location line="+60"/>
+        <location line="+90"/>
         <source>Other</source>
         <translation>Other</translation>
     </message>
@@ -7058,12 +7146,12 @@ For more detailed information, you can
 <context>
     <name>Settings</name>
     <message>
-        <location filename="../settings.cpp" line="+47"/>
+        <location filename="../settings.cpp" line="+50"/>
         <source>Server #1</source>
         <translation>Server #1</translation>
     </message>
     <message>
-        <location line="+203"/>
+        <location line="+206"/>
         <location line="+7"/>
         <source>Server</source>
         <translation>Server</translation>
@@ -7190,7 +7278,7 @@ For more detailed information, you can
 <context>
     <name>VpnConnection</name>
     <message>
-        <location filename="../vpnconnection.cpp" line="+817"/>
+        <location filename="../vpnconnection.cpp" line="+860"/>
         <source>Mbps</source>
         <translation>Mbps</translation>
     </message>

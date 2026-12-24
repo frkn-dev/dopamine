@@ -21,6 +21,14 @@
 
 ## Активные
 
+### hermes · сборка Android и MSI на вин-боксе (разгрузка мака)
+- время: 22.12 02:00 МСК
+- что: изучено и проверено на деле — MSI, APK и AAB для Android собираются на `winbox-lan`, Linux на build01, мак остаётся только под iOS/macOS/TestFlight
+- правки: `deploy/build_android_windows.ps1` (мульти-ABI `-Abis`, `-Artifact apk|aab`, верный выбор deployment-settings при нескольких ABI, подмена 16 KB `libc++_shared.so` из NDK r28); на боксе доставлен Qt-кит `android_armv7`
+- проверено: AAB 178 747 626 байт, vc 2211/4.8.14.238, 104 arm64-библиотеки с 0 нарушений выравнивания, bundletool validate OK, zipalign -P 16 OK; APK arm64 собран ранее тем же тулчейном
+- грабли: `C:\build\dopamine` делят другие сессии (чухой WIP ломал линковку) → Android-сборка идёт в отдельном дереве `C:\build\aab238` с junction'ами на сабмодули
+- заметки: `dopamine-local-builds/references/windows-android-aab-builds.md`
+
 ### hermes · 4.8.14.238 AAB для Google Play (16 KB page size)
 - время: 21.12 07:10 МСК (обновлено 22:55)
 - worktree: `/Users/2pizza/c/f/dopamine-16k` (detached на 4e55a6be), общее дерево НЕ правилось — в нём чужой WIP по connectionController (m_autoOutOfCandidates, не компилируется)

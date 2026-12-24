@@ -768,6 +768,17 @@ void ConnectionController::setPeersImportController(PeersImportController *peers
                     emit connectionStateChanged();
                     return;
                 }
+                // 409 `key_taken`: this tunnel key already holds the pool's
+                // tunnel on another device, so nothing can be allocated here.
+                // Named separately — «could not prepare the tunnel» sent users
+                // looking for a network problem that does not exist.
+                if (reason == QLatin1String("key_taken")) {
+                    m_connectionStateText =
+                            tr("This server is already taken by another device's tunnel");
+                    emit connectionErrorOccurred(ErrorCode::ApiKeyTakenError);
+                    emit connectionStateChanged();
+                    return;
+                }
                 // 503 is the api saying "no server right now, the key was not
                 // spent" — that is not a network flake and must read differently.
                 const auto code = httpStatus == 503  ? ErrorCode::ApiServicesMissingError

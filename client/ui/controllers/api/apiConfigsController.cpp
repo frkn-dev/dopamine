@@ -1037,7 +1037,9 @@ void ApiConfigsController::fetchReferralStatus()
     // so a link copied in the app and one copied on the site are identical.
     // Deriving it locally keeps the screen usable with no network.
     const QString code = subscriptionId.right(12);
-    const QString link = QStringLiteral("https://frkn.org/pay?ref=") + code;
+    // Referral links are opened in a browser: use the zone that survives the
+    // frkn.org block (the page there is byte-identical to frkn.org/pay).
+    const QString link = QStringLiteral("https://frkn.app/pay?ref=") + code;
     if (code != m_referralCode || link != m_referralLink) {
         m_referralCode = code;
         m_referralLink = link;

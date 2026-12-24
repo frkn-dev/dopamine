@@ -70,6 +70,9 @@ struct SubscriptionRow
     // a limit, a term subscription just runs out of days.
     qint64 trafficLimit = -1; // -1 = no limit / unknown
     qint64 usedBytes = 0;
+    // The api's own remainder (`remaining_bytes`), which is what the package
+    // counter actually enforces. -1 when the api did not send it.
+    qint64 remainingBytes = -1;
     QDateTime expiresAt;
     bool isVolumePackage = false;
     // The api's own verdict (GET /subscription/{id} → traffic_exhausted). It is
@@ -80,6 +83,9 @@ struct SubscriptionRow
 
 QString formatGb(qint64 bytes)
 {
+    if (bytes <= 0) {
+        return QStringLiteral("0 MB");
+    }
     const double gib = static_cast<double>(bytes) / (1024.0 * 1024.0 * 1024.0);
     if (gib < 1.0) {
         const double mib = static_cast<double>(bytes) / (1024.0 * 1024.0);
@@ -272,6 +278,12 @@ bool fetchSubscriptionFacts(const QString &subscriptionId, SubscriptionRow &row)
 
     const qint64 limit = static_cast<qint64>(sub.value(QStringLiteral("limit_bytes")).toDouble(0));
     const qint64 used = static_cast<qint64>(sub.value(QStringLiteral("used_bytes")).toDouble(0));
+    const qint64 remaining = static_cast<qint64>(sub.value(QStringLiteral("remaining_bytes")).toDouble(-1));
+    if (remaining >= 0) {
+        row.remainingBytes = remaining;
+    } else if (limit > 0) {
+        row.remainingBytes = qMax<qint64>(0, limit - used);
+    }
     if (limit > 0) {
         row.trafficLimit = limit;
         row.limitText = formatGb(limit);
@@ -382,6 +394,7 @@ QVariantMap rowToMap(const SubscriptionRow &row)
     map[QStringLiteral("hasTraffic")] = row.hasTraffic;
     map[QStringLiteral("trafficLimit")] = row.trafficLimit;
     map[QStringLiteral("usedBytes")] = row.usedBytes;
+    map[QStringLiteral("remainingBytes")] = row.remainingBytes;
     map[QStringLiteral("expiresAt")] = row.expiresAt;
     map[QStringLiteral("isVolumePackage")] = row.isVolumePackage;
     map[QStringLiteral("trafficExhausted")] = row.trafficExhausted;
@@ -514,6 +527,129 @@ void SubscriptionsInfoController::applyRows(const QVariantList &rows)
     m_subscriptions = rows;
     emit subscriptionsChanged();
     updateAlerts(rows);
+    updateInfo(rows);
+}
+
+void SubscriptionsInfoController::setActiveId(const QString &id)
+{
+    if (m_activeId == id) {
+        return;
+    }
+    m_activeId = id;
+    emit activeIdChanged();
+    // Another subscription is being dialed: its numbers are the ones the plate
+    // has to show, and the rows are already in hand.
+    updateInfo(m_subscriptions);
+}
+
+namespace {
+// Declared here, defined with the alert machinery below: the calm line needs the
+// same ru/en choice the warnings use.
+QString alertText(const QString &ru, const QString &en);
+
+// «1 day left» / «2 days left» / «less than a day left». Plural on purpose: the
+// old «1 day(s) left» read like a placeholder in the warning it was born in.
+QString daysLeftText(int days)
+{
+    if (days < 0) {
+        return QString();
+    }
+    if (days == 0) {
+        return alertText(QStringLiteral("меньше дня"), QStringLiteral("less than a day left"));
+    }
+    if (days == 1) {
+        return alertText(QStringLiteral("остался 1 день"), QStringLiteral("1 day left"));
+    }
+    return alertText(QStringLiteral("осталось %1 дн.").arg(days),
+                     QStringLiteral("%1 days left").arg(days));
+}
+
+QString bytesLeftText(qint64 left)
+{
+    if (left < 0) {
+        return QString();
+    }
+    const QString amount = formatGb(left);
+    return alertText(QStringLiteral("%1 осталось").arg(amount),
+                     QStringLiteral("%1 left").arg(amount));
+}
+} // namespace
+
+void SubscriptionsInfoController::updateInfo(const QVariantList &rows)
+{
+    bool visible = false;
+    QString text;
+
+    // Which row the numbers come from: while a warning is on, the subscription
+    // the warning is about; otherwise the one the app is dialing. A
+    // single-subscription install has no ambiguity either way.
+    const QString wantedId = m_alertVisible && !m_alertId.isEmpty() ? m_alertId : m_activeId;
+    const QVariantMap *chosen = nullptr;
+    QVariantMap held;
+    for (const QVariant &entry : rows) {
+        const QVariantMap row = entry.toMap();
+        const QString id = row.value(QStringLiteral("id")).toString();
+        if (!wantedId.isEmpty() && id == wantedId) {
+            held = row;
+            chosen = &held;
+            break;
+        }
+        if (rows.size() == 1 || !chosen) {
+            held = row;
+            chosen = &held;
+        }
+    }
+
+    if (chosen) {
+        const QDateTime expiresAt = chosen->value(QStringLiteral("expiresAt")).toDateTime();
+        int days = -1;
+        if (expiresAt.isValid()) {
+            const qint64 seconds = QDateTime::currentDateTime().secsTo(expiresAt);
+            // Round up: with 5 hours left the honest answer is «1 day left», and
+            // a term that already ran out is the warning's business, not this line.
+            days = seconds > 0 ? static_cast<int>((seconds + 86399) / 86400) : -1;
+        }
+
+        // The api's own remainder wins: it is the number the package counter
+        // enforces, and it survives a quota revoke. Falling back on limit-used
+        // only covers an api that did not send it.
+        qint64 bytesLeft = chosen->value(QStringLiteral("remainingBytes")).toLongLong();
+        if (bytesLeft < 0) {
+            const qint64 limit = chosen->value(QStringLiteral("trafficLimit")).toLongLong();
+            const qint64 used = chosen->value(QStringLiteral("usedBytes")).toLongLong();
+            if (limit > 0) {
+                bytesLeft = qMax<qint64>(0, limit - used);
+            }
+        }
+
+        QStringList parts;
+        // The warning headline already says what state the subscription is in
+        // and, for «expiring», how many days are left. The detail line adds the
+        // numbers it does not carry — the package balance, always.
+        if (!m_alertVisible) {
+            const QString daysText = daysLeftText(days);
+            if (!daysText.isEmpty()) {
+                parts << daysText;
+            }
+        }
+        const QString bytesText = bytesLeftText(bytesLeft);
+        if (!bytesText.isEmpty()) {
+            parts << bytesText;
+        }
+        text = parts.join(QStringLiteral(" · "));
+        visible = !text.isEmpty();
+    }
+
+    if (visible != m_infoVisible || text != m_infoText) {
+        m_infoVisible = visible;
+        m_infoText = text;
+        emit alertChanged();
+    }
+}
+
+QString SubscriptionsInfoController::alertDaysText() const
+{
+    return m_alertKind == QLatin1String("expirySoon") ? daysLeftText(m_alertDaysLeft) : QString();
 }
 
 bool SubscriptionsInfoController::alertsEnabled() const
@@ -536,15 +672,21 @@ void SubscriptionsInfoController::setAlertsEnabled(bool enabled)
         m_alertVisible = false;
         emit alertChanged();
     }
+    // Either way the calm line has to follow: it is hidden only while a warning
+    // is actually on screen.
+    updateInfo(m_subscriptions);
 }
 
 void SubscriptionsInfoController::dismissAlert()
 {
-    if (!m_alertVisible) {
+    if (!m_alertVisible && !m_infoVisible) {
         return;
     }
     m_alertVisible = false;
     emit alertChanged();
+    // Dismissing the warning leaves the calm line in its place — the plate the
+    // user just hid the warning on still carries what is left.
+    updateInfo(m_subscriptions);
 }
 
 namespace {
@@ -554,6 +696,7 @@ struct AlertCandidate
 {
     int severity = 0;
     QString kind;
+    QString id;
     int daysLeft = -1;
     int percent = -1;
     QString planTitle;
@@ -588,6 +731,7 @@ void SubscriptionsInfoController::updateAlerts(const QVariantList &rows)
         // the only thing that still knows the package is empty.
         if (row.value(QStringLiteral("trafficExhausted")).toBool()) {
             AlertCandidate c;
+            c.id = id;
             c.severity = 2;
             c.kind = QStringLiteral("trafficFull");
             c.percent = 100;
@@ -605,6 +749,7 @@ void SubscriptionsInfoController::updateAlerts(const QVariantList &rows)
             const int percent = static_cast<int>((used * 100) / limit);
             if (percent >= 100) {
                 AlertCandidate c;
+            c.id = id;
                 c.severity = 2;
                 c.kind = QStringLiteral("trafficFull");
                 c.percent = percent;
@@ -620,6 +765,7 @@ void SubscriptionsInfoController::updateAlerts(const QVariantList &rows)
                 }
             } else if (percent >= 90) {
                 AlertCandidate c;
+            c.id = id;
                 c.severity = 1;
                 c.kind = QStringLiteral("traffic90");
                 c.percent = percent;
@@ -643,6 +789,7 @@ void SubscriptionsInfoController::updateAlerts(const QVariantList &rows)
             const int days = static_cast<int>((seconds + 86399) / 86400);
             if (seconds <= 0) {
                 AlertCandidate c;
+            c.id = id;
                 c.severity = 2;
                 c.kind = QStringLiteral("expired");
                 c.daysLeft = 0;
@@ -657,6 +804,7 @@ void SubscriptionsInfoController::updateAlerts(const QVariantList &rows)
                 }
             } else if (days <= 3) {
                 AlertCandidate c;
+            c.id = id;
                 c.severity = days <= 1 ? 2 : 1;
                 c.kind = QStringLiteral("expirySoon");
                 c.daysLeft = days;
@@ -685,6 +833,7 @@ void SubscriptionsInfoController::updateAlerts(const QVariantList &rows)
     m_alertPercent = worst.percent;
     m_alertPlanTitle = worst.planTitle;
     m_alertKey = worst.key;
+    m_alertId = worst.id;
     if (changed) {
         emit alertChanged();
     }

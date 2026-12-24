@@ -54,7 +54,9 @@ void KeyActivationController::validateKey(const QString &code)
         [](const QUrl &url) {
             QNetworkRequest request(url);
             request.setRawHeader("Accept", "application/json");
-            request.setTransferTimeout(45000);
+            // Per host, not per request: this walks gatewayEndpoints(), and a
+            // blocked mirror swallows the SYN for the whole timeout.
+            request.setTransferTimeout(apiDefs::apiHostTimeoutMsecs);
             return request;
         },
         [](QNetworkAccessManager *nam, const QNetworkRequest &request) { return nam->get(request); },
@@ -128,7 +130,9 @@ void KeyActivationController::activateKey(const QString &code, const QString &em
             QNetworkRequest request(url);
             request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
             request.setRawHeader("Accept", "application/json");
-            request.setTransferTimeout(45000);
+            // Per host, not per request: this walks gatewayEndpoints(), and a
+            // blocked mirror swallows the SYN for the whole timeout.
+            request.setTransferTimeout(apiDefs::apiHostTimeoutMsecs);
             return request;
         },
         [activateBody](QNetworkAccessManager *nam, const QNetworkRequest &request) { return nam->post(request, activateBody); },
@@ -185,7 +189,9 @@ void KeyActivationController::recoverActivation(const QString &code)
         [](const QUrl &url) {
             QNetworkRequest request(url);
             request.setRawHeader("Accept", "application/json");
-            request.setTransferTimeout(45000);
+            // Per host, not per request: this walks gatewayEndpoints(), and a
+            // blocked mirror swallows the SYN for the whole timeout.
+            request.setTransferTimeout(apiDefs::apiHostTimeoutMsecs);
             return request;
         },
         [](QNetworkAccessManager *nam, const QNetworkRequest &request) { return nam->get(request); },

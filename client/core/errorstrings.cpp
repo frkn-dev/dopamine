@@ -102,6 +102,11 @@ QString errorString(ErrorCode code) {
     case(ErrorCode::ApiSubscriptionBlockedError):
         errorMessage = QObject::tr("This subscription is blocked. Please contact support");
         break;
+    case(ErrorCode::ApiKeyTakenError):
+        errorMessage = QObject::tr(
+                "This server is already taken by another device's tunnel. Pick another location, or remove that "
+                "tunnel in your account.");
+        break;
 
     // connection errors
     case (ErrorCode::ServerConnectionTimeoutError):

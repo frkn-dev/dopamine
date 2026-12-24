@@ -40,8 +40,17 @@ public:
     Q_PROPERTY(QString alertKind READ alertKind NOTIFY alertChanged)
     Q_PROPERTY(int alertSeverity READ alertSeverity NOTIFY alertChanged)
     Q_PROPERTY(int alertDaysLeft READ alertDaysLeft NOTIFY alertChanged)
+    // Same number, phrased for a human: «1 day left» instead of «1 day(s) left».
+    Q_PROPERTY(QString alertDaysText READ alertDaysText NOTIFY alertChanged)
     Q_PROPERTY(int alertPercent READ alertPercent NOTIFY alertChanged)
     Q_PROPERTY(QString alertPlanTitle READ alertPlanTitle NOTIFY alertChanged)
+    // Calm state of the same plate: what is left on the subscription the app is
+    // dialing — «1 day left · 2.0 GB left». Shown when there is no warning, and
+    // silent for a plan with neither a term nor a traffic package.
+    Q_PROPERTY(bool infoVisible READ infoVisible NOTIFY alertChanged)
+    Q_PROPERTY(QString infoText READ infoText NOTIFY alertChanged)
+    // Which subscription's row drives the calm text: the one being dialed.
+    Q_PROPERTY(QString activeId READ activeId WRITE setActiveId NOTIFY activeIdChanged)
     Q_PROPERTY(bool alertsEnabled READ alertsEnabled WRITE setAlertsEnabled NOTIFY alertsEnabledChanged)
 
     QVariantList subscriptions() const { return m_subscriptions; }
@@ -51,7 +60,12 @@ public:
     QString alertKind() const { return m_alertKind; }
     int alertSeverity() const { return m_alertSeverity; }
     int alertDaysLeft() const { return m_alertDaysLeft; }
+    QString alertDaysText() const;
     int alertPercent() const { return m_alertPercent; }
+    bool infoVisible() const { return m_infoVisible; }
+    QString infoText() const { return m_infoText; }
+    QString activeId() const { return m_activeId; }
+    void setActiveId(const QString &id);
     QString alertPlanTitle() const { return m_alertPlanTitle; }
     bool alertsEnabled() const;
     void setAlertsEnabled(bool enabled);
@@ -71,6 +85,7 @@ signals:
     void busyChanged();
     void alertChanged();
     void alertsEnabledChanged();
+    void activeIdChanged();
 
 private:
     void setBusy(bool busy);
@@ -82,6 +97,10 @@ private:
     // Worst alert across the subscriptions, refreshed with every row set.
     void updateAlerts(const QVariantList &rows);
 
+    // Calm line of the plate: «1 day left · 2.0 GB left» for the subscription
+    // the app is dialing. Recomputed when the rows or the active id change.
+    void updateInfo(const QVariantList &rows);
+
     bool m_alertVisible = false;
     QString m_alertKind;
     int m_alertSeverity = 0;
@@ -89,6 +108,13 @@ private:
     int m_alertPercent = -1;
     QString m_alertPlanTitle;
     QString m_alertKey;
+    // Which subscription the warning is about: its numbers feed the detail line
+    // while the warning is on screen.
+    QString m_alertId;
+
+    bool m_infoVisible = false;
+    QString m_infoText;
+    QString m_activeId;
 
     QVariantList m_subscriptions;
     bool m_busy = false;

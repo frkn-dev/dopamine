@@ -70,9 +70,22 @@ GatewayController::GatewayController(const QString &gatewayEndpoint, const bool 
     // Chain: the host the caller asked for first, then every api mirror in the
     // declared order. A caller-supplied fallback keeps its old meaning and goes
     // last, so existing call sites keep their behaviour.
+    //
+    // The mirror that answered last time goes to the head: the declared order
+    // starts with the preferred host, which is exactly the one that can be
+    // blocked, and every call site builds its own controller — without this the
+    // block cost a full per-host timeout on every single request.
     QStringList chain;
-    chain << gatewayEndpoint;
-    for (const QString &endpoint : apiDefs::gatewayEndpoints()) {
+    const QString remembered = apiDefs::lastGoodEndpoint();
+    const QStringList declared = apiDefs::gatewayEndpoints();
+    if (!remembered.isEmpty() && (remembered == gatewayEndpoint || declared.contains(remembered))) {
+        chain << remembered;
+        m_gatewayEndpoint = remembered;
+    }
+    if (!gatewayEndpoint.isEmpty() && !chain.contains(gatewayEndpoint)) {
+        chain << gatewayEndpoint;
+    }
+    for (const QString &endpoint : declared) {
         if (!endpoint.isEmpty() && !chain.contains(endpoint)) {
             chain << endpoint;
         }
@@ -109,7 +122,9 @@ GatewayController::EncryptedRequestData GatewayController::prepareRequest(const 
     QThread::msleep(10);
 #endif
 
-    encRequestData.request.setTransferTimeout(m_requestTimeoutMsecs);
+    // Per host, not per request: a blocked mirror swallows the SYN until this
+    // fires, and the chain is walked host by host. See apiDefs::apiHostTimeoutMsecs.
+    encRequestData.request.setTransferTimeout(qMin(m_requestTimeoutMsecs, apiDefs::apiHostTimeoutMsecs));
     encRequestData.request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
     encRequestData.request.setRawHeader(QString("X-Client-Request-ID").toUtf8(), QUuid::createUuid().toString(QUuid::WithoutBraces).toUtf8());
     encRequestData.request.setUrl(endpoint.arg(m_proxyUrl.isEmpty() ? m_gatewayEndpoint : m_proxyUrl));
@@ -227,6 +242,11 @@ ErrorCode GatewayController::post(const QString &endpoint, const QJsonObject api
                    << "— retrying via" << m_gatewayEndpoint;
         errorCode = doPost(endpoint, apiPayload, responseBody);
     }
+    // Remember the host that answered: the next controller starts there instead
+    // of paying the blocked preferred host's timeout all over again.
+    if (errorCode == ErrorCode::NoError) {
+        apiDefs::rememberGoodEndpoint(m_gatewayEndpoint);
+    }
     return errorCode;
 }
 
@@ -241,6 +261,9 @@ ErrorCode GatewayController::postWithStatus(const QString &endpoint, const QJson
         qWarning() << "[AGW] endpoint failed with" << static_cast<int>(errorCode)
                    << "— retrying via" << m_gatewayEndpoint;
         errorCode = doPost(endpoint, apiPayload, responseBody, &httpStatus);
+    }
+    if (errorCode == ErrorCode::NoError) {
+        apiDefs::rememberGoodEndpoint(m_gatewayEndpoint);
     }
     return errorCode;
 }
@@ -361,7 +384,7 @@ QFuture<QPair<ErrorCode, QByteArray>> GatewayController::postAsync(const QString
         auto decryptionResult =
                 tryDecryptResponseBody(encryptedResponseBody, replyError, encRequestData.key, encRequestData.iv, encRequestData.salt);
 
-        auto processResponse = [promise, encRequestData](const GatewayController::DecryptionResult &decryptionResult,
+        auto processResponse = [promise, encRequestData, this](const GatewayController::DecryptionResult &decryptionResult,
                                                          const QList<QSslError> &sslErrors, QNetworkReply::NetworkError replyError,
                                                          const QString &replyErrorString, int httpStatusCode) {
             auto errorCode = apiUtils::checkNetworkReplyErrors(sslErrors, replyErrorString, replyError, httpStatusCode,
@@ -381,6 +404,7 @@ QFuture<QPair<ErrorCode, QByteArray>> GatewayController::postAsync(const QString
             }
 
             promise->addResult(qMakePair(ErrorCode::NoError, decryptionResult.decryptedBody));
+            apiDefs::rememberGoodEndpoint(m_gatewayEndpoint);
             promise->finish();
         };
 

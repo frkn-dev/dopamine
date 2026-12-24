@@ -1,6 +1,8 @@
 #ifndef APIDEFS_H
 #define APIDEFS_H
 
+#include <QMutex>
+#include <QMutexLocker>
 #include <QString>
 #include <QStringList>
 
@@ -98,6 +100,78 @@ namespace apiDefs
             QStringLiteral("https://api.fuckrkn1.xyz/"),
             QStringLiteral("https://api.frkn.org/"),
         };
+    }
+
+    /// Short-code resolver hosts, in the order they must be tried.
+    ///
+    /// Same reason the api has a mirror chain: the `frkn.org` zone can go dark
+    /// for a whole country, and this resolve used to be a single hardcoded
+    /// `https://s.frkn.org/` call, so a blocked zone came back to the user as
+    /// "this code is not supported".
+    ///
+    /// `s.frkn.app` is the mirror of the same mrkting route with its own
+    /// certificate. The two `api.fuckrkn1.*` names carry the same `/s/` route
+    /// (nginx snippet `api-app-locations.conf`), which is what gives the
+    /// resolver a leg outside the frkn zones without a second DNS record: the
+    /// client already trusts those hosts, so a country-wide frkn block does not
+    /// take the short-code import with it.
+    inline QStringList shortCodeEndpoints()
+    {
+        return {
+            QStringLiteral("https://s.frkn.app/"),
+            QStringLiteral("https://api.fuckrkn1.org/"),
+            QStringLiteral("https://api.fuckrkn1.xyz/"),
+            QStringLiteral("https://s.frkn.org/"),
+        };
+    }
+
+    /// Per-host budget for the short-code resolve. Short on purpose: a dead
+    /// mirror has to hand over to the next one while the user still waits, not
+    /// hang for the whole 45 s api timeout and then show nothing.
+    const int shortCodeTimeoutMsecs = 10 * 1000;
+
+    /// Per-host budget while walking `gatewayEndpoints()`.
+    ///
+    /// The caller's budget describes a whole request, but the chain is walked one
+    /// host at a time and a blocked host is not a slow host: it swallows the SYN
+    /// until the timer fires. At the 45 s request budget a blocked preferred
+    /// mirror cost 45 s on EVERY request (each call site builds its own
+    /// GatewayController, so the switch was never remembered), and one peer
+    /// connect makes several requests — measured: 44.9 s on the blocked host,
+    /// 0.3 s on the next one. 10 s still covers a bad mobile round trip.
+    const int apiHostTimeoutMsecs = 10 * 1000;
+
+    /// The mirror that answered last in THIS process.
+    ///
+    /// Process-scoped on purpose: persisting it would pin a user to a host that
+    /// may be the blocked one tomorrow, and the declared order must stay the
+    /// source of truth after a restart. It is only a head start for the next
+    /// request.
+    inline QMutex &lastGoodEndpointMutex()
+    {
+        static QMutex mutex;
+        return mutex;
+    }
+
+    inline QString &lastGoodEndpointSlot()
+    {
+        static QString slot;
+        return slot;
+    }
+
+    inline QString lastGoodEndpoint()
+    {
+        QMutexLocker lock(&lastGoodEndpointMutex());
+        return lastGoodEndpointSlot();
+    }
+
+    inline void rememberGoodEndpoint(const QString &endpoint)
+    {
+        if (endpoint.isEmpty()) {
+            return;
+        }
+        QMutexLocker lock(&lastGoodEndpointMutex());
+        lastGoodEndpointSlot() = endpoint;
     }
 
     /// Base URL for callers that build their own request instead of going through

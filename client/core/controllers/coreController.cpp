@@ -366,6 +366,9 @@ void CoreController::initControllers()
                               });
         m_apiConfigsController->fetchSubscriptionConfigs(subscriptionId, shared);
     };
+    // The short-code resolve finishes on a network callback, outside this
+    // scope: keep the continuation where the walker can reach it.
+    m_fetchSubscriptionConfigs = fetchSubscriptionConfigs;
 
     connect(m_importController.get(), &ImportController::frknSubscriptionLinkDetected, this,
             [this, fetchSubscriptionConfigs](const QString &subscriptionId) {
@@ -373,56 +376,13 @@ void CoreController::initControllers()
                 fetchSubscriptionConfigs(subscriptionId);
             });
 
-    // FRKN short code from the ЛК (k7f2-9mxq-4t): s.frkn.org/s/<code> answers
-    // with {"subscription_id": ...}, which then takes the regular flow. A 404
-    // means the text was a legacy subscriber id after all.
+    // FRKN short code from the ЛК (k7f2-9mxq-4t): the resolver answers
+    // {"subscription_id": ...}, which then takes the regular flow through the
+    // mirror chain — see resolveShortCode().
     connect(m_importController.get(), &ImportController::frknShortCodeDetected, this,
-            [this, fetchSubscriptionConfigs](const QString &code) {
+            [this](const QString &code) {
                 qDebug() << "[CORE] frkn short code detected:" << code;
-                m_pageController->busyOn();
-
-                QNetworkRequest request;
-                request.setUrl(QUrl(QStringLiteral("https://s.frkn.org/s/") + code));
-                request.setRawHeader("Accept", "application/json");
-                // browsers get a 302 to the subscription page; we want the JSON payload
-                request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
-                request.setTransferTimeout(45000);
-
-                QNetworkReply *reply = amnApp->networkManager()->get(request);
-                connect(reply, &QNetworkReply::finished, this,
-                        [this, reply, code, fetchSubscriptionConfigs]() {
-                            reply->deleteLater();
-
-                            const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-                            QString subscriptionId;
-                            if (reply->error() == QNetworkReply::NoError && status == 200) {
-                                subscriptionId = QJsonDocument::fromJson(reply->readAll())
-                                                         .object()
-                                                         .value(QStringLiteral("subscription_id"))
-                                                         .toString();
-                            }
-                            if (!subscriptionId.isEmpty()) {
-                                // The short-code resolve armed one busy ref; the fetch
-                                // arms its own (fetchSubscriptionConfigs). Dropping ours
-                                // here keeps the counter balanced — chaining the two
-                                // busyOn without a busyOff left refs stuck at 1 and the
-                                // spinner on screen until the 30 s watchdog cut it.
-                                m_pageController->busyOff();
-                                fetchSubscriptionConfigs(subscriptionId);
-                                return;
-                            }
-                            if (status == 404) {
-                                // not a short code after all — legacy subscriber-id flow;
-                                // its result signals drive the page, busy stays on
-                                m_importController->fetchApiPath(
-                                        QStringLiteral("/sub?id=") + QUrl::toPercentEncoding(code));
-                                return;
-                            }
-
-                            qWarning() << "[FRKN] Short code resolve failed:" << reply->errorString() << "status:" << status;
-                            m_pageController->busyOff();
-                            emit m_importController->unknownFormatDetected(code);
-                        });
+                resolveShortCode(code, 0);
             });
 
     // frkn://sub/shared/<uuid> — the same import flow, authenticating by the
@@ -565,6 +525,74 @@ void CoreController::initControllers()
                                                                static_cast<int>(m_vpnConnection->lastError()),
                                                                userRequested);
         }
+    });
+}
+
+// Walk the short-code mirrors in order: a 200 with a subscription id ends the
+// walk, a 404 from a live mirror means the text was a legacy subscriber id
+// after all, and a timeout / refused connection / 5xx means THIS mirror is
+// unusable while the next one may not be. Only when the last one fails is the
+// user told, and told the truth — "the resolver answered nothing", not "your
+// code is invalid". A hardcoded s.frkn.org made a blocked zone read exactly
+// like an invalid code, for the whole country at once.
+void CoreController::resolveShortCode(const QString &code, int hostIndex)
+{
+    if (hostIndex == 0) {
+        m_pageController->busyOn();
+    }
+
+    const QStringList hosts = apiDefs::shortCodeEndpoints();
+    if (hostIndex >= hosts.size()) {
+        qWarning() << "[FRKN] short code resolve failed: every mirror is down";
+        m_pageController->busyOff();
+        emit m_pageController->showErrorMessage(
+                tr("Could not check the subscription code: no server answered. "
+                   "Check your connection and try again."));
+        return;
+    }
+
+    QNetworkRequest request;
+    request.setUrl(QUrl(hosts.at(hostIndex) + QStringLiteral("s/") + code));
+    request.setRawHeader("Accept", "application/json");
+    // browsers get a 302 to the subscription page; we want the JSON payload
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
+    // Per host, not per call: a dead zone must hand over to the next mirror in
+    // seconds instead of holding the import spinner for the api-wide 45 s.
+    request.setTransferTimeout(apiDefs::shortCodeTimeoutMsecs);
+
+    QNetworkReply *reply = amnApp->networkManager()->get(request);
+    connect(reply, &QNetworkReply::finished, this, [this, reply, code, hostIndex]() {
+        reply->deleteLater();
+
+        const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        QString subscriptionId;
+        if (reply->error() == QNetworkReply::NoError && status == 200) {
+            subscriptionId = QJsonDocument::fromJson(reply->readAll())
+                                     .object()
+                                     .value(QStringLiteral("subscription_id"))
+                                     .toString();
+        }
+        if (!subscriptionId.isEmpty()) {
+            // The resolve armed one busy ref; the fetch arms its own. Dropping
+            // ours here keeps the counter balanced, otherwise the spinner stayed
+            // on screen until the watchdog cut it.
+            m_pageController->busyOff();
+            if (m_fetchSubscriptionConfigs) {
+                m_fetchSubscriptionConfigs(subscriptionId, false);
+            }
+            return;
+        }
+        if (status == 404) {
+            // not a short code after all — legacy subscriber-id flow; its result
+            // signals drive the page, busy stays on
+            m_importController->fetchApiPath(QStringLiteral("/sub?id=") + QUrl::toPercentEncoding(code));
+            return;
+        }
+
+        qWarning() << "[FRKN] short code resolve mirror failed:"
+                   << apiDefs::shortCodeEndpoints().value(hostIndex) << reply->errorString()
+                   << "status:" << status;
+        resolveShortCode(code, hostIndex + 1);
     });
 }
 

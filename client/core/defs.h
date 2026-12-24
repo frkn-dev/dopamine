@@ -121,6 +121,9 @@ namespace frkn
         ApiDevicesLimitError = 1116,
         // 409 `subscription_blocked`: the account was blocked by support
         ApiSubscriptionBlockedError = 1117,
+        // 409 `key_taken`: the same tunnel key is already live on another
+        // device, so this pool cannot be provisioned for this one
+        ApiKeyTakenError = 1118,
 
         // connection errors
         ServerConnectionTimeoutError = 1300,

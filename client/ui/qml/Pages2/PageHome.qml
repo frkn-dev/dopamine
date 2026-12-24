@@ -186,10 +186,19 @@ PageType {
                 // ~17 px, so the gap is measured from that, not from the top.
                 Layout.topMargin: root.isTv ? 48 : 46
 
-                visible: SubscriptionsInfoController.alertBannerVisible
+                visible: SubscriptionsInfoController.alertBannerVisible || SubscriptionsInfoController.infoVisible
                 // One line of text plus one line of buttons, nothing to measure.
-                implicitHeight: 76
+                // The calm state has no action button, so it only needs one line.
+                implicitHeight: subscriptionAlertHeader.visible ? 76 : 54
                 radius: 14
+
+                // Which subscription's numbers the calm line shows: the one whose
+                // servers the app is dialing.
+                Binding {
+                    target: SubscriptionsInfoController
+                    property: "activeId"
+                    value: ApiConfigsController.subscriptionId
+                }
 
                 // Both states are the brand blue (palette accent, #2757FF): a
                 // warning still has to be visible, but an expiring subscription
@@ -218,7 +227,12 @@ PageType {
                         spacing: 2
 
                         Text {
+                            id: subscriptionAlertHeader
                             Layout.fillWidth: true
+
+                            // No warning, no heading: the calm state is one line of
+                            // what is left, not a second banner.
+                            visible: SubscriptionsInfoController.alertKind !== ""
 
                             text: {
                                 switch (SubscriptionsInfoController.alertKind) {
@@ -244,17 +258,32 @@ PageType {
                         Text {
                             Layout.fillWidth: true
 
+                            // Detail under the headline: the package balance in every
+                            // state, plus the days left where the headline does not
+                            // carry them — «1 day left · 1.0 GB left».
                             text: {
-                                switch (SubscriptionsInfoController.alertKind) {
-                                case "trafficFull":
-                                case "traffic90":
-                                    return qsTr("%1% of the package used")
-                                            .arg(SubscriptionsInfoController.alertPercent)
-                                case "expired":
-                                    return qsTr("Renew to get access back")
-                                default:
-                                    return qsTr("%1 day(s) left").arg(SubscriptionsInfoController.alertDaysLeft)
+                                var detail = SubscriptionsInfoController.infoText
+
+                                if (SubscriptionsInfoController.alertKind === "expirySoon") {
+                                    var days = SubscriptionsInfoController.alertDaysText
+                                    if (detail !== "") {
+                                        return days !== "" ? days + " · " + detail : detail
+                                    }
+                                    return days
                                 }
+                                if (SubscriptionsInfoController.alertKind === "expired") {
+                                    var renew = qsTr("Renew to get access back")
+                                    return detail !== "" ? renew + " · " + detail : renew
+                                }
+                                if (SubscriptionsInfoController.alertKind === "traffic90"
+                                        || SubscriptionsInfoController.alertKind === "trafficFull") {
+                                    var pct = qsTr("%1% of the package used")
+                                            .arg(SubscriptionsInfoController.alertPercent)
+                                    return detail !== "" ? pct + " · " + detail : pct
+                                }
+                                // No warning: what is left on the subscription being
+                                // dialed — «1 day left · 2.0 GB left».
+                                return detail
                             }
 
                             color: subscriptionAlert.ink
@@ -267,9 +296,12 @@ PageType {
 
                     // The action the banner is about. Same target as the plans
                     // screen, so «купить» is one tap from the warning itself.
+                    // Only a warning has an action: the calm «1 day · 2 GB left»
+                    // line must not look like an ad.
                     Rectangle {
                         objectName: "subscriptionAlertAction"
 
+                        visible: SubscriptionsInfoController.alertBannerVisible
                         Layout.alignment: Qt.AlignVCenter
                         implicitWidth: alertActionLabel.implicitWidth + 26
                         implicitHeight: 34
@@ -303,10 +335,16 @@ PageType {
                                 // to fix a payment bug, no store plumbing in the
                                 // app for now. The subscription id is passed along
                                 // so the buyer does not have to look it up.
+                                //
+                                // frkn.app hosts the same page (byte-identical),
+                                // and it is the zone built for the case where
+                                // frkn.org goes dark for a whole country — the
+                                // renewal button must not be the one link that
+                                // dies with that zone.
                                 var sid = ApiConfigsController.subscriptionId
                                 Qt.openUrlExternally(sid && sid !== ""
-                                                     ? "https://frkn.org/pay?id=" + encodeURIComponent(sid)
-                                                     : "https://frkn.org/pay")
+                                                     ? "https://frkn.app/pay?id=" + encodeURIComponent(sid)
+                                                     : "https://frkn.app/pay")
                             }
                         }
                     }

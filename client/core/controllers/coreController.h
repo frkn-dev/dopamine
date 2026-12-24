@@ -6,6 +6,8 @@
 #include <QThread>
 #include <QTimer>
 
+#include <functional>
+
 #if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
     #include "ui/systemtray_notificationhandler.h"
 #endif
@@ -67,6 +69,14 @@ signals:
 private:
     void initModels();
     void initControllers();
+
+    /// Resolve a FRKN short code (`k7f2-9mxq-4t`) through the mirror chain,
+    /// one host at a time: `shortCodeEndpoints()` is walked until one answers,
+    /// a 404 from a live mirror falls back to the legacy subscriber-id flow,
+    /// and only when every mirror is dead the user is told so. `hostIndex`
+    /// starts at 0.
+    void resolveShortCode(const QString &code, int hostIndex);
+
     void initAndroidController();
     void initAppleController();
     void initSignalHandlers();
@@ -95,6 +105,11 @@ private:
 #endif
 
     QMetaObject::Connection m_reloadConfigErrorOccurredConnection;
+
+    /// Import tail of every subscription-id flow, installed by
+    /// initControllers() and used by resolveShortCode(): the short-code walk
+    /// ends on a network callback, long after that scope is gone.
+    std::function<void(const QString &, bool)> m_fetchSubscriptionConfigs;
 
     QScopedPointer<ConnectionController> m_connectionController;
     QScopedPointer<FocusController> m_focusController;

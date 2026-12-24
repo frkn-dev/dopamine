@@ -76,7 +76,7 @@
 <context>
     <name>ApiConfigsController</name>
     <message>
-        <location filename="../ui/controllers/api/apiConfigsController.cpp" line="+1095"/>
+        <location filename="../ui/controllers/api/apiConfigsController.cpp" line="+1118"/>
         <source>Join me on FRKN — we both get 5 GB of Super Duper: %1</source>
         <translation>Приєднуйся до FRKN — ми обидва отримаємо 5 ГБ Super Duper: %1</translation>
     </message>
@@ -183,9 +183,9 @@
  Будь-ласка, встановіть VPN контейнер</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/connectionController.cpp" line="+806"/>
+        <location filename="../ui/controllers/connectionController.cpp" line="+821"/>
         <location line="+1143"/>
-        <location line="+148"/>
+        <location line="+170"/>
         <location line="+19"/>
         <location line="+36"/>
         <location line="+32"/>
@@ -195,14 +195,14 @@
         <translation>Підключення...</translation>
     </message>
     <message>
-        <location line="-2311"/>
-        <location line="+1354"/>
+        <location line="-2344"/>
+        <location line="+1387"/>
         <location line="+962"/>
         <source>Connected</source>
         <translation>Підключено</translation>
     </message>
     <message>
-        <location line="-2415"/>
+        <location line="-2448"/>
         <location line="+11"/>
         <source>Connected — no internet</source>
         <translation>Підключено — інтернету немає</translation>
@@ -219,6 +219,11 @@
     </message>
     <message>
         <location line="+30"/>
+        <source>This server is already taken by another device&apos;s tunnel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
         <location line="+280"/>
         <source>Could not prepare the tunnel</source>
         <translation>Не вдалося підготувати тунель</translation>
@@ -226,7 +231,7 @@
     <message>
         <location line="-47"/>
         <location line="+121"/>
-        <location line="+933"/>
+        <location line="+955"/>
         <location line="+315"/>
         <location line="+642"/>
         <location line="+9"/>
@@ -237,7 +242,7 @@
 сервер…</translation>
     </message>
     <message>
-        <location line="-2065"/>
+        <location line="-2087"/>
         <source>Subscription expired</source>
         <translation>Підписка закінчилася</translation>
     </message>
@@ -268,7 +273,7 @@
         <translation>Підключення…</translation>
     </message>
     <message>
-        <location line="+739"/>
+        <location line="+761"/>
         <source>Auto-select could not connect after %1 attempts. Something is wrong — turn off Auto-select and pick a server from the list.</source>
         <translation>Автовибір не зміг підключитися за %1 спроб. Щось не так — вимкніть автовибір і виберіть сервер зі списку вручну.</translation>
     </message>
@@ -297,9 +302,9 @@
     </message>
     <message>
         <location filename="../ui/controllers/connectionController.h" line="+403"/>
-        <location filename="../ui/controllers/connectionController.cpp" line="-2703"/>
-        <location line="+1553"/>
-        <location line="+268"/>
+        <location filename="../ui/controllers/connectionController.cpp" line="-2736"/>
+        <location line="+1564"/>
+        <location line="+290"/>
         <location line="+429"/>
         <location line="+57"/>
         <location line="+50"/>
@@ -325,7 +330,7 @@ for the best server...</source>
 найкращого сервера...</translation>
     </message>
     <message>
-        <location line="-2336"/>
+        <location line="-2369"/>
         <source>Too many devices on this subscription. Remove an old device in your account and try again</source>
         <translation>Забагато пристроїв на цій підписці. Видаліть старий пристрій в особистому кабінеті та спробуйте знову</translation>
     </message>
@@ -419,7 +424,7 @@ for the best server...</source>
 <context>
     <name>CoreController</name>
     <message>
-        <location filename="../core/controllers/coreController.cpp" line="+221"/>
+        <location filename="../core/controllers/coreController.cpp" line="+222"/>
         <location line="+43"/>
         <source>Could not load servers (%1)</source>
         <translation>Не вдалося завантажити сервери (%1)</translation>
@@ -434,6 +439,11 @@ for the best server...</source>
         <source>No servers for this subscription: the plan is not active, its traffic is used up, or no server is assigned to it yet.</source>
         <translation>Для цієї підписки немає серверів: тариф неактивний, трафік вичерпано або сервер ще не призначено.</translation>
     </message>
+    <message>
+        <location line="+307"/>
+        <source>Could not check the subscription code: no server answered. Check your connection and try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message numerus="yes">
         <source>Subscription added: %n server(s)</source>
         <translation type="obsolete">
@@ -443,7 +453,7 @@ for the best server...</source>
         </translation>
     </message>
     <message>
-        <location line="+112"/>
+        <location line="-195"/>
         <source>Imported %1 configurations</source>
         <translation>Імпортовано конфігурацій: %1</translation>
     </message>
@@ -545,7 +555,7 @@ Can&apos;t be disabled for current server</source>
 <context>
     <name>ImportController</name>
     <message>
-        <location filename="../ui/controllers/importController.cpp" line="+875"/>
+        <location filename="../ui/controllers/importController.cpp" line="+874"/>
         <source>Scanned %1 of %2.</source>
         <translation>Відскановано %1 з %2.</translation>
     </message>
@@ -563,12 +573,20 @@ Can&apos;t be disabled for current server</source>
         <translation>За вказаним URL не знайдено дійсних конфігурацій</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+25"/>
+        <location line="+8"/>
+        <location line="+33"/>
         <source>Failed to fetch configurations: %1</source>
         <translation>Не вдалося отримати конфігурації: %1</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="-40"/>
+        <source>all mirrors are unreachable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <location line="+33"/>
         <source>Empty response from server</source>
         <translation>Порожня відповідь від сервера</translation>
     </message>
@@ -654,31 +672,34 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>KeyActivationController</name>
     <message>
-        <location filename="../ui/controllers/keyActivationController.cpp" line="+66"/>
+        <location filename="../ui/controllers/keyActivationController.cpp" line="+77"/>
         <source>Check the key — looks like a typo</source>
         <translation>Перевірте ключ — схоже на друкарську помилку</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+72"/>
+        <location line="+85"/>
         <source>This key does not exist</source>
         <translation>Такого ключа не існує</translation>
     </message>
     <message>
-        <location line="-70"/>
-        <location line="+74"/>
+        <location line="-98"/>
+        <location line="+15"/>
+        <location line="+63"/>
+        <location line="+24"/>
         <location line="+8"/>
-        <location line="+25"/>
+        <location line="+24"/>
+        <location line="+11"/>
         <source>Connection failed, try again</source>
         <translation>Помилка з&apos;єднання, спробуйте ще раз</translation>
     </message>
     <message>
-        <location line="-94"/>
+        <location line="-117"/>
         <source>Key is already activated</source>
         <translation>Ключ уже активовано</translation>
     </message>
     <message>
-        <location line="+53"/>
+        <location line="+66"/>
         <source>No servers available right now. The key was not used — please contact support.</source>
         <translation>Зараз немає доступних серверів. Ключ не витрачено — напишіть у підтримку.</translation>
     </message>
@@ -790,7 +811,7 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>PageHome</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageHome.qml" line="+226"/>
+        <location filename="../ui/qml/Pages2/PageHome.qml" line="+240"/>
         <source>Package traffic is used up</source>
         <translation>Трафік пакета вичерпано</translation>
     </message>
@@ -810,7 +831,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Підписка скоро завершиться</translation>
     </message>
     <message>
-        <location line="-111"/>
+        <location line="-125"/>
         <source>Diagnostic Mode Enabled</source>
         <translation>Режим діагностики увімкнено</translation>
     </message>
@@ -820,22 +841,21 @@ Already installed containers were found on the server. All installed containers 
         <translation>Dev-шлюз увімкнено</translation>
     </message>
     <message>
-        <location line="+102"/>
+        <location line="+131"/>
         <source>%1% of the package used</source>
         <translation>Використано %1% пакета</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="-5"/>
         <source>Renew to get access back</source>
         <translation>Продовжте, щоб відновити доступ</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>%1 day(s) left</source>
-        <translation>Залишилося днів: %1</translation>
+        <translation type="vanished">Залишилося днів: %1</translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+44"/>
         <source>Buy</source>
         <translation>Купити</translation>
     </message>
@@ -845,7 +865,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Продовжити</translation>
     </message>
     <message>
-        <location line="+305"/>
+        <location line="+311"/>
         <source>ms</source>
         <translation>мс</translation>
     </message>
@@ -1854,7 +1874,7 @@ The test runs with the VPN off: through a tunnel both numbers would describe the
     </message>
     <message>
         <location line="+180"/>
-        <location filename="../ui/controllers/serverTestController.cpp" line="+397"/>
+        <location filename="../ui/controllers/serverTestController.cpp" line="+399"/>
         <source>Speed Test</source>
         <translation>Speed Test</translation>
     </message>
@@ -6363,12 +6383,12 @@ Can&apos;t be disabled for current server</source>
         <translation>ChatGPT, Claude, Gemini, Perplexity, DeepSeek, Grok</translation>
     </message>
     <message>
-        <location filename="../core/errorstrings.cpp" line="+108"/>
+        <location filename="../core/errorstrings.cpp" line="+113"/>
         <source>The server did not respond in time. Try another server, or open the server card and tap Reload API config.</source>
         <translation>Сервер не відповів вчасно. Спробуйте інший сервер або відкрийте картку сервера й натисніть «Перезавантажити конфігурацію API».</translation>
     </message>
     <message>
-        <location line="-79"/>
+        <location line="-84"/>
         <source>No error</source>
         <translation>No error</translation>
     </message>
@@ -6469,7 +6489,7 @@ Can&apos;t be disabled for current server</source>
         <translation>Ця конфігурація вже була додана в застосунок</translation>
     </message>
     <message>
-        <location line="+47"/>
+        <location line="+52"/>
         <source>ErrorCode: %1. </source>
         <translation>Код помилки: %1. </translation>
     </message>
@@ -6478,7 +6498,7 @@ Can&apos;t be disabled for current server</source>
         <translation type="vanished">OpenVPN config missing</translation>
     </message>
     <message>
-        <location line="-93"/>
+        <location line="-98"/>
         <source>The selected protocol is not supported on the current platform</source>
         <translation>Вибраний протокол не підтримується на цьому пристрої</translation>
     </message>
@@ -6658,7 +6678,12 @@ Can&apos;t be disabled for current server</source>
         <translation>На цьому пристрої вже максимум тунелів</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+9"/>
+        <source>This server is already taken by another device&apos;s tunnel. Pick another location, or remove that tunnel in your account.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+13"/>
         <source>QFile error: The file could not be opened</source>
         <translation>Помилка QFile: Не вдалося відкрити файл</translation>
     </message>
@@ -7262,7 +7287,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation>Усі конфігурації вже додано</translation>
     </message>
     <message>
-        <location filename="../core/errorstrings.cpp" line="-23"/>
+        <location filename="../core/errorstrings.cpp" line="-28"/>
         <source>Too many devices on this subscription. Remove an old device in your account and try again</source>
         <translation>Забагато пристроїв на цій підписці. Видаліть старий пристрій в особистому кабінеті та спробуйте знову</translation>
     </message>
@@ -7413,7 +7438,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
 <context>
     <name>Settings</name>
     <message>
-        <location filename="../settings.cpp" line="+47"/>
+        <location filename="../settings.cpp" line="+50"/>
         <source>Server #1</source>
         <translation>Server #1</translation>
     </message>
