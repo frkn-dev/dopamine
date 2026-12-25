@@ -147,3 +147,14 @@
   в трёх лямбдах, на iOS добавлен `m_sessionPingsInFlight`.
 - Не разобрано: 1 SIGSEGV на 236 в `libsystem_blocks` (блок в `saveAndStartTunnel`), 1 SIGBUS
   на 222. Старые сборки 70–192 больше не актуальны.
+
+### deepseek-v4.1-flash-fast · релиз 4.8.14.250 (все платформы + сайт)
+- время: 25.12 21:30 МСК
+- что: релиз собран со всех хостов и выкачен на frkn.app/dopamine (RU+EN страницы обновлены до 4.8.14.250):
+  - Windows MSI 4.8.250 (winbox-lan, дерево/сборка через tar-синк + `build_windows_local.bat`; установлен на winbox: app 4.8.14.250, dopamine-service Running; MSI неподписан — SignTool Error как обычно)
+  - macOS arm64 + intel PKG (notarized/stapled), Linux .bin (build01), iOS .ipa (залит в TestFlight: Delivery UUID 12a07bbd-bf6a-4578-bef6-5cae7406933a)
+  - Android на winbox: AAB (178 298 922) + APK arm64/v7a, versionCode 2220, подписан frkn-key; 16 KB ok (arm64 104/109 libs), AAB владельцу на заливку в Play
+  - сайт: 6/6 sha256 сходятся, curl 200 + content-length = локальный размер
+- фиксы в релизе: postLocalNotification краш, v2-only клиент, плашка остатка только ≤3 дня/≥90% пакета, фикс двойного free в ConnectionReportController, поколение AWG в пилюлях (AWG 2.0 / AWG 3.1) и на главной карточке, обновление инфо-карточки при смене пилюли
+- грабли: на winbox Android-скрипт умирает с `$ErrorActionPreference='Stop'` на stderr от cmake/QML-варнингов (нужен Continue), а `*>`-редирект вокруг gradlew вешает PowerShell (gradle daemon держит pipe) — gradle запускать через cmd-обёртку с редиректом в файл; `C:\build\dopamine` git fetch висит (нет ключа к github) — синк `git archive` + scp + tar
+- артефакты: `/tmp/release-250/` (+ `SHA256SUMS`)
