@@ -131,3 +131,19 @@
 - **ждёт проверки юзера**; сайт и TestFlight не трогали (на сайте 199)
 
 *(пусто — первая запись будет при закрытии задачи)*
+
+## 2026-12-25 — TestFlight crash dumps (App Store Connect API), double-settle fix
+
+- Дампы: ASC API (`/v1/apps/6785630022/betaFeedbackCrashSubmissions` → `.../{id}/crashLog`,
+  ключ `AuthKey_9Y92B3WCJF.p8`). 557 сабмитов, 417 с логом; логи несимволизованные
+  (в TestFlight-сборках dSYM не загружались), символы — пересборкой того же коммита в
+  worktree + `atos -o Dopamine.app.dSYM/... -l <base>` (офсеты совпали 1:1).
+- Главный активный креш 213–221: блок `proceed` в `connectVpn` → `objc_msgSend` на мёртвом
+  `m_currentTunnel`. Уже исправлен в 222 (45cc165a, `retainTunnel`); на 222+ не повторяется.
+- Активный креш 222/233/236/239: `ConnectionReportController::sampleSession()` (iOS-ветка)
+  — таймер и `errorOccurred` гоняются, `tcpDone` вызывался дважды → второй `delete tcpElapsed`
+  → `libsystem_malloc: pointer being freed was not allocated`. Тот же паттерн был в
+  `probeTcpForCurrentPort()` и `scanTcpTask()`. Фикс: `settled` (std::make_shared<bool>)
+  в трёх лямбдах, на iOS добавлен `m_sessionPingsInFlight`.
+- Не разобрано: 1 SIGSEGV на 236 в `libsystem_blocks` (блок в `saveAndStartTunnel`), 1 SIGBUS
+  на 222. Старые сборки 70–192 больше не актуальны.

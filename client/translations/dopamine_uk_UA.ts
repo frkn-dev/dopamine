@@ -337,7 +337,7 @@ for the best server...</source>
 <context>
     <name>ConnectionReportController</name>
     <message>
-        <location filename="../core/controllers/connectionReportController.cpp" line="+1553"/>
+        <location filename="../core/controllers/connectionReportController.cpp" line="+1563"/>
         <source>Type a message first</source>
         <translation>Спочатку напишіть повідомлення</translation>
     </message>

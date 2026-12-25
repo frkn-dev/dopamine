@@ -409,7 +409,12 @@ void ConnectionReportController::probeNextPort()
     elapsed->start();
     timer->setSingleShot(true);
 
-    auto advance = [this, socket, timer, elapsed](const QString &state, qint64 ms) {
+    auto settled = std::make_shared<bool>(false);
+    auto advance = [this, socket, timer, elapsed, settled](const QString &state, qint64 ms) {
+        if (*settled) {
+            return;
+        }
+        *settled = true;
         PortProbe &current = m_ports[m_portIndex];
         current.tcpState = state;
         current.tcpMs = ms;
@@ -1265,7 +1270,12 @@ void ConnectionReportController::launchScanTask(int index)
     elapsed->start();
     timer->setSingleShot(true);
 
-    auto done = [this, index, socket, timer, elapsed](const QString &state, int ms) {
+    auto settled = std::make_shared<bool>(false);
+    auto done = [this, index, socket, timer, elapsed, settled](const QString &state, int ms) {
+        if (*settled) {
+            return;
+        }
+        *settled = true;
         m_scanTasks[index].tcpState = state;
         m_scanTasks[index].rttMs = ms;
         if (timer->isActive()) {
@@ -2286,7 +2296,19 @@ void ConnectionReportController::sampleSession()
     tcpElapsed->start();
     tcpTimer->setSingleShot(true);
 
-    auto tcpDone = [appendSample, tcpSocket, tcpTimer, tcpElapsed](bool ok, int ms) {
+    // Settled exactly once: the timeout and a socket error race each other,
+    // and the second pass used to delete tcpElapsed a second time
+    // (libsystem_malloc abort "pointer being freed was not allocated").
+    auto settled = std::make_shared<bool>(false);
+    ++m_sessionPingsInFlight;
+    auto tcpDone = [this, appendSample, tcpSocket, tcpTimer, tcpElapsed, settled, epoch](bool ok, int ms) {
+        if (*settled) {
+            return;
+        }
+        *settled = true;
+        if (epoch == m_sessionEpoch && m_sessionPingsInFlight > 0) {
+            --m_sessionPingsInFlight;
+        }
         appendSample(ok, ms);
         if (tcpTimer->isActive()) {
             tcpTimer->stop();
