@@ -804,15 +804,23 @@ const QString ServersModel::getDefaultServerProtocolName()
         if (protocol.isEmpty()) {
             protocol = serverConfig.value(QStringLiteral("displayInfo")).toObject().value(QStringLiteral("protocol")).toString();
         }
+        // The home card names the AmneziaWG generation the row dials
+        // ("AmneziaWG 3.1" / "AmneziaWG 2.0"): the card's own nodes carry the
+        // obfuscation profile the api sent (see awg_version.h). Rows without a
+        // profile (v1, wireguard, hysteria2) keep the plain protocol name.
+        const QString awgVersion = canonicalServiceProtocol(protocol).compare(QStringLiteral("awg"), Qt::CaseInsensitive) == 0
+                ? awg_version::ofNodes(serverConfig.value(QStringLiteral("peerNodes")).toArray())
+                : QString();
         const QString display = serviceProtocolDisplayName(protocol);
         if (display != protocol) {
-            return display;
+            return awgVersion.isEmpty() ? display : display + QLatin1Char(' ') + awgVersion;
         }
         static const QHash<QString, QString> names = { { QStringLiteral("awg"), QStringLiteral("AmneziaWG") },
                                                        { QStringLiteral("vless"), QStringLiteral("VLESS") },
                                                        { QStringLiteral("hysteria2"), QStringLiteral("Hysteria2") },
                                                        { QStringLiteral("wireguard"), QStringLiteral("WireGuard") } };
-        return names.value(protocol.toLower(), protocol.toUpper());
+        const QString base = names.value(protocol.toLower(), protocol.toUpper());
+        return awgVersion.isEmpty() ? base : base + QLatin1Char(' ') + awgVersion;
     }
 
     const auto container = ContainerProps::containerFromString(serverConfig.value(config_key::defaultContainer).toString());
