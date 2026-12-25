@@ -45,8 +45,10 @@ public:
     Q_PROPERTY(int alertPercent READ alertPercent NOTIFY alertChanged)
     Q_PROPERTY(QString alertPlanTitle READ alertPlanTitle NOTIFY alertChanged)
     // Calm state of the same plate: what is left on the subscription the app is
-    // dialing — «1 day left · 2.0 GB left». Shown when there is no warning, and
-    // silent for a plan with neither a term nor a traffic package.
+    // dialing — «1 day left · 2.0 GB left». Shown only in the last stretch
+    // (≤ 3 days left or ≥ 90 % of a volume package used, i.e. «less than 10 %
+    // left»), so a long-lived subscription does not keep «10973 days left» on
+    // the home screen; silent for a plan with neither a term nor a traffic package.
     Q_PROPERTY(bool infoVisible READ infoVisible NOTIFY alertChanged)
     Q_PROPERTY(QString infoText READ infoText NOTIFY alertChanged)
     // Which subscription's row drives the calm text: the one being dialed.

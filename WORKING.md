@@ -26,8 +26,9 @@
 - ветка: `dev` (общее дерево)
 - что: (1) `client/platforms/ios/ios_controller.mm` — `postLocalNotification` захватывал `const QString &title/body` в асинхронный блок → EXC_BAD_ACCESS на первом алерте (краши 25.12 03:27:56/03:39:14, 24.12 08:55); при импорте краш убивал `/v1/locations` (nginx 499) и в списке оставались 2 vless-строки до ручного обновления. Фикс — владеющие копии перед блоком.
 - (2) клиент переведён на v2-only: импорт/перезагрузка = только `POST /v1/locations` (coreController: fetchSubscriptionConfigs → refreshCards, busy/ошибки по `cardsReady(subscriptionId,count)`/`cardsFailed`; периодический refresh вместо `v1/catalog/version`); из `ApiConfigsController` удалены весь v1-фид (`/v1/services`, `/v1/config`, install/prune/reload, account_info, shares `/v1/share*`, native_config, catalog/version, IAP-поток services, `exportVpnKey`), `ApiSettingsController::getAccountInfo` стал локальным; `SubscriptionsInfoController` без `/v1/account_info`; `dropLegacyRowsIfV2Present` → `dropLegacyRows` (все не-ручные строки без `peerCardId` дропаются всегда); удалены мёртвые страницы Share/ApiDevices/ApiNativeConfigs/ApiSubscriptionKey/ApiServicesList/ApiServiceInfo, из ConfigSource убраны «VPN by FRKN» и «Restore purchases», из карточки сервера — «Share connection»; `ImportController` без `frkn://conn/` и `/sub?id=`.
+- (3) 4.8.14.246: плашка на Home (`SubscriptionsInfoController::updateInfo`) показывалась всегда («10973 days left»); теперь calm-строка только в последнем отрезке — ≤3 дня до конца срока или ≥90% объёма пакета («меньше 10%»), те же пороги, что у warning.
 - проверено: iOS Release (build-ios-upload) BUILD SUCCEEDED; `tests/manual_import_test` PASS; qmllint по правленым QML — без ошибок.
-- закончу: после «ок» на бамп 4.8.14.245, коммит и установку на телефон (установка — только по «да»)
+- 4.8.14.245 собрана, подписана dev-профилем и поставлена на iPhone 0B7AFF04… (коммит 15219373); 246 — в работе
 
 ### hermes · сборка Android и MSI на вин-боксе (разгрузка мака)
 - время: 22.12 02:00 МСК

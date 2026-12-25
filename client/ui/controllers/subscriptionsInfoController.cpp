@@ -527,31 +527,42 @@ void SubscriptionsInfoController::updateInfo(const QVariantList &rows)
             days = seconds > 0 ? static_cast<int>((seconds + 86399) / 86400) : -1;
         }
 
+        const qint64 limit = chosen->value(QStringLiteral("trafficLimit")).toLongLong();
+        const qint64 used = chosen->value(QStringLiteral("usedBytes")).toLongLong();
+
         // The api's own remainder wins: it is the number the package counter
         // enforces, and it survives a quota revoke. Falling back on limit-used
         // only covers an api that did not send it.
         qint64 bytesLeft = chosen->value(QStringLiteral("remainingBytes")).toLongLong();
-        if (bytesLeft < 0) {
-            const qint64 limit = chosen->value(QStringLiteral("trafficLimit")).toLongLong();
-            const qint64 used = chosen->value(QStringLiteral("usedBytes")).toLongLong();
-            if (limit > 0) {
-                bytesLeft = qMax<qint64>(0, limit - used);
-            }
+        if (bytesLeft < 0 && limit > 0) {
+            bytesLeft = qMax<qint64>(0, limit - used);
         }
+
+        // The plate is a warning strip, not a permanent status line: it shows
+        // only in the last stretch, «less than 10 % left» — ≤ 3 days of the
+        // term (10 % of a 30-day month) or ≥ 90 % of a volume package used.
+        // Without this the home screen carried «10973 days left» forever, which
+        // says nothing. The same thresholds drive the warning above
+        // (updateAlerts: days <= 3, traffic >= 90 %).
+        const bool termNearlyOver = days >= 0 && days <= 3;
+        const bool trafficNearlyUsedUp = limit > 0 && used * 100 >= limit * 90;
+        const bool nearThreshold = termNearlyOver || trafficNearlyUsedUp;
 
         QStringList parts;
         // The warning headline already says what state the subscription is in
         // and, for «expiring», how many days are left. The detail line adds the
-        // numbers it does not carry — the package balance, always.
-        if (!m_alertVisible) {
-            const QString daysText = daysLeftText(days);
-            if (!daysText.isEmpty()) {
-                parts << daysText;
+        // numbers it does not carry — the package balance.
+        if (nearThreshold) {
+            if (!m_alertVisible) {
+                const QString daysText = daysLeftText(days);
+                if (!daysText.isEmpty()) {
+                    parts << daysText;
+                }
             }
-        }
-        const QString bytesText = bytesLeftText(bytesLeft);
-        if (!bytesText.isEmpty()) {
-            parts << bytesText;
+            const QString bytesText = bytesLeftText(bytesLeft);
+            if (!bytesText.isEmpty()) {
+                parts << bytesText;
+            }
         }
         text = parts.join(QStringLiteral(" · "));
         visible = !text.isEmpty();
