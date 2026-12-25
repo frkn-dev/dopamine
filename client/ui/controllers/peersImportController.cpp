@@ -18,6 +18,7 @@
 
 #include "containers/containers_defs.h"
 #include "core/api/apiDefs.h"
+#include "../models/awg_version.h"
 #include "core/api/apiFallback.h"
 #include "core/controllers/gatewayController.h"
 #include "core/controllers/peersController.h"
@@ -357,6 +358,14 @@ QJsonObject variantJson(const PoolCard &card)
     // a rotated payload — obfs dropped, auth/sni/port changed — from the card
     // the tunnel was built for.
     out[QStringLiteral("payloadHash")] = payloadFingerprint(nodes);
+    // Which AmneziaWG generation this variant runs ("3.1" / "3.0" / "2.0"),
+    // read off the obfuscation profile the api sends with the card. The list
+    // needs it per variant, not per row: one pool can serve both generations and
+    // the pills must say which is which (see awg_version.h).
+    const QString awgVersion = awg_version::ofNodes(nodes);
+    if (!awgVersion.isEmpty()) {
+        out[QStringLiteral("awgVersion")] = awgVersion;
+    }
     return out;
 }
 

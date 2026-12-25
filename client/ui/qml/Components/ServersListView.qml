@@ -210,6 +210,24 @@ ListViewType {
         return proto
     }
 
+    // Pill text for one protocol variant. A pool can serve two AmneziaWG
+    // generations at once; only the 3.x one carries the number, because "AWG 2.0"
+    // next to "AWG 3.1" reads as two products while the 2.0 line is just the
+    // default. The version comes from the card's obfuscation profile
+    // (awgVersion, filled in C++ by awg_version.h).
+    function protocolVariantLabel(variant) {
+        const base = protocolLabel(variant ? variant.protocol : "")
+        const version = variant ? ("" + (variant.awgVersion || "")).trim() : ""
+        if (base === "" || version === "") {
+            return base
+        }
+        // 2.0 is the plain default; 3.0 and 3.1 name themselves.
+        if (version === "2.0") {
+            return base
+        }
+        return base + " " + version
+    }
+
     // The tail of the subscription id, not a sequence number: "Subscription 1/2"
     // said nothing about which subscription was which.
     function subscriptionLabel(id) {
@@ -1211,8 +1229,7 @@ ListViewType {
 
                                         anchors.centerIn: parent
 
-                                        text: root.protocolLabel(peerProtocolPill.variantEntry
-                                                                 ? peerProtocolPill.variantEntry.protocol : "")
+                                        text: root.protocolVariantLabel(peerProtocolPill.variantEntry)
                                         color: DopamineStyle.color.paleGray
                                     }
 
