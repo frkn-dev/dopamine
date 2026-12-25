@@ -7411,7 +7411,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
 <context>
     <name>ServersListView</name>
     <message>
-        <location filename="../ui/qml/Components/ServersListView.qml" line="+329"/>
+        <location filename="../ui/qml/Components/ServersListView.qml" line="+328"/>
         <source>All</source>
         <translation>Все</translation>
     </message>
@@ -7420,7 +7420,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation type="vanished">Отключитесь, чтобы сменить протокол</translation>
     </message>
     <message>
-        <location line="-234"/>
+        <location line="-233"/>
         <location line="+11"/>
         <source>Super Duper</source>
         <translation>Super Duper</translation>
@@ -7432,7 +7432,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation>Selfhosted</translation>
     </message>
     <message>
-        <location line="+123"/>
+        <location line="+122"/>
         <source>Subscription</source>
         <translation>Подписка</translation>
     </message>
@@ -7449,7 +7449,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation type="vanished">Обратный</translation>
     </message>
     <message>
-        <location line="-137"/>
+        <location line="-136"/>
         <location line="+11"/>
         <source>Premium</source>
         <translation>Премиум</translation>
@@ -7459,7 +7459,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation type="vanished">Приватный</translation>
     </message>
     <message>
-        <location line="+608"/>
+        <location line="+607"/>
         <source>Delete %1?</source>
         <translation>Удалить %1?</translation>
     </message>

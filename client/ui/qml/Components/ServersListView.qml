@@ -211,18 +211,17 @@ ListViewType {
     }
 
     // Pill text for one protocol variant. A pool can serve two AmneziaWG
-    // generations at once; the pills name the generation explicitly — «AWG» for
-    // the 2.0 baseline and «AWG 3.1» / «AWG 3.0» for the newest kernel module —
-    // otherwise both pills read as the same product. The version comes from the
-    // card's obfuscation profile (awgVersion, per variant, see awg_version.h).
+    // generations at once; the pills name the generation explicitly — «AWG 2.0»
+    // for the baseline and «AWG 3.1» / «AWG 3.0» for the newest kernel module —
+    // otherwise both pills read as the same product. A row with no obfuscation
+    // profile (an old v1 config) carries no version, and the pill stays «AWG».
+    // The version comes from the card's obfuscation profile (awgVersion, per
+    // variant, see awg_version.h).
     function protocolVariantLabel(variant) {
         const proto = variant ? variant.protocol : ""
         const version = variant ? ("" + (variant.awgVersion || "")).trim() : ""
         if (proto === "awg") {
-            if (version === "" || version === "2.0") {
-                return "AWG"
-            }
-            return "AWG " + version
+            return version === "" ? "AWG" : "AWG " + version
         }
         return protocolLabel(proto)
     }
