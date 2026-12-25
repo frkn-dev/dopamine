@@ -2728,7 +2728,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
 <context>
     <name>PageSettingsApiServerInfo</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="+159"/>
+        <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="+213"/>
         <source>Servers reloaded</source>
         <translation>Серверы перезагружены</translation>
     </message>
@@ -2750,7 +2750,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="obsolete">Рабочий период</translation>
     </message>
     <message>
-        <location line="+867"/>
+        <location line="+866"/>
         <source>Speed</source>
         <translation>Скорость</translation>
     </message>
@@ -2766,7 +2766,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Скопировано</translation>
     </message>
     <message>
-        <location line="-1198"/>
+        <location line="-1223"/>
         <source>Subscription Status</source>
         <translation>Статус подписки</translation>
     </message>
@@ -2787,7 +2787,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="vanished">Невозможно сменить протокол во время активного подключения</translation>
     </message>
     <message>
-        <location line="+409"/>
+        <location line="+435"/>
         <source>Configurations have been updated for some countries. Download and install the updated configuration files</source>
         <translation>Конфигурации обновлены для некоторых стран. Скачайте и установите обновлённые файлы конфигурации</translation>
     </message>
@@ -2818,7 +2818,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="vanished">Ключ подписки</translation>
     </message>
     <message>
-        <location line="+476"/>
+        <location line="+475"/>
         <source>Configuration Files</source>
         <translation>Файлы конфигурации</translation>
     </message>
@@ -2949,7 +2949,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="vanished">Невозможно удалить сервер во время активного соединения</translation>
     </message>
     <message>
-        <location line="-650"/>
+        <location line="-649"/>
         <source>Technical information</source>
         <translation>Техническая информация</translation>
     </message>
@@ -2976,13 +2976,13 @@ The test measures from your device, with the VPN off - through a tunnel every nu
     </message>
     <message>
         <location line="-21"/>
-        <location line="+462"/>
+        <location line="+461"/>
         <source>Endpoint in use</source>
         <translation>Используемый адрес</translation>
     </message>
     <message>
-        <location line="-452"/>
-        <location line="+484"/>
+        <location line="-451"/>
+        <location line="+483"/>
         <source>Port</source>
         <translation>Порт</translation>
     </message>
@@ -3021,7 +3021,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Скопировать техническую информацию</translation>
     </message>
     <message>
-        <location line="-813"/>
+        <location line="-812"/>
         <source>Version</source>
         <translation>Версия</translation>
     </message>
@@ -3032,31 +3032,31 @@ The test measures from your device, with the VPN off - through a tunnel every nu
     </message>
     <message>
         <location line="+33"/>
-        <location line="+462"/>
+        <location line="+461"/>
         <source>Endpoint</source>
         <translation>Эндпоинт</translation>
     </message>
     <message>
-        <location line="-457"/>
-        <location line="+472"/>
+        <location line="-456"/>
+        <location line="+471"/>
         <source>Domain</source>
         <translation>Домен</translation>
     </message>
     <message>
-        <location line="-467"/>
-        <location line="+484"/>
+        <location line="-466"/>
+        <location line="+483"/>
         <source>Port in use</source>
         <translation>Порт используется</translation>
     </message>
     <message>
-        <location line="-377"/>
-        <location line="+555"/>
+        <location line="-376"/>
+        <location line="+554"/>
         <location line="+2"/>
         <source>in use</source>
         <translation>Используется</translation>
     </message>
     <message>
-        <location line="-451"/>
+        <location line="-450"/>
         <source>Check available connections</source>
         <translation>Проверить доступные подключения</translation>
     </message>
@@ -3127,7 +3127,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Отчёт скопирован</translation>
     </message>
     <message>
-        <location line="+192"/>
+        <location line="+191"/>
         <source>VPN is on — turn it off to check all addresses. Address changes apply after you reconnect.</source>
         <translation>VPN включён — выключите его, чтобы проверить все адреса. Изменения адресов применятся после переподключения.</translation>
     </message>
@@ -3253,7 +3253,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="vanished">Ссылка только на этот сервер, не на всю подписку</translation>
     </message>
     <message>
-        <location line="-619"/>
+        <location line="-618"/>
         <source>DNS (overridden)</source>
         <translation>DNS (переопределён)</translation>
     </message>
@@ -7411,7 +7411,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
 <context>
     <name>ServersListView</name>
     <message>
-        <location filename="../ui/qml/Components/ServersListView.qml" line="+312"/>
+        <location filename="../ui/qml/Components/ServersListView.qml" line="+329"/>
         <source>All</source>
         <translation>Все</translation>
     </message>
@@ -7420,7 +7420,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation type="vanished">Отключитесь, чтобы сменить протокол</translation>
     </message>
     <message>
-        <location line="-217"/>
+        <location line="-234"/>
         <location line="+11"/>
         <source>Super Duper</source>
         <translation>Super Duper</translation>
@@ -7432,7 +7432,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation>Selfhosted</translation>
     </message>
     <message>
-        <location line="+106"/>
+        <location line="+123"/>
         <source>Subscription</source>
         <translation>Подписка</translation>
     </message>
@@ -7449,7 +7449,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation type="vanished">Обратный</translation>
     </message>
     <message>
-        <location line="-120"/>
+        <location line="-137"/>
         <location line="+11"/>
         <source>Premium</source>
         <translation>Премиум</translation>
@@ -7459,7 +7459,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation type="vanished">Приватный</translation>
     </message>
     <message>
-        <location line="+591"/>
+        <location line="+608"/>
         <source>Delete %1?</source>
         <translation>Удалить %1?</translation>
     </message>
@@ -7479,12 +7479,12 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation>Отменить</translation>
     </message>
     <message>
-        <location line="+317"/>
+        <location line="+325"/>
         <source>offline</source>
         <translation>офлайн</translation>
     </message>
     <message>
-        <location line="-287"/>
+        <location line="-295"/>
         <source>Auto-select</source>
         <translation>Автовыбор</translation>
     </message>

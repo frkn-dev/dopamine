@@ -2450,7 +2450,7 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>PageSettingsApiServerInfo</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="+159"/>
+        <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="+213"/>
         <source>Servers reloaded</source>
         <translation>Servers reloaded</translation>
     </message>
@@ -2460,7 +2460,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Failed to reload servers</translation>
     </message>
     <message>
-        <location line="-128"/>
+        <location line="-154"/>
         <source>Subscription Status</source>
         <translation>Subscription Status</translation>
     </message>
@@ -2481,7 +2481,7 @@ Already installed containers were found on the server. All installed containers 
         <translation type="vanished">Cannot change protocol during active connection</translation>
     </message>
     <message>
-        <location line="+409"/>
+        <location line="+435"/>
         <source>Configurations have been updated for some countries. Download and install the updated configuration files</source>
         <translation>Configurations have been updated for some countries. Download and install the updated configuration files</translation>
     </message>
@@ -2507,7 +2507,7 @@ Already installed containers were found on the server. All installed containers 
         <translation type="vanished">Subscription Key</translation>
     </message>
     <message>
-        <location line="+476"/>
+        <location line="+475"/>
         <source>Configuration Files</source>
         <translation>Configuration Files</translation>
     </message>
@@ -2664,7 +2664,7 @@ Already installed containers were found on the server. All installed containers 
         <translation type="vanished">Cannot remove server during active connection</translation>
     </message>
     <message>
-        <location line="-650"/>
+        <location line="-649"/>
         <source>Technical information</source>
         <translation>Technical information</translation>
     </message>
@@ -2691,24 +2691,24 @@ Already installed containers were found on the server. All installed containers 
     </message>
     <message>
         <location line="-21"/>
-        <location line="+462"/>
+        <location line="+461"/>
         <source>Endpoint in use</source>
         <translation>Endpoint in use</translation>
     </message>
     <message>
-        <location line="-462"/>
-        <location line="+462"/>
+        <location line="-461"/>
+        <location line="+461"/>
         <source>Endpoint</source>
         <translation>Endpoint</translation>
     </message>
     <message>
-        <location line="-457"/>
-        <location line="+472"/>
+        <location line="-456"/>
+        <location line="+471"/>
         <source>Domain</source>
         <translation>Domain</translation>
     </message>
     <message>
-        <location line="-251"/>
+        <location line="-250"/>
         <location line="+33"/>
         <source>Turn on telemetry in Diagnostics to run the check</source>
         <translation>Turn on telemetry in Diagnostics to run the check</translation>
@@ -2734,7 +2734,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Report copied</translation>
     </message>
     <message>
-        <location line="+192"/>
+        <location line="+191"/>
         <source>VPN is on — turn it off to check all addresses. Address changes apply after you reconnect.</source>
         <translation>VPN is on — turn it off to check all addresses. Address changes apply after you reconnect.</translation>
     </message>
@@ -2769,8 +2769,8 @@ Already installed containers were found on the server. All installed containers 
         <translation> ms · cached · in use</translation>
     </message>
     <message>
-        <location line="-535"/>
-        <location line="+555"/>
+        <location line="-534"/>
+        <location line="+554"/>
         <location line="+2"/>
         <source>in use</source>
         <translation>in use</translation>
@@ -2796,7 +2796,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Copy technical information</translation>
     </message>
     <message>
-        <location line="-813"/>
+        <location line="-812"/>
         <source>Version</source>
         <translation>Version</translation>
     </message>
@@ -2807,13 +2807,13 @@ Already installed containers were found on the server. All installed containers 
     </message>
     <message>
         <location line="+43"/>
-        <location line="+484"/>
+        <location line="+483"/>
         <source>Port in use</source>
         <translation>Port in use</translation>
     </message>
     <message>
-        <location line="-484"/>
-        <location line="+484"/>
+        <location line="-483"/>
+        <location line="+483"/>
         <source>Port</source>
         <translation>Port</translation>
     </message>
@@ -2826,7 +2826,7 @@ Already installed containers were found on the server. All installed containers 
         <translation type="obsolete">Secondary DNS</translation>
     </message>
     <message>
-        <location line="-271"/>
+        <location line="-270"/>
         <source>Check available connections</source>
         <translation>Check available connections</translation>
     </message>
@@ -2876,7 +2876,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Same JSON as Send — paste it wherever you need</translation>
     </message>
     <message>
-        <location line="+201"/>
+        <location line="+200"/>
         <source>VPN is on — turn it off to check all addresses.</source>
         <translation>VPN is on — turn it off to check all addresses.</translation>
     </message>
@@ -2963,7 +2963,7 @@ Already installed containers were found on the server. All installed containers 
         <translation type="vanished">A link for this server only, not the whole subscription</translation>
     </message>
     <message>
-        <location line="-550"/>
+        <location line="-549"/>
         <source>DNS (overridden)</source>
         <translation>DNS (overridden)</translation>
     </message>
@@ -6950,7 +6950,7 @@ For more detailed information, you can
 <context>
     <name>ServersListView</name>
     <message>
-        <location filename="../ui/qml/Components/ServersListView.qml" line="+312"/>
+        <location filename="../ui/qml/Components/ServersListView.qml" line="+329"/>
         <source>All</source>
         <translation>All</translation>
     </message>
@@ -6959,7 +6959,7 @@ For more detailed information, you can
         <translation type="vanished">Disconnect to switch the protocol</translation>
     </message>
     <message>
-        <location line="-217"/>
+        <location line="-234"/>
         <location line="+11"/>
         <source>Super Duper</source>
         <translation>Super Duper</translation>
@@ -6971,7 +6971,7 @@ For more detailed information, you can
         <translation>Selfhosted</translation>
     </message>
     <message>
-        <location line="+106"/>
+        <location line="+123"/>
         <source>Subscription</source>
         <translation>Subscription</translation>
     </message>
@@ -6988,7 +6988,7 @@ For more detailed information, you can
         <translation type="vanished">Reverse</translation>
     </message>
     <message>
-        <location line="-120"/>
+        <location line="-137"/>
         <location line="+11"/>
         <source>Premium</source>
         <translation>Premium</translation>
@@ -6998,7 +6998,7 @@ For more detailed information, you can
         <translation type="vanished">Private</translation>
     </message>
     <message>
-        <location line="+591"/>
+        <location line="+608"/>
         <source>Delete %1?</source>
         <translation>Delete %1?</translation>
     </message>
@@ -7018,12 +7018,12 @@ For more detailed information, you can
         <translation>Cancel</translation>
     </message>
     <message>
-        <location line="+317"/>
+        <location line="+325"/>
         <source>offline</source>
         <translation>offline</translation>
     </message>
     <message>
-        <location line="-287"/>
+        <location line="-295"/>
         <source>Auto-select</source>
         <translation>Auto-select</translation>
     </message>

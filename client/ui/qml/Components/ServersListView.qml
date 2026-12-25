@@ -211,21 +211,20 @@ ListViewType {
     }
 
     // Pill text for one protocol variant. A pool can serve two AmneziaWG
-    // generations at once; only the 3.x one carries the number, because "AWG 2.0"
-    // next to "AWG 3.1" reads as two products while the 2.0 line is just the
-    // default. The version comes from the card's obfuscation profile
-    // (awgVersion, filled in C++ by awg_version.h).
+    // generations at once; the pills name the generation explicitly — «AWG» for
+    // the 2.0 baseline and «AWG 3.1» / «AWG 3.0» for the newest kernel module —
+    // otherwise both pills read as the same product. The version comes from the
+    // card's obfuscation profile (awgVersion, per variant, see awg_version.h).
     function protocolVariantLabel(variant) {
-        const base = protocolLabel(variant ? variant.protocol : "")
+        const proto = variant ? variant.protocol : ""
         const version = variant ? ("" + (variant.awgVersion || "")).trim() : ""
-        if (base === "" || version === "") {
-            return base
+        if (proto === "awg") {
+            if (version === "" || version === "2.0") {
+                return "AWG"
+            }
+            return "AWG " + version
         }
-        // 2.0 is the plain default; 3.0 and 3.1 name themselves.
-        if (version === "2.0") {
-            return base
-        }
-        return base + " " + version
+        return protocolLabel(proto)
     }
 
     // The tail of the subscription id, not a sequence number: "Subscription 1/2"
@@ -923,7 +922,15 @@ ListViewType {
 
                                     Layout.alignment: Qt.AlignVCenter
 
+                                    // The pill row below already names the protocol
+                                    // generation ("AWG 3.1"), so the badge stays
+                                    // only for rows that have no pills (v1 AWG
+                                    // configs): two "AWG 3.1" labels on one card
+                                    // read as a rendering bug.
                                     visible: root.awgVersionLabel(variant) !== ""
+                                             && !(variant.isPeerPool === true
+                                                  && variant.peerVariants !== undefined
+                                                  && variant.peerVariants.length > 0)
                                     implicitWidth: awgVersionBadgeLabel.implicitWidth + 14
                                     implicitHeight: 20
                                     radius: 6

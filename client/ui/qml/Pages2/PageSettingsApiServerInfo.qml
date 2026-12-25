@@ -17,8 +17,36 @@ import "../Components"
 PageType {
     id: root
 
-    // Порт текущего сервера — читаем один раз на страницу, а не в каждом делегате.
-    property int processedServerPort: ServersModel.getProcessedServerPort()
+    // Порт текущего сервера. configRevision в зависимостях: смена пилюли
+    // протокола меняет карточку строки (порт, адреса, DNS), и без этого
+    // биндинг оставался со значением, посчитанным при открытии страницы.
+    property int processedServerPort: {
+        var revision = root.configRevision
+        return ServersModel.getProcessedServerPort()
+    }
+
+    // Чтение данных открытой строки. Каждый такой хелпер трогает
+    // configRevision: QML не знает, что C++-метод прочитал другую карточку
+    // после смены пилюли, и без явной зависимости строка оставалась старой.
+    function processedData(role) {
+        var revision = root.configRevision
+        return ServersModel.getProcessedServerData(role)
+    }
+
+    function processedNodePort(ip) {
+        var revision = root.configRevision
+        return ServersModel.getProcessedNodePort(ip)
+    }
+
+    function currentServerDnsText() {
+        var revision = root.configRevision
+        return ApiConfigsController.getCurrentServerDns()
+    }
+
+    function currentServerMtuText() {
+        var revision = root.configRevision
+        return ApiConfigsController.getCurrentServerMtu()
+    }
 
     // Выключенные адреса живут в SettingsController.poolDisabledIps (Q_PROPERTY
     // с NOTIFY), поэтому карточка обновляется биндингом сама — без вызовов
@@ -119,6 +147,32 @@ PageType {
         if (proto === "awg-mobile" || proto === "amneziawgmobile") return "AmneziaWG Mobile"
         if (proto === "wireguard") return "WireGuard"
         return proto
+    }
+
+    // Pill text inside the info card: both AmneziaWG generations are spelled
+    // out ("AWG 2.0" / "AWG 3.1"), because the pool serves them side by side and
+    // the pill is the only thing that says which one the row dials.
+    function protocolPillLabel(variant) {
+        if (!variant) {
+            return ""
+        }
+        const proto = variant.protocol || ""
+        const version = ("" + (variant.awgVersion || "")).trim()
+        if (proto === "awg") {
+            return version !== "" ? "AWG " + version : "AWG"
+        }
+        return protocolDisplayLabel(proto)
+    }
+
+    // Protocol row: the same generation spelling as the pill.
+    function protocolInfoText() {
+        const proto = "" + root.processedData("serviceProtocol")
+        if (proto === "awg") {
+            const data = ServersModel.getServerDisplayData(root.openedRow)
+            const version = data ? ("" + (data.awgVersion || "")).trim() : ""
+            return version !== "" ? "AWG " + version : "AWG"
+        }
+        return proto.toUpperCase()
     }
 
     function selectPeerProtocol(cardId) {
@@ -463,7 +517,7 @@ PageType {
                     var overrideEnabled = SettingsController.dnsOverrideEnabled
                     var primary = SettingsController.primaryDns
                     var secondary = SettingsController.secondaryDns
-                    return ApiConfigsController.getCurrentServerDns()
+                    return root.currentServerDnsText()
                 }
                 visible: rightText !== ""
             }
@@ -476,7 +530,7 @@ PageType {
                 leftText: SettingsController.mtuOverride > 0 ? qsTr("MTU (overridden)") : qsTr("MTU")
                 rightText: SettingsController.mtuOverride > 0
                            ? "" + SettingsController.mtuOverride
-                           : ApiConfigsController.getCurrentServerMtu()
+                           : root.currentServerMtuText()
                 visible: rightText !== ""
             }
 
@@ -638,8 +692,8 @@ PageType {
                 imageSource: "qrc:/images/controls/map-pin.svg"
                 leftText: qsTr("Connection country")
                 rightText: {
-                    var countryName = ServersModel.getProcessedServerData("countryName")
-                    var countryCode = ServersModel.getProcessedServerData("countryCode")
+                    var countryName = root.processedData("countryName")
+                    var countryCode = root.processedData("countryCode")
                     if (countryName !== "" && countryCode !== "") {
                         return countryName + " (" + countryCode + ")"
                     }
@@ -654,7 +708,7 @@ PageType {
 
                 imageSource: "qrc:/images/controls/settings.svg"
                 leftText: qsTr("Protocol")
-                rightText: ("" + ServersModel.getProcessedServerData("serviceProtocol")).toUpperCase()
+                rightText: root.protocolInfoText()
                 visible: rightText !== ""
             }
 
@@ -699,8 +753,7 @@ PageType {
 
                             anchors.centerIn: parent
 
-                            text: root.protocolDisplayLabel(peerProtocolPill.variantEntry
-                                                            ? peerProtocolPill.variantEntry.protocol : "")
+                            text: root.protocolPillLabel(peerProtocolPill.variantEntry)
                             color: DopamineStyle.color.paleGray
                         }
 
@@ -729,7 +782,7 @@ PageType {
                         && ConnectionController.currentEndpoint !== ""
                 property string endpointText: showInUse
                         ? ConnectionController.currentEndpoint
-                        : ServersModel.getProcessedServerData("endpointHost")
+                        : root.processedData("endpointHost")
 
                 leftText: showInUse ? qsTr("Endpoint in use") : qsTr("Endpoint")
                 rightText: endpointText
@@ -744,7 +797,7 @@ PageType {
 
                 // hysteria2 rows dial an address but verify TLS against this
                 // domain, so the pair says where we actually go.
-                property string domainText: ServersModel.getProcessedServerData("endpointDomain")
+                property string domainText: root.processedData("endpointDomain")
 
                 leftText: qsTr("Domain")
                 rightText: domainText
@@ -779,7 +832,7 @@ PageType {
                 // пуле не два адреса, и карточка одиночного сервера не показывала
                 // ни пинг, ни статус доступности. Проба одного адреса работает
                 // так же, как у multi-IP: endpointHealthFor не смотрит на размер.
-                visible: ServersModel.getProcessedServerData("nodeIps").length >= 1
+                visible: root.processedData("nodeIps").length >= 1
 
                 CaptionTextType {
                     Layout.fillWidth: true
@@ -805,7 +858,7 @@ PageType {
                 }
 
                 Repeater {
-                    model: ServersModel.getProcessedServerData("nodeIps")
+                    model: root.processedData("nodeIps")
 
                     delegate: ColumnLayout {
                         Layout.fillWidth: true
@@ -814,7 +867,7 @@ PageType {
                         // Порт — у каждого адреса свой (node_ports), иначе проба
                         // писала результат на другой ключ и адрес навсегда
                         // оставался «not probed yet», хотя замер был
-                        readonly property int serverPort: ServersModel.getProcessedNodePort(modelData)
+                        readonly property int serverPort: root.processedNodePort(modelData)
                         // configRevision в зависимостях: иначе значение считается
                         // один раз при создании строки, и результат пробы,
                         // пришедший позже, на экран уже не попадает

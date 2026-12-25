@@ -2280,10 +2280,20 @@ QVariantMap ServersModel::getServerDisplayData(const int serverIndex) const
         }
         const QString variantProtocol =
                 canonicalServiceProtocol(variant.value(QStringLiteral("protocol")).toString());
+        // Which AmneziaWG generation THIS variant runs: one pool serves 2.0 and
+        // 3.1 at once and the pill has to name the one it dials, so the version
+        // travels next to every variant, not only on the active row. Stored rows
+        // written before `awgVersion` existed still carry the card nodes, so the
+        // profile is re-read from them as a fallback.
+        QString variantAwgVersion = variant.value(QStringLiteral("awgVersion")).toString();
+        if (variantAwgVersion.isEmpty()) {
+            variantAwgVersion = awg_version::ofNodes(variant.value(QStringLiteral("nodes")).toArray());
+        }
         peerVariants.append(QVariantMap {
                 { QStringLiteral("cardId"), cardId },
                 { QStringLiteral("proto"), variant.value(QStringLiteral("proto")).toString() },
                 { QStringLiteral("protocol"), variantProtocol },
+                { QStringLiteral("awgVersion"), variantAwgVersion },
         });
         if (!variantProtocol.isEmpty() && !peerProtocols.contains(variantProtocol)) {
             peerProtocols.append(variantProtocol);
