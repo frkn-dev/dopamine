@@ -2361,58 +2361,12 @@ int ConnectionController::pickAutoCandidate(const QList<AutoCandidate> &candidat
     return 0;
 }
 
-void ConnectionController::installMissingConfigs()
-{
-    if (!m_apiConfigsController) {
-        return;
-    }
-    // gateway-issued rows get their container config only on the first manual
-    // connect (ApiConfigsController::isConfigValid) — until then there is nothing
-    // to probe (no WG keys) and nothing to connect with. Install them up front.
-    const QString envFilter = m_settings->serversEnvFilter();
-    // Installing a config ends in a model refresh, which can rebuild the row
-    // list: the bound is re-read every step instead of trusting a snapshot.
-    for (int i = 0; i < m_serversModel->getServersCount(); ++i) {
-        if (!envFilter.isEmpty() && envFilter != QStringLiteral("all")
-            && m_serversModel->data(i, ServersModel::Roles::ConnectionEnvRole).toString() != envFilter) {
-            continue;
-        }
-        if (!m_serversModel->data(i, ServersModel::Roles::IsServerFromGatewayApiRole).toBool()) {
-            continue;
-        }
-        // A peers row builds its own tunnel on connect (PeersImportController):
-        // there is no v1 proxy config to fetch for it, and asking would only
-        // produce a failed request behind the user's back.
-        if (!m_serversModel->peerCardId(i).isEmpty()) {
-            continue;
-        }
-        // Same plane gate as buildAutoCandidates: a v1 row of a subscription
-        // the api already serves with v2 cards must not trigger a legacy
-        // /v1/config install behind the user's back.
-        if (m_peersImportController
-            && m_peersImportController->hasV2Cards(m_serversModel->subscriptionIdForRow(i))) {
-            continue;
-        }
-        DockerContainer container = qvariant_cast<DockerContainer>(m_serversModel->data(i, ServersModel::Roles::DefaultContainerRole));
-        if (!m_containersModel->isSupportedByCurrentPlatform(container)) {
-            continue;
-        }
-        if (m_serversModel->serverHasUsableConfig(i)) {
-            continue;
-        }
-        qDebug() << "[AUTO] installing config for row" << i;
-        m_apiConfigsController->updateServiceFromGateway(i, "", "", false, true);
-    }
-}
-
 void ConnectionController::startAutoSelection()
 {
     cancelAutoSelection();
     m_autoPhase = AutoPhase::Probing;
     m_connectionStateText = tr("Calculating the best server…");
     emit connectionStateChanged();
-
-    installMissingConfigs();
 
     // fresh probe results are already there (the server list was open recently) —
     // decide without another probe round
@@ -2807,23 +2761,6 @@ void ConnectionController::onConnectionStateChanged(Vpn::ConnectionState state)
         QTimer::singleShot(2000, this, [this]() { if (m_isConnected) startPostConnectCheck(); });
         recordAttempt(QStringLiteral("ok"));
 
-        // Событие успешного подключения на бэкенд: подписка + нода + протокол
-        // (в auth_data/apiConfig) плюс реальный endpoint:port и support_tag.
-        // Троттлинг: один и тот же адрес — не чаще раза в минуту.
-        // Телеметрия выключена — событие не шлём вовсе (тот же тумблер, что у отчётов).
-        if (m_apiConfigsController && m_serversModel && m_settings && m_settings->isTelemetryEnabled()) {
-            const int row = currentPoolRow() >= 0 ? currentPoolRow()
-                                                  : m_serversModel->getProcessedServerIndex();
-            if (row >= 0 && m_serversModel->data(row, ServersModel::Roles::IsServerFromGatewayApiRole).toBool()) {
-                const QString eventKey = m_currentEndpoint + QStringLiteral(":") + QString::number(m_currentPort);
-                const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
-                if (eventKey != m_lastConnectEventKey || nowMs - m_lastConnectEventMs > 60000) {
-                    m_lastConnectEventKey = eventKey;
-                    m_lastConnectEventMs = nowMs;
-                    m_apiConfigsController->notifyConnected(row, m_currentEndpoint, m_currentPort);
-                }
-            }
-        }
     } else if (state == Vpn::ConnectionState::Connecting || state == Vpn::ConnectionState::Preparing) {
         // do NOT clear m_autoAdvancing here: the previous tunnel's teardown
         // Disconnected is still in flight (we stop it inside connectVpn) and must

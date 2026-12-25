@@ -40,7 +40,6 @@ public slots:
     QString getMaliciousWarningText();
 
     void fetchAndImportFromUrl(const QString &url);
-    void fetchApiPath(const QString &path);
     void importSubscriptionConfigs(bool replaceExisting = false);
     void queueConfigForConfirmation();
     int subscriptionConfigsCount() const;
@@ -68,7 +67,6 @@ signals:
     // frkn://sub/shared/<uuid> — subscription shared by region: every server of
     // the shared env+protocol, imported like a subscription.
     void frknSharedSubLinkDetected(const QString &shareToken);
-    void frknShareLinkDetected(const QString &shareToken);
     // FRKN short code from the ЛК (e.g. k7f2-9mxq-4t): carries the normalized
     // contiguous Crockford form (k7f29mxq4t); coreController resolves it
     // through s.frkn.org into a subscription id.

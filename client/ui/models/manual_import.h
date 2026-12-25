@@ -72,13 +72,14 @@ inline bool isManualImport(const QJsonObject &row)
 
 inline constexpr char peerCardIdKey[] = "peerCardId";
 
-/// The decision behind ServersModel::dropLegacyRowsIfV2Present: given the rows
-/// the model holds, which of them survive.
+/// The decision behind ServersModel::dropLegacyRows: given the rows the model
+/// holds, which of them survive.
 ///
-/// A row is kept when it is a peer card (it carries `peerCardId`, i.e. the api
-/// serves it) or a manual import. Anything else is a legacy v1 row, and once at
-/// least one v2 card is present those are removed — that is what stops a stale
-/// v1 subscription from living next to the v2 cards.
+/// A row is kept when it is a v2 card (it carries `peerCardId`, i.e. the api
+/// serves it) or a manual import (a .conf / link the user added). Anything
+/// else is a legacy v1 subscription row, and those are always removed: the
+/// client works on the v2 grant plane only, so a v1 row has nowhere to
+/// connect to any more and must not sit in the list next to the cards.
 ///
 /// `dropped` receives the number of rows that did not survive, so the caller can
 /// log and skip the model reset when nothing changed.
@@ -108,7 +109,7 @@ inline QJsonArray rowsSurvivingV2(const QJsonArray &rows, int *dropped = nullptr
     if (dropped) {
         *dropped = 0;
     }
-    if (!peerCards || !legacy) {
+    if (!legacy) {
         return rows;
     }
 

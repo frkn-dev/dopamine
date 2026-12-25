@@ -445,7 +445,7 @@ private:
     // present the legacy rows are dropped from storage too, not only from the
     // view — the whole code base indexes Settings by model index, so a view-only
     // filter would remove the wrong row on the next add/remove.
-    void dropLegacyRowsIfV2Present();
+    void dropLegacyRows();
 
     std::shared_ptr<Settings> m_settings;
 

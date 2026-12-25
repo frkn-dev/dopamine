@@ -18,9 +18,8 @@ public:
     ~ApiSettingsController();
 
 public slots:
-    // false only when the request cannot even be started (no auth data); true means
-    // local/cached data was applied or the async fetch was launched — the fresh
-    // account info arrives via the account info model updates
+    // Fills the account-info model from the selected row (local data only: the
+    // v1 /v1/account_info endpoint is gone with the v1 plane). Always true.
     bool getAccountInfo(bool reload, bool forceRefresh = false);
     void updateApiCountryModel();
     void updateApiDevicesModel();
@@ -35,13 +34,6 @@ private:
     QSharedPointer<ApiDevicesModel> m_apiDevicesModel;
 
     std::shared_ptr<Settings> m_settings;
-
-    // account_info cache per server index — opening the server card must not
-    // hit the gateway every time; refreshed on app start and when older than TTL
-    QHash<int, QJsonObject> m_accountInfoCache;
-    QHash<int, QDateTime> m_accountInfoCacheTime;
-    QSet<int> m_accountInfoInFlight;
-    static constexpr qint64 kAccountInfoCacheTtlSecs = 3600;
 };
 
 #endif // APISETTINGSCONTROLLER_H

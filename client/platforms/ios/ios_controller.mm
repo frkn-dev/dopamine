@@ -277,6 +277,16 @@ void IosController::emitConnectionStateIfChanged(Vpn::ConnectionState state)
 
 void IosController::postLocalNotification(const QString &title, const QString &body)
 {
+    // The completion handler runs later, on the notification service's own
+    // queue, after this function has returned. Capturing `title`/`body` (the
+    // QString references) into the block left them dangling and the first
+    // `toNSString()` crashed the app with EXC_BAD_ACCESS in
+    // +[NSString stringWithCharacters:length:] — first time an alert fired
+    // (after an import that raised a warning, so the card refresh died with
+    // the process and the list stayed on the v1 rows). Hold owned copies the
+    // block can read safely.
+    const QString notificationTitle = title;
+    const QString notificationBody = body;
     UNUserNotificationCenter *center = [UNUserNotificationCenter currentNotificationCenter];
     [center requestAuthorizationWithOptions:(UNAuthorizationOptionAlert | UNAuthorizationOptionSound)
                           completionHandler:^(BOOL granted, NSError *error) {
@@ -285,8 +295,8 @@ void IosController::postLocalNotification(const QString &title, const QString &b
             return;
         }
         UNMutableNotificationContent *content = [[UNMutableNotificationContent alloc] init];
-        content.title = title.toNSString();
-        content.body = body.toNSString();
+        content.title = notificationTitle.toNSString();
+        content.body = notificationBody.toNSString();
         content.sound = [UNNotificationSound defaultSound];
         UNNotificationRequest *request = [UNNotificationRequest requestWithIdentifier:@"frkn.subscriptionAlert"
                                                                              content:content

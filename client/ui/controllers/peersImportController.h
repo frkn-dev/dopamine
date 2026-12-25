@@ -59,10 +59,9 @@ public:
     Q_INVOKABLE void refreshCards(const QString &subscriptionId, bool provision = false);
 
     // True when the last `refreshCards` of this subscription returned at least
-    // one v2 card. The subscription is then served on the v2 plane and the
-    // legacy per-protocol fetch must not run for it (see
-    // ApiConfigsController::setLegacyFetchAllowed). An empty answer clears the
-    // mark, so a subscription that stops serving cards falls back to v1.
+    // one v2 card (persisted across launches). The client only works on the v2
+    // card plane; the mark is what auto-select and the connect path read to
+    // tell a card subscription from a manual import.
     bool hasV2Cards(const QString &subscriptionId) const;
 
     // Is the subscription suspended (spent quota / expired term) rather than
@@ -146,7 +145,9 @@ public:
     Q_INVOKABLE void forgetSubscription(const QString &subscriptionId);
 
 signals:
-    void cardsReady(int count);
+    // `subscriptionId` lets the caller tell which refresh finished (the import
+    // flow waits for its own subscription's answer before it reports back).
+    void cardsReady(const QString &subscriptionId, int count);
     // `subscriptionId` lets the listener tell a stale id (404: nothing to do)
     // from a real failure on a subscription the user still has.
     void cardsFailed(int httpStatus, const QString &error, const QString &subscriptionId);

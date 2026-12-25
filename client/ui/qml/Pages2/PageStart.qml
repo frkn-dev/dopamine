@@ -205,35 +205,6 @@ PageType {
         }
     }
 
-    Connections {
-        target: ApiConfigsController
-
-        function onInstallServerFromApiFinished(message) {
-            if (!ConnectionController.isConnected) {
-                ServersModel.setDefaultServerIndex(ServersModel.getServersCount() - 1);
-                ServersModel.processedIndex = ServersModel.defaultIndex
-            }
-
-            PageController.goToPageHome()
-            PageController.showNotificationMessage(message)
-        }
-
-        function onSharedConnectionImported(message, serverIndex) {
-            if (!ConnectionController.isConnected) {
-                ServersModel.setDefaultServerIndex(serverIndex);
-                ServersModel.processedIndex = ServersModel.defaultIndex
-            }
-
-            PageController.goToPageHome()
-            PageController.showNotificationMessage(message)
-        }
-
-        function onReloadServerFromApiFinished(message) {
-            PageController.goToPageHome()
-            PageController.showNotificationMessage(message)
-        }
-    }
-
     StackViewType {
         id: tabBarStackView
         objectName: "tabBarStackView"

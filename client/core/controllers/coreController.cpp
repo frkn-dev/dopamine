@@ -170,7 +170,7 @@ void CoreController::initControllers()
     // The user must see that the subscription landed: a silent list is
     // indistinguishable from a broken import.
     connect(m_peersImportController.get(), &PeersImportController::cardsReady, this,
-            [this](int count) {
+            [this](const QString &, int count) {
                 if (count <= 0) {
                     return;
                 }
@@ -182,14 +182,8 @@ void CoreController::initControllers()
                     m_cardsFailureTimer->stop();
                 }
                 m_pendingCardsFailureStatus = 0;
-                // Cards are the import's result: whatever the v1 half said,
-                // the user is not shown an error.
-                m_importProducedNothing = false;
-                if (m_importFailureTimer) {
-                    m_importFailureTimer->stop();
-                }
-                // Cards are the import's real result: leave the add-subscription
-                // screen even if the v1 fetch reported nothing to import.
+                // Cards are the import's result: leave the add-subscription
+                // screen as soon as the first batch lands.
                 if (m_pendingImportNavigation) {
                     m_pendingImportNavigation = false;
                     emit m_pageController->goToPageHome();
@@ -222,34 +216,9 @@ void CoreController::initControllers()
             : tr("Could not load servers (%1)").arg(status);
         emit m_pageController->showNotificationMessage(text);
     });
-    // "Nothing happened" is the worst possible answer to a pasted id. An import
-    // that ends with no v1 configs AND no shard cards gets one clear line, with
-    // the most common causes named: the plan is not active, the traffic is used
-    // up, or the account has no server assigned. The delay covers the card fetch
-    // that runs next to the v1 one — a v2-only subscription must not be reported
-    // as broken just because its legacy half was empty.
-    m_importFailureTimer = new QTimer(this);
-    m_importFailureTimer->setSingleShot(true);
-    m_importFailureTimer->setInterval(4000);
-    connect(m_importFailureTimer, &QTimer::timeout, this, [this]() {
-        if (!m_importProducedNothing) {
-            return;
-        }
-        m_importProducedNothing = false;
-        m_pendingImportNavigation = false;
-        qWarning() << "[CORE] import produced no configs and no cards";
-        emit m_pageController->showErrorMessage(
-            tr("No servers for this subscription: the plan is not active, its traffic is used up, or no server is assigned to it yet."));
-    });
     connect(m_peersImportController.get(), &PeersImportController::cardsFailed, this,
             [this](int httpStatus, const QString &error, const QString &subscriptionId) {
                 qWarning() << "[PEERS] cards failed:" << httpStatus << error << subscriptionId;
-                // The card fetch failed on its own: its message is the specific
-                // one, so the generic "import produced nothing" line is dropped.
-                m_importProducedNothing = false;
-                if (m_importFailureTimer) {
-                    m_importFailureTimer->stop();
-                }
                 if (httpStatus == 404) {
                     // Stale id: the api has no such subscription. Nothing to retry
                     // and nothing to tell the user; the id is dropped by
@@ -268,25 +237,6 @@ void CoreController::initControllers()
             });
     m_engine->rootContext()->setContextProperty("PeersImportController", m_peersImportController.get());
 
-    // One plane per subscription: a subscription that already delivered v2
-    // cards is never asked on the v1 endpoints again. Before this, every reload
-    // walked the legacy per-protocol list for it — on Android that was five
-    // `vless` requests to a shard without xray, ~25 s of sequential timeouts and
-    // a "reload failed" line on top of a perfectly good server list. v1 stays
-    // for subscriptions that have no cards (not migrated yet).
-    m_apiConfigsController->setLegacyFetchAllowed([this](const QString &subscriptionId) {
-        if (!m_peersImportController) {
-            return true;
-        }
-        // A suspended subscription (spent quota, expired term) has no cards
-        // either, but that is not a reason to ask the v1 plane: it answers
-        // nothing as well, and the user saw `ErrorCode 1100` instead of the
-        // warning that says what actually happened.
-        if (m_peersImportController->isSuspended(subscriptionId)) {
-            return false;
-        }
-        return !m_peersImportController->hasV2Cards(subscriptionId);
-    });
     m_connectionController->setPeersImportController(m_peersImportController.get());
 
     // Settings → Subscriptions: ids from the server rows, details from the api.
@@ -302,9 +252,11 @@ void CoreController::initControllers()
     m_keyActivationController.reset(new KeyActivationController());
     m_engine->rootContext()->setContextProperty("KeyActivationController", m_keyActivationController.get());
 
-    // shared tail of the subscription-id flows (entered UUID, frkn://sub/, activation key):
-    // busy on, fetch the configs, import them ALL (no protocol selection screen), go home
+    // shared tail of the subscription-id flows (entered UUID, frkn://sub/, activation key,
+    // short code): the v2 cards of the subscription are the whole import. There is no
+    // legacy v1 fetch any more — a subscription shows its pools or nothing.
     auto fetchSubscriptionConfigs = [this](const QString &subscriptionId, bool shared = false) {
+        Q_UNUSED(shared);
         m_pageController->busyOn();
         m_pendingImportNavigation = true;
         // A fresh import is its own burst: a failure here must be reported even
@@ -314,61 +266,76 @@ void CoreController::initControllers()
             m_cardsFailureTimer->stop();
         }
         m_pendingCardsFailureStatus = 0;
-        // Fresh import: the previous attempt's "nothing landed" verdict must
-        // not fire against this one.
-        m_importProducedNothing = false;
-        if (m_importFailureTimer) {
-            m_importFailureTimer->stop();
-        }
-        // (one-shot connection — reloadSubscriptionConfigs has its own signal)
-        auto connection = QSharedPointer<QMetaObject::Connection>::create();
-        *connection = connect(m_apiConfigsController.get(), &ApiConfigsController::fetchSubscriptionConfigsFinished, this,
-                              [this, connection, subscriptionId](bool success) {
-                                  disconnect(*connection);
-                                  m_pageController->busyOff();
-                                  qDebug() << "[CORE] fetch subscription configs result:" << success;
-                                  // Peers cards live next to the imported connections: same
-                                  // list, tunnels built on demand instead of fetched configs.
-                                  // Refresh them whatever the v1 import did — a shard that
-                                  // serves only peer protocols legitimately imports nothing,
-                                  // and gating the refresh on `success` kept the cards out.
-                                  m_peersImportController->refreshCards(subscriptionId, true);
-                                  if (!success) {
-                                      // Nothing came from the v1 plane. That is
-                                      // normal for a subscription served only by
-                                      // shard cards, so the verdict waits for
-                                      // them: if they land the import worked, if
-                                      // they do not the user is told instead of
-                                      // being left on a screen that did nothing.
-                                      m_importProducedNothing = true;
-                                      if (m_importFailureTimer) {
-                                          m_importFailureTimer->start();
-                                      }
-                                      return;
-                                  }
-                                  m_importProducedNothing = false;
-                                  const int importedCount = m_apiConfigsController->installAllSubscriptionConfigs();
-                                  qDebug() << "[CORE] imported all subscription configs:" << importedCount;
-                                  if (importedCount > 0) {
-                                      emit m_pageController->showNotificationMessage(
-                                              tr("Imported %1 configurations").arg(importedCount));
-                                      m_pendingImportNavigation = false;
-                                      emit m_pageController->goToPageHome();
-                                      return;
-                                  }
-                                  // "Fetched fine, imported nothing" is the same
-                                  // empty screen as a failed fetch: wait for the
-                                  // cards, and say so if they do not come either.
-                                  m_importProducedNothing = true;
-                                  if (m_importFailureTimer) {
-                                      m_importFailureTimer->start();
-                                  }
-                              });
-        m_apiConfigsController->fetchSubscriptionConfigs(subscriptionId, shared);
+
+        // One-shot listeners: the import ends on the answer for THIS subscription.
+        // On success the global cardsReady handler navigates home and shows the
+        // banner, so only the spinner is left to release; an empty answer or a
+        // failed request is reported from here instead of leaving the screen silent.
+        auto ready = QSharedPointer<QMetaObject::Connection>::create();
+        auto failed = QSharedPointer<QMetaObject::Connection>::create();
+        *ready = connect(m_peersImportController.get(), &PeersImportController::cardsReady, this,
+                         [this, ready, failed, subscriptionId](const QString &id, int count) {
+                             if (id != subscriptionId) {
+                                 return;
+                             }
+                             disconnect(*ready);
+                             disconnect(*failed);
+                             m_pageController->busyOff();
+                             qDebug() << "[CORE] import cards:" << subscriptionId << "rows" << count;
+                             if (count > 0) {
+                                 return;
+                             }
+                             // No cards: the grant is gone (spent quota / expired term) or
+                             // nothing is assigned. Say so — the legacy v1 fetch that used to
+                             // fill the screen in this case is gone with the v1 plane.
+                             m_pendingImportNavigation = false;
+                             qWarning() << "[CORE] import produced no cards for" << subscriptionId;
+                             emit m_pageController->showErrorMessage(
+                                     tr("No servers for this subscription: the plan is not active, its traffic is used up, or no server is assigned to it yet."));
+                         });
+        *failed = connect(m_peersImportController.get(), &PeersImportController::cardsFailed, this,
+                          [this, ready, failed, subscriptionId](int httpStatus, const QString &, const QString &id) {
+                              if (id != subscriptionId) {
+                                  return;
+                              }
+                              disconnect(*ready);
+                              disconnect(*failed);
+                              // The global cardsFailed handler reports the other statuses;
+                              // here the import spinner is released. A stale id (404) is
+                              // silent there, and during an import that silence would
+                              // read as "nothing happened".
+                              m_pendingImportNavigation = false;
+                              m_pageController->busyOff();
+                              if (httpStatus == 404) {
+                                  emit m_pageController->showErrorMessage(
+                                          tr("No servers for this subscription: the plan is not active, its traffic is used up, or no server is assigned to it yet."));
+                              }
+                          });
+        m_peersImportController->refreshCards(subscriptionId, true);
     };
     // The short-code resolve finishes on a network callback, outside this
     // scope: keep the continuation where the walker can reach it.
     m_fetchSubscriptionConfigs = fetchSubscriptionConfigs;
+
+    // A lost Keychain (reinstall, a new device, a differently signed build) makes
+    // the encrypted servers list unreadable, and the app used to behave like a
+    // fresh install and ask for the subscription id again. The ids themselves
+    // live in plain Conf/knownSubscriptions and survive that loss, and the cards
+    // of an id are all the app needs — so refetch them instead of asking.
+    QTimer::singleShot(1500, this, [this]() {
+        if (!m_serversModel || !m_settings || m_serversModel->getServersCount() > 0) {
+            return;
+        }
+        const QStringList known = m_settings->knownSubscriptions();
+        if (known.isEmpty()) {
+            return;
+        }
+        qWarning() << "[RECOVERY] servers list is unreadable or empty, refetching"
+                   << known.size() << "known subscription(s)";
+        for (const QString &id : known) {
+            m_peersImportController->refreshCards(id, true);
+        }
+    });
 
     connect(m_importController.get(), &ImportController::frknSubscriptionLinkDetected, this,
             [this, fetchSubscriptionConfigs](const QString &subscriptionId) {
@@ -385,8 +352,9 @@ void CoreController::initControllers()
                 resolveShortCode(code, 0);
             });
 
-    // frkn://sub/shared/<uuid> — the same import flow, authenticating by the
-    // share token: /v1/services returns every server of the shared region.
+    // frkn://sub/shared/<uuid> — the same import flow; the token IS the
+    // subscription id for POST /v1/locations, which answers the cards of the
+    // shared region (filtered by the share's scope on the server).
     connect(m_importController.get(), &ImportController::frknSharedSubLinkDetected, this,
             [fetchSubscriptionConfigs](const QString &shareToken) {
                 qDebug() << "[CORE] frkn shared subscription link detected";
@@ -422,14 +390,6 @@ void CoreController::initControllers()
                 emit m_pageController->showErrorMessage(message);
             });
 
-    connect(m_importController.get(), &ImportController::frknShareLinkDetected, this,
-            [this](const QString &shareToken) {
-                qDebug() << "[CORE] frkn share link detected";
-                m_pageController->busyOn();
-                m_apiConfigsController->importSharedConnection(shareToken);
-                m_pageController->busyOff();
-            });
-
     m_splitPresetsModel.reset(new SplitPresetsModel(m_settings, m_serversModel, this));
     m_engine->rootContext()->setContextProperty("SplitPresetsModel", m_splitPresetsModel.get());
 
@@ -444,46 +404,6 @@ void CoreController::initControllers()
     // config for yet: that request goes through the peers plane, which owns the
     // prepare call and the per-card config cache.
     m_serverTestController->setPeersImportController(m_peersImportController.get());
-    connect(m_apiConfigsController.get(), &ApiConfigsController::reloadSubscriptionConfigsFinished, this,
-            [this](bool success) {
-                if (!success) {
-                    return;
-                }
-                // New reload cycle: nothing has landed yet, so a failure that
-                // follows must not be suppressed by the previous cycle's success.
-                m_cardsLandedInBurst = false;
-                if (m_cardsFailureTimer) {
-                    m_cardsFailureTimer->stop();
-                }
-                m_pendingCardsFailureStatus = 0;
-                // The startup / periodic reload is the moment the cards of the
-                // shard are re-read: a revoked grant must drop its row even when
-                // the user never opens the subscription screen.
-                // Guarded prune: only our own gateway rows, only for the
-                // subscriptions that actually answered, and never on an empty
-                // answer. A retired v1 connection (v2 migration) leaves the list;
-                // a manual config or another provider's server cannot match.
-                m_apiConfigsController->pruneAbsentRowsForFetched();
-                const QString subscriptionId = m_apiConfigsController->getSubscriptionId();
-                if (!subscriptionId.isEmpty()) {
-                    m_peersImportController->refreshCards(subscriptionId);
-                }
-                // Every subscription that has peer rows is re-read too, not only
-                // the one the v1 configs resolve to. A second imported
-                // subscription (or a v2-only one) used to keep whatever row an
-                // older build wrote — one card, no protocol variants — with no
-                // way to switch the pool's protocol.
-                for (const QString &id : m_serversModel->availableSubscriptions()) {
-                    if (id != subscriptionId) {
-                        m_peersImportController->refreshCards(id);
-                    }
-                }
-                if (m_connectionController->isConnected() || m_connectionController->isConnectionInProgress()) {
-                    return;
-                }
-                m_healthCheckController->startProbe(true);
-            });
-
     // probes are only meaningful with the VPN off — once a tunnel comes up, in-flight
     // probes die (their traffic routes into the tunnel) and stale "offline" badges
     // would linger next to the very server we are connected to
@@ -583,9 +503,12 @@ void CoreController::resolveShortCode(const QString &code, int hostIndex)
             return;
         }
         if (status == 404) {
-            // not a short code after all — legacy subscriber-id flow; its result
-            // signals drive the page, busy stays on
-            m_importController->fetchApiPath(QStringLiteral("/sub?id=") + QUrl::toPercentEncoding(code));
+            // not a short code after all. The legacy subscriber-id fetch
+            // (`/sub?id=`) is gone with the v1 plane, so say the code is unknown
+            // instead of leaving the spinner to the watchdog.
+            m_pageController->busyOff();
+            emit m_pageController->showErrorMessage(
+                    tr("Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard config"));
             return;
         }
 
@@ -781,11 +704,9 @@ void CoreController::initContainerModelUpdateHandler()
     connect(m_serversModel.get(), &ServersModel::gatewayStacksExpanded, this, [this]() {
         m_splitPresetsModel->fetchPresets();
     });
-    // warm the account_info cache on start, so opening the server card
-    // doesn't do an API round-trip (served from cache for the next hour).
-    // Skip while no default server is selected yet (first import in progress):
-    // hasServersFromGatewayApiChanged fires again as soon as one appears.
-    auto warmAccountInfoCache = [this]() {
+    // Keep processedIndex on a usable row when one is selected. No account-info
+    // warm-up: the v1 /v1/account_info endpoint is gone with the v1 plane.
+    auto selectDefaultProcessedRow = [this]() {
         const int defaultIndex = m_serversModel->getDefaultServerIndex();
         if (m_serversModel->hasServersFromGatewayApi() && defaultIndex >= 0) {
             // processedIndex трогаем ТОЛЬКО если текущая строка не из API:
@@ -795,20 +716,25 @@ void CoreController::initContainerModelUpdateHandler()
             if (processedIndex < 0 || !m_serversModel->serverHasUsableConfig(processedIndex)) {
                 m_serversModel->setProcessedServerIndex(defaultIndex);
             }
-            m_apiSettingsController->getAccountInfo(true);
         }
     };
-    connect(m_serversModel.get(), &ServersModel::hasServersFromGatewayApiChanged, this, warmAccountInfoCache);
-    QTimer::singleShot(0, this, warmAccountInfoCache);
+    connect(m_serversModel.get(), &ServersModel::hasServersFromGatewayApiChanged, this, selectDefaultProcessedRow);
+    QTimer::singleShot(0, this, selectDefaultProcessedRow);
     m_serversModel->resetModel();
     // resetModel уже восстановил выбор юзера (Conf.selectedServerIndex)
     // the presets catalog is public — fetch on every app start
     m_splitPresetsModel->fetchPresets();
     auto refreshSubscription = [this]() {
-        // cheap version poll; the heavy feed reload happens only when the
-        // server-side catalog hash changed. Safe while connected: it refreshes
-        // the stored list, the live tunnel keeps its own config.
-        m_apiConfigsController->checkCatalogVersion();
+        // v2 only: the cards ARE the server list, so the periodic refresh is one
+        // /v1/locations per stored subscription — the legacy catalog-version poll
+        // that triggered a v1 feed reload is gone with the v1 plane. Safe while
+        // connected: it refreshes the stored list, the live tunnel keeps its config.
+        if (!m_settings->isAutoServerListUpdateEnabled()) {
+            return;
+        }
+        for (const QString &id : m_serversModel->availableSubscriptions()) {
+            m_peersImportController->refreshCards(id);
+        }
     };
     QTimer::singleShot(0, this, refreshSubscription);
     auto *subscriptionRefreshTimer = new QTimer(this);

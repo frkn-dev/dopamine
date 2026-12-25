@@ -76,40 +76,29 @@
 <context>
     <name>ApiConfigsController</name>
     <message>
-        <location filename="../ui/controllers/api/apiConfigsController.cpp" line="+1118"/>
+        <location filename="../ui/controllers/api/apiConfigsController.cpp" line="+916"/>
         <source>Join me on FRKN — we both get 5 GB of Super Duper: %1</source>
         <translation>Join me on FRKN — we both get 5 GB of Super Duper: %1</translation>
     </message>
     <message>
-        <location line="+201"/>
-        <location line="+236"/>
-        <location line="+25"/>
-        <location line="+430"/>
-        <location line="+102"/>
         <source>%1 installed successfully.</source>
-        <translation>%1 installed successfully.</translation>
+        <translation type="vanished">%1 installed successfully.</translation>
     </message>
     <message>
-        <location line="-669"/>
         <source>Subscription restored successfully.</source>
-        <translation>Subscription restored successfully.</translation>
+        <translation type="vanished">Subscription restored successfully.</translation>
     </message>
     <message>
-        <location line="+365"/>
-        <location line="+11"/>
         <source>API config reloaded</source>
-        <translation>API config reloaded</translation>
+        <translation type="vanished">API config reloaded</translation>
     </message>
     <message>
-        <location line="-9"/>
-        <location line="+11"/>
         <source>Successfully changed the country of connection to %1</source>
-        <translation>Successfully changed the country of connection to %1</translation>
+        <translation type="vanished">Successfully changed the country of connection to %1</translation>
     </message>
     <message>
-        <location line="+264"/>
         <source>Shared connection</source>
-        <translation>Shared connection</translation>
+        <translation type="vanished">Shared connection</translation>
     </message>
 </context>
 <context>
@@ -177,15 +166,15 @@
 <context>
     <name>ConnectionController</name>
     <message>
-        <location filename="../ui/controllers/connectionController.h" line="+403"/>
+        <location filename="../ui/controllers/connectionController.h" line="+400"/>
         <location filename="../ui/controllers/connectionController.cpp" line="+331"/>
         <location line="+1564"/>
         <location line="+290"/>
-        <location line="+429"/>
+        <location line="+383"/>
         <location line="+57"/>
         <location line="+50"/>
         <location line="+10"/>
-        <location line="+159"/>
+        <location line="+142"/>
         <location line="+28"/>
         <location line="+62"/>
         <location line="+134"/>
@@ -195,21 +184,21 @@
         <translation>Connect</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/connectionController.cpp" line="-2327"/>
+        <location filename="../ui/controllers/connectionController.cpp" line="-2264"/>
         <location line="+1143"/>
         <location line="+170"/>
         <location line="+19"/>
         <location line="+36"/>
         <location line="+32"/>
         <location line="+21"/>
-        <location line="+767"/>
+        <location line="+704"/>
         <source>Connecting...</source>
         <translation>Connecting...</translation>
     </message>
     <message>
-        <location line="-2344"/>
+        <location line="-2281"/>
         <location line="+1387"/>
-        <location line="+962"/>
+        <location line="+899"/>
         <source>Connected</source>
         <translation>Connected</translation>
     </message>
@@ -230,7 +219,7 @@ for the best server...</source>
 for the best server...</translation>
     </message>
     <message>
-        <location line="-2557"/>
+        <location line="-2494"/>
         <location line="+11"/>
         <source>Connected — no internet</source>
         <translation>Connected — no internet</translation>
@@ -291,8 +280,8 @@ for the best server...</translation>
         <location line="-866"/>
         <location line="+121"/>
         <location line="+955"/>
-        <location line="+315"/>
-        <location line="+642"/>
+        <location line="+271"/>
+        <location line="+623"/>
         <location line="+9"/>
         <location line="+38"/>
         <location line="+21"/>
@@ -301,13 +290,13 @@ for the best server...</translation>
 the best server…</translation>
     </message>
     <message>
-        <location line="-474"/>
+        <location line="-457"/>
         <source>Auto-select could not connect after %1 attempts. Something is wrong — turn off Auto-select and pick a server from the list.</source>
         <translation>Auto-select could not connect after %1 attempts. Something is wrong — turn off Auto-select and pick a server from the list.</translation>
     </message>
     <message>
         <location line="+109"/>
-        <location line="+372"/>
+        <location line="+355"/>
         <source>Preparing...</source>
         <translation>Preparing...</translation>
     </message>
@@ -320,7 +309,7 @@ the best server…</translation>
         <translation type="vanished">Settings updated successfully</translation>
     </message>
     <message>
-        <location line="-2375"/>
+        <location line="-2312"/>
         <source>Too many devices on this subscription. Remove an old device in your account and try again</source>
         <translation>Too many devices on this subscription. Remove an old device in your account and try again</translation>
     </message>
@@ -414,28 +403,33 @@ the best server…</translation>
 <context>
     <name>CoreController</name>
     <message>
-        <location filename="../core/controllers/coreController.cpp" line="+222"/>
-        <location line="+43"/>
+        <location filename="../core/controllers/coreController.cpp" line="+216"/>
+        <location line="+18"/>
         <source>Could not load servers (%1)</source>
         <translation>Could not load servers (%1)</translation>
     </message>
     <message>
-        <location line="-44"/>
+        <location line="-19"/>
         <source>Part of the servers did not refresh (%1)</source>
         <translation>Part of the servers did not refresh (%1)</translation>
     </message>
     <message>
-        <location line="+21"/>
+        <location line="+79"/>
+        <location line="+17"/>
         <source>No servers for this subscription: the plan is not active, its traffic is used up, or no server is assigned to it yet.</source>
         <translation>No servers for this subscription: the plan is not active, its traffic is used up, or no server is assigned to it yet.</translation>
     </message>
     <message>
-        <location line="+112"/>
-        <source>Imported %1 configurations</source>
-        <translation>Imported %1 configurations</translation>
+        <location line="+200"/>
+        <source>Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard config</source>
+        <translation type="unfinished">Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard config</translation>
     </message>
     <message>
-        <location line="+195"/>
+        <source>Imported %1 configurations</source>
+        <translation type="vanished">Imported %1 configurations</translation>
+    </message>
+    <message>
+        <location line="-42"/>
         <source>Could not check the subscription code: no server answered. Check your connection and try again.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -530,7 +524,7 @@ Can&apos;t be disabled for current server</translation>
 <context>
     <name>ImportController</name>
     <message>
-        <location filename="../ui/controllers/importController.cpp" line="+874"/>
+        <location filename="../ui/controllers/importController.cpp" line="+855"/>
         <source>Scanned %1 of %2.</source>
         <translation>Scanned %1 of %2.</translation>
     </message>
@@ -548,20 +542,12 @@ Can&apos;t be disabled for current server</translation>
         <translation>No valid configurations found at the provided URL</translation>
     </message>
     <message>
-        <location line="+25"/>
-        <location line="+8"/>
-        <location line="+33"/>
+        <location line="+32"/>
         <source>Failed to fetch configurations: %1</source>
         <translation>Failed to fetch configurations: %1</translation>
     </message>
     <message>
-        <location line="-40"/>
-        <source>all mirrors are unreachable</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+13"/>
-        <location line="+33"/>
+        <location line="+6"/>
         <source>Empty response from server</source>
         <translation>Empty response from server</translation>
     </message>
@@ -2267,59 +2253,48 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>PageSettingsApiDevices</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsApiDevices.qml" line="+45"/>
         <source>Active Devices</source>
-        <translation>Active Devices</translation>
+        <translation type="vanished">Active Devices</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Manage currently connected devices</source>
-        <translation>Manage currently connected devices</translation>
+        <translation type="vanished">Manage currently connected devices</translation>
     </message>
     <message>
-        <location line="+9"/>
         <source>You can find the identifier on the Support tab or, for older versions of the app, by tapping &apos;+&apos; and then the three dots at the top of the page.</source>
-        <translation>You can find the identifier on the Support tab or, for older versions of the app, by tapping &apos;+&apos; and then the three dots at the top of the page.</translation>
+        <translation type="vanished">You can find the identifier on the Support tab or, for older versions of the app, by tapping &apos;+&apos; and then the three dots at the top of the page.</translation>
     </message>
     <message>
-        <location line="+14"/>
         <source> (current device)</source>
-        <translation> (current device)</translation>
+        <translation type="vanished"> (current device)</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Support tag: </source>
-        <translation>Support tag: </translation>
+        <translation type="vanished">Support tag: </translation>
     </message>
     <message>
-        <location line="+0"/>
         <source>Last updated: </source>
-        <translation>Last updated: </translation>
+        <translation type="vanished">Last updated: </translation>
     </message>
     <message>
-        <location line="+5"/>
         <source>Cannot unlink device during active connection</source>
-        <translation>Cannot unlink device during active connection</translation>
+        <translation type="vanished">Cannot unlink device during active connection</translation>
     </message>
     <message>
-        <location line="+4"/>
         <source>Are you sure you want to unlink this device?</source>
-        <translation>Are you sure you want to unlink this device?</translation>
+        <translation type="vanished">Are you sure you want to unlink this device?</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>This will unlink the device from your subscription. You can reconnect it anytime by pressing&#xa0;&quot;Reload API config&quot; in subscription settings on device.</source>
-        <translation>This will unlink the device from your subscription. You can reconnect it anytime by pressing&#xa0;&quot;Reload API config&quot; in subscription settings on device.</translation>
+        <translation type="vanished">This will unlink the device from your subscription. You can reconnect it anytime by pressing&#xa0;&quot;Reload API config&quot; in subscription settings on device.</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Continue</source>
-        <translation>Continue</translation>
+        <translation type="vanished">Continue</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Cancel</source>
-        <translation>Cancel</translation>
+        <translation type="vanished">Cancel</translation>
     </message>
 </context>
 <context>
@@ -2408,90 +2383,74 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>PageSettingsApiNativeConfigs</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsApiNativeConfigs.qml" line="+31"/>
         <source>Save Dopamine config</source>
-        <translation>Save FRKN config</translation>
+        <translation type="vanished">Save FRKN config</translation>
     </message>
     <message>
-        <location line="+32"/>
         <source>Configuration Files</source>
-        <translation>Configuration Files</translation>
+        <translation type="vanished">Configuration Files</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>For router setup or the Dopamine app</source>
-        <translation>For router setup or the Dopamine app</translation>
+        <translation type="vanished">For router setup or the Dopamine app</translation>
     </message>
     <message>
-        <location line="+12"/>
         <source>The configuration needs to be reissued</source>
-        <translation>The configuration needs to be reissued</translation>
+        <translation type="vanished">The configuration needs to be reissued</translation>
     </message>
     <message>
-        <location line="+62"/>
         <source> configuration file</source>
-        <translation> configuration file</translation>
+        <translation type="vanished"> configuration file</translation>
     </message>
     <message>
-        <location line="+14"/>
         <source>Generate a new configuration file</source>
-        <translation>Generate a new configuration file</translation>
+        <translation type="vanished">Generate a new configuration file</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>The previously created one will stop working</source>
-        <translation>The previously created one will stop working</translation>
+        <translation type="vanished">The previously created one will stop working</translation>
     </message>
     <message>
-        <location line="+18"/>
         <source>Revoke the current configuration file</source>
-        <translation>Revoke the current configuration file</translation>
+        <translation type="vanished">Revoke the current configuration file</translation>
     </message>
     <message>
-        <location line="+33"/>
         <source>Config file saved</source>
-        <translation>Config file saved</translation>
+        <translation type="vanished">Config file saved</translation>
     </message>
     <message>
-        <location line="+14"/>
         <source>The config has been revoked</source>
-        <translation>The config has been revoked</translation>
+        <translation type="vanished">The config has been revoked</translation>
     </message>
     <message>
-        <location line="+7"/>
         <source>Generate a new %1 configuration file?</source>
-        <translation>Generate a new %1 configuration file?</translation>
+        <translation type="vanished">Generate a new %1 configuration file?</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>Revoke the current %1 configuration file?</source>
-        <translation>Revoke the current %1 configuration file?</translation>
+        <translation type="vanished">Revoke the current %1 configuration file?</translation>
     </message>
     <message>
-        <location line="+3"/>
         <source>Your previous configuration file will no longer work, and it will not be possible to connect using it</source>
-        <translation>Your previous configuration file will no longer work, and it will not be possible to connect using it</translation>
+        <translation type="vanished">Your previous configuration file will no longer work, and it will not be possible to connect using it</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Download</source>
-        <translation>Download</translation>
+        <translation type="vanished">Download</translation>
     </message>
     <message>
-        <location line="+0"/>
         <source>Continue</source>
-        <translation>Continue</translation>
+        <translation type="vanished">Continue</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Cancel</source>
-        <translation>Cancel</translation>
+        <translation type="vanished">Cancel</translation>
     </message>
 </context>
 <context>
     <name>PageSettingsApiServerInfo</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="+161"/>
+        <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="+159"/>
         <source>Servers reloaded</source>
         <translation>Servers reloaded</translation>
     </message>
@@ -2501,7 +2460,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Failed to reload servers</translation>
     </message>
     <message>
-        <location line="-130"/>
+        <location line="-128"/>
         <source>Subscription Status</source>
         <translation>Subscription Status</translation>
     </message>
@@ -2522,7 +2481,7 @@ Already installed containers were found on the server. All installed containers 
         <translation type="vanished">Cannot change protocol during active connection</translation>
     </message>
     <message>
-        <location line="+424"/>
+        <location line="+409"/>
         <source>Configurations have been updated for some countries. Download and install the updated configuration files</source>
         <translation>Configurations have been updated for some countries. Download and install the updated configuration files</translation>
     </message>
@@ -2575,7 +2534,7 @@ Already installed containers were found on the server. All installed containers 
         <translation type="vanished">Manage currently connected devices</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+13"/>
         <source>Support</source>
         <translation>Support</translation>
     </message>
@@ -2616,13 +2575,13 @@ Already installed containers were found on the server. All installed containers 
         <translation>Copy</translation>
     </message>
     <message>
-        <location line="-191"/>
-        <location line="+195"/>
+        <location line="-172"/>
+        <location line="+176"/>
         <source>Copied</source>
         <translation>Copied</translation>
     </message>
     <message>
-        <location line="-315"/>
+        <location line="-296"/>
         <source>checking…</source>
         <translation>checking…</translation>
     </message>
@@ -2642,7 +2601,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Connection link</translation>
     </message>
     <message>
-        <location line="+66"/>
+        <location line="+47"/>
         <source>Write to us, email, or Telegram</source>
         <translation>Write to us, email, or Telegram</translation>
     </message>
@@ -2705,7 +2664,7 @@ Already installed containers were found on the server. All installed containers 
         <translation type="vanished">Cannot remove server during active connection</translation>
     </message>
     <message>
-        <location line="-669"/>
+        <location line="-650"/>
         <source>Technical information</source>
         <translation>Technical information</translation>
     </message>
@@ -2996,17 +2955,15 @@ Already installed containers were found on the server. All installed containers 
         <translation type="vanished">Save DNS</translation>
     </message>
     <message>
-        <location line="+116"/>
         <source>Share connection</source>
-        <translation>Share connection</translation>
+        <translation type="vanished">Share connection</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>A link for this server only, not the whole subscription</source>
-        <translation>A link for this server only, not the whole subscription</translation>
+        <translation type="vanished">A link for this server only, not the whole subscription</translation>
     </message>
     <message>
-        <location line="-668"/>
+        <location line="-550"/>
         <source>DNS (overridden)</source>
         <translation>DNS (overridden)</translation>
     </message>
@@ -3020,45 +2977,36 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>PageSettingsApiSubscriptionKey</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsApiSubscriptionKey.qml" line="+86"/>
         <source>Copy key</source>
-        <translation>Copy key</translation>
+        <translation type="vanished">Copy key</translation>
     </message>
     <message>
-        <location line="+5"/>
-        <location line="+17"/>
         <source>Copied</source>
-        <translation>Copied</translation>
+        <translation type="vanished">Copied</translation>
     </message>
     <message>
-        <location line="-5"/>
         <source>Copy short code: %1</source>
-        <translation>Copy short code: %1</translation>
+        <translation type="vanished">Copy short code: %1</translation>
     </message>
     <message>
-        <location line="+21"/>
         <source>Save key as a file</source>
-        <translation>Save key as a file</translation>
+        <translation type="vanished">Save key as a file</translation>
     </message>
     <message>
-        <location line="+7"/>
         <source>Save Dopamine config</source>
-        <translation>Save FRKN config</translation>
+        <translation type="vanished">Save FRKN config</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Config files (*.vpn)</source>
-        <translation>Config files (*.vpn)</translation>
+        <translation type="vanished">Config files (*.vpn)</translation>
     </message>
     <message>
-        <location line="+25"/>
         <source>Show key text</source>
-        <translation>Show key text</translation>
+        <translation type="vanished">Show key text</translation>
     </message>
     <message>
-        <location line="+41"/>
         <source>To read the QR code in the Dopamine app, tap + in the main menu → &apos;QR code&apos;</source>
-        <translation>To read the QR code in the Dopamine app, tap + in the main menu → &apos;QR code&apos;</translation>
+        <translation type="vanished">To read the QR code in the Dopamine app, tap + in the main menu → &apos;QR code&apos;</translation>
     </message>
 </context>
 <context>
@@ -3224,7 +3172,7 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>PageSettingsApplication</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="+74"/>
+        <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="+98"/>
         <source>Application</source>
         <translation>Application</translation>
     </message>
@@ -3323,7 +3271,12 @@ Already installed containers were found on the server. All installed containers 
         <translation>Right after a connection is up, resolves a name through the tunnel. Catches the case where the handshake succeeded but data does not flow. On by default.</translation>
     </message>
     <message>
-        <location line="+210"/>
+        <location line="+194"/>
+        <source>No servers to reload</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+25"/>
         <source>Reset settings and remove all data from the application</source>
         <translation>Reset settings and remove all data from the application</translation>
     </message>
@@ -3343,8 +3296,8 @@ Already installed containers were found on the server. All installed containers 
         <translation>Continue</translation>
     </message>
     <message>
-        <location line="-32"/>
-        <location line="+33"/>
+        <location line="-41"/>
+        <location line="+42"/>
         <source>Cancel</source>
         <translation>Cancel</translation>
     </message>
@@ -3354,7 +3307,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Cannot reset settings during active connection</translation>
     </message>
     <message>
-        <location line="-304"/>
+        <location line="-313"/>
         <source>Auto-update server list</source>
         <translation>Auto-update server list</translation>
     </message>
@@ -3439,7 +3392,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Cannot reload configuration during active connection</translation>
     </message>
     <message>
-        <location line="-328"/>
+        <location line="-341"/>
         <source>Servers reloaded</source>
         <translation>Servers reloaded</translation>
     </message>
@@ -4402,93 +4355,81 @@ Already installed containers were found on the server. All installed containers 
         <translation type="vanished">Servers reloaded</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServersList.qml" line="+111"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServersList.qml" line="+105"/>
         <source>Failed to reload servers</source>
         <translation>Failed to reload servers</translation>
+    </message>
+    <message>
+        <location line="+129"/>
+        <source>No servers to reload</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>PageSettingsShare</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsShare.qml" line="+113"/>
         <source>Share connection</source>
-        <translation>Share connection</translation>
+        <translation type="vanished">Share connection</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Only %1. The rest of the subscription stays on your account.</source>
-        <translation>Only %1. The rest of the subscription stays on your account.</translation>
+        <translation type="vanished">Only %1. The rest of the subscription stays on your account.</translation>
     </message>
     <message>
-        <location line="+11"/>
         <source>Friend&apos;s name</source>
-        <translation>Friend&apos;s name</translation>
+        <translation type="vanished">Friend&apos;s name</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>For example, Mom&apos;s phone</source>
-        <translation>For example, Mom&apos;s phone</translation>
+        <translation type="vanished">For example, Mom&apos;s phone</translation>
     </message>
     <message>
-        <location line="+9"/>
         <source>Create link</source>
-        <translation>Create link</translation>
+        <translation type="vanished">Create link</translation>
     </message>
     <message>
-        <location line="+22"/>
         <source>Your link is ready</source>
-        <translation>Your link is ready</translation>
+        <translation type="vanished">Your link is ready</translation>
     </message>
     <message>
-        <location line="+6"/>
-        <location line="+72"/>
         <source>Copied</source>
-        <translation>Copied</translation>
+        <translation type="vanished">Copied</translation>
     </message>
     <message>
-        <location line="-60"/>
         <source>Active links</source>
-        <translation>Active links</translation>
+        <translation type="vanished">Active links</translation>
     </message>
     <message>
-        <location line="+12"/>
         <source>You haven&apos;t shared this connection yet</source>
-        <translation>You haven&apos;t shared this connection yet</translation>
+        <translation type="vanished">You haven&apos;t shared this connection yet</translation>
     </message>
     <message>
-        <location line="+24"/>
         <source>Shared link</source>
-        <translation>Shared link</translation>
+        <translation type="vanished">Shared link</translation>
     </message>
     <message>
-        <location line="-132"/>
         <source>Link revoked</source>
-        <translation>Link revoked</translation>
+        <translation type="vanished">Link revoked</translation>
     </message>
     <message>
-        <location line="+170"/>
         <source>Revoke this link?</source>
-        <translation>Revoke this link?</translation>
+        <translation type="vanished">Revoke this link?</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>The person you shared this connection with will immediately lose access to it</source>
-        <translation>The person you shared this connection with will immediately lose access to it</translation>
+        <translation type="vanished">The person you shared this connection with will immediately lose access to it</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Continue</source>
-        <translation>Continue</translation>
+        <translation type="vanished">Continue</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Cancel</source>
-        <translation>Cancel</translation>
+        <translation type="vanished">Cancel</translation>
     </message>
     <message>
-        <location line="-110"/>
         <source>Enter a name for this link</source>
-        <translation>Enter a name for this link</translation>
+        <translation type="vanished">Enter a name for this link</translation>
     </message>
 </context>
 <context>
@@ -4907,133 +4848,109 @@ Can&apos;t be disabled for current server</translation>
 <context>
     <name>PageSetupWizardApiServiceInfo</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiServiceInfo.qml" line="+215"/>
         <source>1 month</source>
-        <translation>1 month</translation>
+        <translation type="vanished">1 month</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>3 months</source>
-        <translation>3 months</translation>
+        <translation type="vanished">3 months</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>6 months</source>
-        <translation>6 months</translation>
+        <translation type="vanished">6 months</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>12 months</source>
-        <translation>12 months</translation>
+        <translation type="vanished">12 months</translation>
     </message>
     <message>
-        <location line="-97"/>
         <source>All countries</source>
-        <translation>All countries</translation>
+        <translation type="vanished">All countries</translation>
     </message>
     <message>
-        <location line="+133"/>
         <source>Charged to your Apple ID at confirmation. Renews automatically unless auto-renew is turned off at least 24 hours before period end. Manage in Apple ID settings.</source>
-        <translation>Charged to your Apple ID at confirmation. Renews automatically unless auto-renew is turned off at least 24 hours before period end. Manage in Apple ID settings.</translation>
+        <translation type="vanished">Charged to your Apple ID at confirmation. Renews automatically unless auto-renew is turned off at least 24 hours before period end. Manage in Apple ID settings.</translation>
     </message>
     <message>
-        <location line="+12"/>
         <source>Subscribe Now</source>
-        <translation>Subscribe Now</translation>
+        <translation type="vanished">Subscribe Now</translation>
     </message>
     <message>
-        <location line="+33"/>
         <source>By continuing, you agree to the &lt;a href=&quot;%1&quot; style=&quot;color: #FBB26A;&quot;&gt;Terms of Use&lt;/a&gt; and &lt;a href=&quot;%2&quot; style=&quot;color: #FBB26A;&quot;&gt;Privacy Policy&lt;/a&gt;</source>
-        <translation>By continuing, you agree to the &lt;a href=&quot;%1&quot; style=&quot;color: #FBB26A;&quot;&gt;Terms of Use&lt;/a&gt; and &lt;a href=&quot;%2&quot; style=&quot;color: #FBB26A;&quot;&gt;Privacy Policy&lt;/a&gt;</translation>
+        <translation type="vanished">By continuing, you agree to the &lt;a href=&quot;%1&quot; style=&quot;color: #FBB26A;&quot;&gt;Terms of Use&lt;/a&gt; and &lt;a href=&quot;%2&quot; style=&quot;color: #FBB26A;&quot;&gt;Privacy Policy&lt;/a&gt;</translation>
     </message>
     <message>
-        <location line="+28"/>
         <source>For the region</source>
-        <translation>For the region</translation>
+        <translation type="vanished">For the region</translation>
     </message>
     <message>
-        <location line="+9"/>
         <source>Price</source>
-        <translation>Price</translation>
+        <translation type="vanished">Price</translation>
     </message>
     <message>
-        <location line="+17"/>
         <source>Work period</source>
-        <translation>Work period</translation>
+        <translation type="vanished">Work period</translation>
     </message>
     <message>
-        <location line="+9"/>
         <source>Speed</source>
-        <translation>Speed</translation>
+        <translation type="vanished">Speed</translation>
     </message>
     <message>
-        <location line="+9"/>
         <source>Features</source>
-        <translation>Features</translation>
+        <translation type="vanished">Features</translation>
     </message>
     <message>
-        <location line="-105"/>
         <source>Connect</source>
-        <translation>Connect</translation>
+        <translation type="vanished">Connect</translation>
     </message>
 </context>
 <context>
     <name>PageSetupWizardApiServicesList</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiServicesList.qml" line="+56"/>
         <source>VPN by FRKN</source>
-        <translation>VPN by FRKN</translation>
+        <translation type="vanished">VPN by FRKN</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Choose a VPN service that suits your needs.</source>
-        <translation>Choose a VPN service that suits your needs.</translation>
+        <translation type="vanished">Choose a VPN service that suits your needs.</translation>
     </message>
     <message>
-        <location line="+7"/>
         <source>I have a subscription ID</source>
-        <translation>I have a subscription ID</translation>
+        <translation type="vanished">I have a subscription ID</translation>
     </message>
     <message>
-        <location line="+8"/>
         <source>Subscription ID</source>
-        <translation>Subscription ID</translation>
+        <translation type="vanished">Subscription ID</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Enter UUID</source>
-        <translation>Enter UUID</translation>
+        <translation type="vanished">Enter UUID</translation>
     </message>
     <message>
-        <location line="+24"/>
         <source>Continue</source>
-        <translation>Continue</translation>
+        <translation type="vanished">Continue</translation>
     </message>
     <message>
-        <location line="+25"/>
         <source>No subscription selected</source>
-        <translation>No subscription selected</translation>
+        <translation type="vanished">No subscription selected</translation>
     </message>
     <message>
-        <location line="+0"/>
         <source>Subscription: %1</source>
-        <translation>Subscription: %1</translation>
+        <translation type="vanished">Subscription: %1</translation>
     </message>
     <message>
-        <location line="+33"/>
         <source>Free</source>
-        <translation>Free</translation>
+        <translation type="vanished">Free</translation>
     </message>
     <message>
-        <location line="+29"/>
         <source>Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard config</source>
-        <translation>Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard config</translation>
+        <translation type="vanished">Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard config</translation>
     </message>
 </context>
 <context>
     <name>PageSetupWizardConfigSource</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="+549"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="+516"/>
         <source>Subscription loaded</source>
         <translation>Subscription loaded</translation>
     </message>
@@ -5065,7 +4982,7 @@ Can&apos;t be disabled for current server</translation>
         <translation>Cancel</translation>
     </message>
     <message>
-        <location line="-574"/>
+        <location line="-541"/>
         <source>Connection</source>
         <translation>Connection</translation>
     </message>
@@ -5159,14 +5076,12 @@ Can&apos;t be disabled for current server</translation>
         <translation>Site FRKN</translation>
     </message>
     <message>
-        <location line="+22"/>
         <source>VPN by FRKN</source>
-        <translation>VPN by FRKN</translation>
+        <translation type="vanished">VPN by FRKN</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Connect to classic paid and free VPN services from FRKN</source>
-        <translation>Connect to classic paid and free VPN services from FRKN</translation>
+        <translation type="vanished">Connect to classic paid and free VPN services from FRKN</translation>
     </message>
     <message>
         <source>Self-hosted VPN</source>
@@ -5177,7 +5092,7 @@ Can&apos;t be disabled for current server</translation>
         <translation type="vanished">Configure VPN on your own server</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+20"/>
         <source>Restore from backup</source>
         <translation>Restore from backup</translation>
     </message>
@@ -5186,12 +5101,11 @@ Can&apos;t be disabled for current server</translation>
         <location line="+18"/>
         <location line="+19"/>
         <location line="+15"/>
-        <location line="+14"/>
         <source></source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-62"/>
+        <location line="-48"/>
         <source>Open backup file</source>
         <translation>Open backup file</translation>
     </message>
@@ -5216,12 +5130,11 @@ Can&apos;t be disabled for current server</translation>
         <translation>QR code</translation>
     </message>
     <message>
-        <location line="+15"/>
         <source>Restore purchases</source>
-        <translation>Restore purchases</translation>
+        <translation type="vanished">Restore purchases</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+15"/>
         <source>I have nothing</source>
         <translation>I have nothing</translation>
     </message>
@@ -5262,7 +5175,7 @@ Can&apos;t be disabled for current server</translation>
         <translation>Enter your email</translation>
     </message>
     <message>
-        <location line="-593"/>
+        <location line="-560"/>
         <source>Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard config</source>
         <translation>Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard config</translation>
     </message>
@@ -6990,7 +6903,7 @@ For more detailed information, you can
         <translation>AmneziaWG Legacy is a outdated version of AmneziaWG protocol. To upgrade, install AmneziaWG and recreate users.</translation>
     </message>
     <message>
-        <location filename="../core/controllers/coreController.cpp" line="-492"/>
+        <location filename="../core/controllers/coreController.cpp" line="-412"/>
         <source>All configurations have already been added</source>
         <translation>All configurations have already been added</translation>
     </message>

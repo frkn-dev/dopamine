@@ -234,23 +234,6 @@ bool ImportController::extractConfigFromData(QString data)
             return false;
         }
 
-        // frkn://conn/<token> — shared single connection (AGW share_token flow)
-        if (urlCandidate.startsWith("frkn://conn/")) {
-            // Crockford base32, 16 chars after stripping dashes/spaces; the backend
-            // normalizes o→0, i/l→1 itself, so we only strip and lowercase
-            QString shareToken = urlCandidate.mid(12);
-            shareToken.remove(QRegularExpression(QStringLiteral("[\\s-]")));
-            shareToken = shareToken.toLower();
-            static const QRegularExpression shareTokenRegex(QStringLiteral("^[0-9a-tv-z]{16}$"));
-            if (shareTokenRegex.match(shareToken).hasMatch()) {
-                emit frknShareLinkDetected(shareToken);
-            } else {
-                qWarning() << "[FRKN] malformed share token in frkn://conn/ link:" << shareToken;
-                emit importErrorOccurred(ErrorCode::ImportInvalidConfigError, false);
-            }
-            return false;
-        }
-
         // Plain UUID — also use new AGW flow with protocol selection
         static const QRegularExpression uuidRegex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$");
         if (uuidRegex.match(urlCandidate).hasMatch()) {
@@ -306,11 +289,9 @@ bool ImportController::extractConfigFromData(QString data)
             return false;
         }
 
-        // Plain string without spaces and without :// — try as subscriber ID
-        if (!urlCandidate.contains(' ') && !urlCandidate.contains("://") && !urlCandidate.isEmpty()) {
-            fetchApiPath(QStringLiteral("/sub?id=") + QUrl::toPercentEncoding(urlCandidate));
-            return false;
-        }
+        // A bare word that matched none of the formats above is not a FRKN
+        // subscription: the legacy `/sub?id=` subscriber-id import is gone with
+        // the v1 plane, so it falls through to the unrecognized-input message.
     }
 
     const QString lowered = config.toLower();
@@ -992,40 +973,6 @@ void ImportController::handleSubscriptionResponse(const QByteArray &responseData
     }
 
     emit subscriptionConfigsReady(parsed);
-}
-
-void ImportController::fetchApiPath(const QString &path)
-{
-    // Same payload handling as fetchAndImportFromUrl, but the host comes from the
-    // mirror chain: a dead preferred mirror must not break an import.
-    if (QThread::currentThread() != this->thread()) {
-        QMetaObject::invokeMethod(this, [this, path]() { fetchApiPath(path); }, Qt::QueuedConnection);
-        return;
-    }
-
-    apiFallback::get(amnApp->networkManager(), path, [this](QNetworkReply *reply) {
-        if (!reply) {
-            qWarning() << "[FRKN] Subscription fetch failed: every mirror is down";
-            emit subscriptionErrorOccurred(tr("Failed to fetch configurations: %1")
-                                               .arg(tr("all mirrors are unreachable")));
-            return;
-        }
-        reply->deleteLater();
-
-        if (reply->error() != QNetworkReply::NoError) {
-            qWarning() << "[FRKN] Subscription fetch failed:" << reply->errorString() << "url:" << reply->url();
-            emit subscriptionErrorOccurred(tr("Failed to fetch configurations: %1").arg(reply->errorString()));
-            return;
-        }
-
-        QByteArray responseData = reply->readAll();
-        if (responseData.isEmpty()) {
-            emit subscriptionErrorOccurred(tr("Empty response from server"));
-            return;
-        }
-
-        handleSubscriptionResponse(responseData);
-    });
 }
 
 void ImportController::fetchAndImportFromUrl(const QString &url)

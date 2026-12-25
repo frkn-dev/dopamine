@@ -22,9 +22,11 @@ PageType {
         }
     }
 
-    // set when the reload below was started from this page — the completion signal
-    // is global, only the initiator shows the result notification
+    // set when the reload below was started from this page — the cards signals
+    // are global, only the initiator shows the result notification
     property bool subscriptionReloadStartedHere: false
+    property bool reloadFailed: false
+    property var reloadIds: []
 
     BackButtonType {
         id: backButton
@@ -36,22 +38,44 @@ PageType {
 
     }
 
-    Connections {
-        target: ApiConfigsController
+    function finishReload(subscriptionId, ok) {
+        if (!root.subscriptionReloadStartedHere) {
+            return
+        }
+        var at = root.reloadIds.indexOf(subscriptionId)
+        if (at < 0) {
+            return
+        }
+        root.reloadIds.splice(at, 1)
+        if (ok === false) {
+            root.reloadFailed = true
+        }
+        if (root.reloadIds.length > 0) {
+            return
+        }
+        root.subscriptionReloadStartedHere = false
+        var failed = root.reloadFailed
+        root.reloadFailed = false
+        PageController.busyOff()
+        if (!failed) {
+            PageController.showNotificationMessage(qsTr("Servers reloaded"))
+            PageController.goToPageHome()
+        } else {
+            PageController.showNotificationMessage(qsTr("Failed to reload servers"))
+        }
+    }
 
-        // reloadSubscriptionConfigs is async — the result notification arrives here
-        function onReloadSubscriptionConfigsFinished(success) {
-            if (!root.subscriptionReloadStartedHere) {
-                return
-            }
-            root.subscriptionReloadStartedHere = false
-            PageController.busyOff()
-            if (success) {
-                PageController.showNotificationMessage(qsTr("Servers reloaded"))
-                PageController.goToPageHome()
-            } else {
-                PageController.showNotificationMessage(qsTr("Failed to reload servers"))
-            }
+    Connections {
+        target: PeersImportController
+
+        // v2 cards: the refresh of every subscription answers with cardsReady or
+        // cardsFailed; the page shows the result once all of them finished.
+        function onCardsReady(subscriptionId, count) {
+            root.finishReload(subscriptionId, count > 0)
+        }
+
+        function onCardsFailed(httpStatus, error, subscriptionId) {
+            root.finishReload(subscriptionId, false)
         }
     }
 
@@ -378,9 +402,18 @@ PageType {
                             PageController.showNotificationMessage(qsTr("Cannot reload configuration during active connection"))
                             return
                         }
-                        PageController.busyOn()
+                        const ids = ServersModel.availableSubscriptions
+                        if (ids.length === 0) {
+                            PageController.showNotificationMessage(qsTr("No servers to reload"))
+                            return
+                        }
+                        root.reloadIds = ids.slice()
+                        root.reloadFailed = false
                         root.subscriptionReloadStartedHere = true
-                        ApiConfigsController.reloadSubscriptionConfigs()
+                        PageController.busyOn()
+                        for (let i = 0; i < ids.length; ++i) {
+                            PeersImportController.refreshCards(ids[i], true)
+                        }
                     }
                     var noButtonFunction = function() {
                     }

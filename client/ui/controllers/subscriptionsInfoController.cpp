@@ -154,92 +154,6 @@ QString fetchShortCode(const QString &subscriptionId)
     return code;
 }
 
-// Old v1 subscriptions: expiry (and traffic, when the backend sends it) come
-// from account_info. Same payload shape as ApiSettingsController::getAccountInfo.
-bool fetchAccountInfo(Settings &settings, QSharedPointer<GatewayController> &gateway,
-                      const SubscriptionSource &source, SubscriptionRow &row)
-{
-    QJsonObject authData;
-    authData[QLatin1String(configKey::apiKey)] = source.id;
-    authData[QStringLiteral("id")] = source.id;
-
-    QJsonObject payload;
-    payload[QStringLiteral("user_country_code")] = source.userCountryCode;
-    payload[QStringLiteral("service_type")] = source.serviceType;
-    payload[QStringLiteral("auth_data")] = authData;
-    payload[QStringLiteral("cli_version")] = QString(APP_VERSION);
-    payload[QStringLiteral("app_language")] = settings.getAppLanguage().name().split("_").first();
-
-    QByteArray body;
-    if (gateway->post(QStringLiteral("%1v1/account_info"), payload, body) != ErrorCode::NoError) {
-        return false;
-    }
-
-    const QJsonObject info = QJsonDocument::fromJson(body).object();
-    if (info.isEmpty()) {
-        return false;
-    }
-
-    row.planTitle = info.value(QStringLiteral("subscription_description")).toString();
-
-    const QString endDate = info.value(QStringLiteral("subscription_end_date")).toString();
-    QDateTime expiresAt = QDateTime::fromString(endDate, Qt::ISODateWithMs);
-    if (!expiresAt.isValid()) {
-        expiresAt = QDateTime::fromString(endDate, Qt::ISODate);
-    }
-    if (expiresAt.isValid()) {
-        const QDateTime local = expiresAt.toLocalTime();
-        row.expiresText = local.toString(QStringLiteral("d MMM yyyy"));
-        row.expired = local < QDateTime::currentDateTime();
-    }
-
-    // The v1 payload is not guaranteed to carry traffic counters; read the
-    // names the backend has used so far and leave the line empty otherwise.
-    auto bytesOf = [&info](const QStringList &keys, bool &found) {
-        for (const QString &key : keys) {
-            const QJsonValue value = info.value(key);
-            if (value.isUndefined()) {
-                continue;
-            }
-            found = true;
-            if (value.isNull()) {
-                return qint64(-1); // null limit / unknown counter
-            }
-            return static_cast<qint64>(value.toDouble(0));
-        }
-        return qint64(-1);
-    };
-
-    bool hasUsed = false;
-    // Total traffic of the subscription, all time, all envs — the number the
-    // cabinet shows. `downlink`+`uplink` is the full pipe; the per-grant
-    // `used_bytes` (day-only) would read as a few MB next to the cabinet's GB.
-    qint64 used = bytesOf({ QStringLiteral("downlink"), QStringLiteral("used_bytes"), QStringLiteral("traffic_used") }, hasUsed);
-    const qint64 uplink = bytesOf({ QStringLiteral("uplink") }, hasUsed);
-    if (uplink > 0) {
-        used += uplink;
-    }
-    bool hasLimit = false;
-    const qint64 limit = bytesOf({ QStringLiteral("traffic_limit"), QStringLiteral("traffic_limit_bytes") },
-                                 hasLimit);
-
-    if (hasUsed || hasLimit) {
-        row.hasTraffic = true;
-        row.usedText = formatGb(used > 0 ? used : 0);
-    }
-    if (hasLimit) {
-        row.limitText = limit > 0 ? formatGb(limit) : QString();
-    }
-    row.usedBytes = used > 0 ? used : 0;
-    row.trafficLimit = limit;
-    row.expiresAt = expiresAt;
-    const QString planKind = info.value(QStringLiteral("plan_kind")).toString();
-    row.isVolumePackage = planKind.compare(QStringLiteral("lite"), Qt::CaseInsensitive) == 0;
-
-    row.hasDetails = true;
-    return true;
-}
-
 // Facts about a subscription that do not depend on its grants.
 //
 // `GET /subscription/{id}` is the cabinet's own endpoint: it answers with the
@@ -371,8 +285,9 @@ SubscriptionRow fetchSubscription(Settings &settings, const SubscriptionSource &
         // nothing to show for this row beyond its id.
         row.hasDetails = false;
     } else if (!facts) {
-        // Neither plane answered — an old v1 subscription, ask account_info.
-        fetchAccountInfo(settings, gateway, source, row);
+        // Neither plane answered. There is no /v1/account_info fallback any
+        // more (v1-only endpoint), so the row stays with what it has.
+        row.hasDetails = false;
     }
 
     // A quota revoke or an expired term must not read as a broken subscription:

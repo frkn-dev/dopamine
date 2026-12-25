@@ -172,8 +172,8 @@ int main()
               manual_import::isManualImport(kept.at(1).toObject()), true);
     }
 
-    // (k) A real legacy v1 row (no peerCardId, no flag) is still removed once a
-    //     v2 card exists — the behaviour the cleanup exists for.
+    // (k) A real legacy v1 row (no peerCardId, no flag) is removed next to a
+    //     v2 card — the behaviour the cleanup exists for.
     {
         QJsonObject v2Card = makeRow("amnezia-awg", "awg", QJsonObject {});
         v2Card["peerCardId"] = "card-abc";
@@ -192,8 +192,9 @@ int main()
         check("cleanup kept only the v2 card", kept.size() == 1, true);
     }
 
-    // (l) Without a v2 card nothing is dropped, imports or not — an account on
-    //     the v1 subscription keeps working exactly as before.
+    // (l) A legacy v1 row is dropped even WITHOUT a v2 card: the client works
+    //     on the v2 grant plane only, so a v1 subscription row (which used to be
+    //     kept alive as a v1 fallback) leaves the list on the next load.
     {
         QJsonObject legacy;
         legacy["containers"] = QJsonArray { [] {
@@ -204,8 +205,19 @@ int main()
         }() };
         QJsonArray rows { legacy };
         int dropped = -1;
-        manual_import::rowsSurvivingV2(rows, &dropped);
-        check("no v2 card -> nothing dropped", dropped == 0, true);
+        const QJsonArray kept = manual_import::rowsSurvivingV2(rows, &dropped);
+        check("legacy v1 row dropped without any v2 card", dropped == 1, true);
+        check("nothing left after the drop", kept.isEmpty(), true);
+    }
+
+    // (m) A manual import alone stays: the cleanup must not touch user-added
+    //     configs even when the subscription plane is empty.
+    {
+        const QJsonObject manual = makeRow("amnezia-wireguard", "wireguard", thirdPartyFlag());
+        QJsonArray rows { manual };
+        int dropped = -1;
+        const QJsonArray kept = manual_import::rowsSurvivingV2(rows, &dropped);
+        check("manual import alone survives the cleanup", dropped == 0 && kept.size() == 1, true);
     }
 
     std::printf("\n%s (%d failure%s)\n", failures == 0 ? "PASS" : "not ok", failures,

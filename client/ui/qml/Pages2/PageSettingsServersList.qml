@@ -18,11 +18,7 @@ import "../Components"
 PageType {
     id: root
 
-    property bool subscriptionReloadStartedHere: false
-    // v2 peers reload runs in parallel with the legacy api-configs reload. Both
-    // parts must finish before the spinner stops and exactly ONE notification
-    // appears — otherwise the mascot flaps twice (one flight per loader) and two
-    // "reloaded" bubbles stack up.
+    // v2 only: a reload is the cards refresh of the subscriptions on screen.
     property bool peersReloadPending: false
     property int reloadPendingParts: 0
     property bool reloadAnyFailed: false
@@ -71,7 +67,6 @@ PageType {
         console.warn("[RELOAD] cancelled by the user")
         root.reloadPendingParts = 0
         root.peersReloadPending = false
-        root.subscriptionReloadStartedHere = false
         root.reloadInFlight = false
         root.reloadAnyFailed = false
         root.reloadServersLanded = false
@@ -80,7 +75,6 @@ PageType {
         // place: peersReloadPending and subscriptionReloadStartedHere are cleared
         // here, and both handlers return early when they are unset.
         reloadWatchdog.stop()
-        ApiConfigsController.cancelSubscriptionReload()
         PageController.busyOff()
     }
 
@@ -121,7 +115,7 @@ PageType {
     Connections {
         target: PeersImportController
 
-        function onCardsReady(count) {
+        function onCardsReady(subscriptionId, count) {
             if (!root.peersReloadPending) {
                 return
             }
@@ -132,7 +126,7 @@ PageType {
             root.finishReloadPart(true)
         }
 
-        function onCardsFailed(httpStatus, error) {
+        function onCardsFailed(httpStatus, error, subscriptionId) {
             if (!root.peersReloadPending) {
                 return
             }
@@ -146,18 +140,6 @@ PageType {
 
         function onCancelBusyRequested() {
             root.cancelReload()
-        }
-    }
-
-    Connections {
-        target: ApiConfigsController
-
-        function onReloadSubscriptionConfigsFinished(success) {
-            if (!root.subscriptionReloadStartedHere) {
-                return
-            }
-            root.subscriptionReloadStartedHere = false
-            root.finishReloadPart(success)
         }
     }
 
@@ -248,33 +230,27 @@ PageType {
                 const selected = servers.subscriptionFilter
                 const scoped = selected === "" || selected === servers.otherSubscriptionValue
                 const subIds = ServersModel.availableSubscriptions
-                const peersPart = scoped ? (subIds.length > 0 ? 1 : 0) : 1
+                if (scoped && subIds.length === 0) {
+                    PageController.showNotificationMessage(qsTr("No servers to reload"))
+                    return
+                }
                 root.pendingReloadLabel = scoped ? "" : servers.subscriptionLabel(selected)
                 root.reloadAnyFailed = false
                 root.reloadServersLanded = false
-                root.reloadPendingParts = 1 + peersPart
+                root.reloadPendingParts = 1
                 root.reloadInFlight = true
                 reloadWatchdog.restart()
                 // Cancellable: a reload started while the tunnel is down cannot
                 // finish, and the modal spinner had no way out.
                 PageController.busyOnCancellable()
-                root.subscriptionReloadStartedHere = true
-                ApiConfigsController.reloadSubscriptionConfigs(false, scoped ? "" : selected)
-                // v2: the pools that live in the shard (ru/us/kz) come from
-                // /v1/locations, not from the legacy api-configs endpoint.
+                root.peersReloadPending = true
+                // v2 only: the cards of the subscription(s) ARE the server list
+                // (/v1/locations); there is no legacy per-protocol reload any more.
                 if (!scoped) {
-                    root.peersReloadPending = true
                     PeersImportController.refreshCards(selected, true)
                 } else {
-                    // "All" re-reads every subscription that has pool rows. The
-                    // legacy reload above only speaks for the v1 subscription;
-                    // without this the pools of a second (or v2-only) install
-                    // were never re-read and kept the row an older build wrote
-                    // — one protocol, no variant list to switch with.
-                    const ids = ServersModel.availableSubscriptions
-                    root.peersReloadPending = ids.length > 0
-                    for (let i = 0; i < ids.length; ++i) {
-                        PeersImportController.refreshCards(ids[i], true)
+                    for (let i = 0; i < subIds.length; ++i) {
+                        PeersImportController.refreshCards(subIds[i], true)
                     }
                 }
             }

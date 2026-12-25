@@ -38,8 +38,6 @@ PageType {
     }
 
     property var processedServer
-    property bool isSharedConnection: false
-    property bool canShareServer: false
 
     // getCurrentServerClientIp() / getCurrentServerMtu() read the per-server config,
     // which gateway servers install lazily on (re)connect. Bump this so those rows
@@ -228,21 +226,8 @@ PageType {
             HealthCheckController.startProbe(false)
         }
 
-        // shared connections (frkn://conn) have no subscription account behind
-        // them — asking the API for account info errors out, so skip both the
-        // refresh and the status row for them
-        var apiConfig = ServersModel.getProcessedServerData("apiConfig")
-        if (apiConfig && apiConfig.connection_uuid && apiConfig.node_id && apiConfig.shared !== true) {
-            root.canShareServer = true
-        }
-        if (apiConfig && apiConfig.shared === true) {
-            root.isSharedConnection = true
-            labelsModel = []
-            return
-        }
-        // the card opens with cached data for instant display, but the local copy
-        // has no subscription_end_date — refresh from the server so the status
-        // row shows "Active · until <date>" (pattern copied from the devices page)
+        // the card opens with cached data for instant display; the account-info
+        // model is filled locally from the row (there is no v1 account_info call)
         PageController.busyOn()
         ApiSettingsController.getAccountInfo(true)
         PageController.busyOff()
@@ -1136,25 +1121,6 @@ PageType {
 
             LabelWithButtonType {
                 Layout.fillWidth: true
-
-                visible: root.canShareServer
-
-                text: qsTr("Share connection")
-
-                descriptionText: qsTr("A link for this server only, not the whole subscription")
-                rightImageSource: "qrc:/images/controls/chevron-right.svg"
-
-                clickedFunction: function() {
-                    PageController.goToPage(PageEnum.PageSettingsShare)
-                }
-            }
-
-            DividerType {
-                visible: root.canShareServer
-            }
-
-            LabelWithButtonType {
-                Layout.fillWidth: true
                 Layout.topMargin: footer.isVisibleForAmneziaFree ? 0 : 32
 
                 text: qsTr("Support")
@@ -1320,21 +1286,13 @@ PageType {
                             // server by the time the user hits «обновить» twice.
                             var serverIndex = root.openedRow >= 0
                                     ? root.openedRow : ServersModel.processedIndex
-                            var cardId = ServersModel.peerCardId(serverIndex)
-                            if (cardId !== "") {
-                                // Peers/shard card: there is no v1 config behind it,
-                                // and the v1 answer has no inbounds for a shard
-                                // subscription. Drop the cached tunnel and re-read
-                                // the card from POST /v1/locations instead; the
-                                // result notification arrives via PeersImportController.
-                                PageController.busyOn()
-                                root.peerReloadPending = true
-                                PeersImportController.reloadCard(serverIndex)
-                                return
-                            }
+                            // v2 card: drop the cached tunnel and re-read the card
+                            // from POST /v1/locations; the result notification
+                            // arrives via PeersImportController. There is no v1
+                            // config behind a card to re-fetch.
                             PageController.busyOn()
-                            ApiConfigsController.updateServiceFromGateway(serverIndex, "", "", true)
-                            PageController.busyOff()
+                            root.peerReloadPending = true
+                            PeersImportController.reloadCard(serverIndex)
                         }
                     }
                     var noButtonFunction = function() {

@@ -305,7 +305,6 @@ private:
     int resolveAutoCandidateRow(const AutoCandidate &candidate) const;
 
     QList<AutoCandidate> buildAutoCandidates() const;
-    void installMissingConfigs();
     int tierForRow(int row) const;
     bool isVlessCdnRow(int row) const;
     // index into the ordered candidate list; 0 when nothing is probe-confirmed
@@ -396,8 +395,6 @@ private:
     bool m_connectWatchdogFired = false;
     bool m_prepareBypass = false; // готовимся по кэшу, без запросов к api
     // последний connect-event: не спамим при реконнектах одного и того же адреса
-    qint64 m_lastConnectEventMs = 0;
-    QString m_lastConnectEventKey;
     bool m_isConnected = false;
     bool m_isConnectionInProgress = false;
     QString m_connectionStateText = tr("Connect");

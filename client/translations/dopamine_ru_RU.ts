@@ -76,40 +76,29 @@
 <context>
     <name>ApiConfigsController</name>
     <message>
-        <location filename="../ui/controllers/api/apiConfigsController.cpp" line="+1118"/>
+        <location filename="../ui/controllers/api/apiConfigsController.cpp" line="+916"/>
         <source>Join me on FRKN — we both get 5 GB of Super Duper: %1</source>
         <translation>Присоединяйся к FRKN — мы оба получим 5 ГБ Super Duper: %1</translation>
     </message>
     <message>
-        <location line="+201"/>
-        <location line="+236"/>
-        <location line="+25"/>
-        <location line="+430"/>
-        <location line="+102"/>
         <source>%1 installed successfully.</source>
-        <translation>%1 установлено успешно.</translation>
+        <translation type="vanished">%1 установлено успешно.</translation>
     </message>
     <message>
-        <location line="-669"/>
         <source>Subscription restored successfully.</source>
-        <translation>Подписка успешно восстановлена.</translation>
+        <translation type="vanished">Подписка успешно восстановлена.</translation>
     </message>
     <message>
-        <location line="+365"/>
-        <location line="+11"/>
         <source>API config reloaded</source>
-        <translation>Конфигурация API перезагружена</translation>
+        <translation type="vanished">Конфигурация API перезагружена</translation>
     </message>
     <message>
-        <location line="-9"/>
-        <location line="+11"/>
         <source>Successfully changed the country of connection to %1</source>
-        <translation>Страна подключения изменена на %1</translation>
+        <translation type="vanished">Страна подключения изменена на %1</translation>
     </message>
     <message>
-        <location line="+264"/>
         <source>Shared connection</source>
-        <translation>Общее подключение</translation>
+        <translation type="vanished">Общее подключение</translation>
     </message>
 </context>
 <context>
@@ -190,19 +179,19 @@
         <location line="+36"/>
         <location line="+32"/>
         <location line="+21"/>
-        <location line="+767"/>
+        <location line="+704"/>
         <source>Connecting...</source>
         <translation>Подключение...</translation>
     </message>
     <message>
-        <location line="-2344"/>
+        <location line="-2281"/>
         <location line="+1387"/>
-        <location line="+962"/>
+        <location line="+899"/>
         <source>Connected</source>
         <translation>Подключено</translation>
     </message>
     <message>
-        <location line="-2448"/>
+        <location line="-2385"/>
         <location line="+11"/>
         <source>Connected — no internet</source>
         <translation>Подключено — интернета нет</translation>
@@ -232,8 +221,8 @@
         <location line="-47"/>
         <location line="+121"/>
         <location line="+955"/>
-        <location line="+315"/>
-        <location line="+642"/>
+        <location line="+271"/>
+        <location line="+623"/>
         <location line="+9"/>
         <location line="+38"/>
         <location line="+21"/>
@@ -242,7 +231,7 @@
 сервер…</translation>
     </message>
     <message>
-        <location line="-2087"/>
+        <location line="-2024"/>
         <source>Subscription expired</source>
         <translation>Подписка истекла</translation>
     </message>
@@ -273,13 +262,13 @@
         <translation>Подключение…</translation>
     </message>
     <message>
-        <location line="+761"/>
+        <location line="+715"/>
         <source>Auto-select could not connect after %1 attempts. Something is wrong — turn off Auto-select and pick a server from the list.</source>
         <translation>Автовыбор не смог подключиться за %1 попыток. Что-то не так — выключите автовыбор и выберите сервер из списка вручную.</translation>
     </message>
     <message>
         <location line="+109"/>
-        <location line="+372"/>
+        <location line="+355"/>
         <source>Preparing...</source>
         <translation>Подготовка...</translation>
     </message>
@@ -305,15 +294,15 @@
         <translation>Переподключение...</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/connectionController.h" line="+403"/>
-        <location filename="../ui/controllers/connectionController.cpp" line="-2736"/>
+        <location filename="../ui/controllers/connectionController.h" line="+400"/>
+        <location filename="../ui/controllers/connectionController.cpp" line="-2673"/>
         <location line="+1564"/>
         <location line="+290"/>
-        <location line="+429"/>
+        <location line="+383"/>
         <location line="+57"/>
         <location line="+50"/>
         <location line="+10"/>
-        <location line="+159"/>
+        <location line="+142"/>
         <location line="+28"/>
         <location line="+62"/>
         <location line="+134"/>
@@ -334,7 +323,7 @@ for the best server...</source>
 лучшего сервера...</translation>
     </message>
     <message>
-        <location line="-2369"/>
+        <location line="-2306"/>
         <source>Too many devices on this subscription. Remove an old device in your account and try again</source>
         <translation>Слишком много устройств на этой подписке. Удалите старое устройство в личном кабинете и попробуйте снова</translation>
     </message>
@@ -428,25 +417,31 @@ for the best server...</source>
 <context>
     <name>CoreController</name>
     <message>
-        <location filename="../core/controllers/coreController.cpp" line="+222"/>
-        <location line="+43"/>
+        <location filename="../core/controllers/coreController.cpp" line="+216"/>
+        <location line="+18"/>
         <source>Could not load servers (%1)</source>
         <translation>Не удалось загрузить серверы (%1)</translation>
     </message>
     <message>
-        <location line="-44"/>
+        <location line="-19"/>
         <source>Part of the servers did not refresh (%1)</source>
         <translation>Часть серверов не обновилась (%1)</translation>
     </message>
     <message>
-        <location line="+21"/>
+        <location line="+79"/>
+        <location line="+17"/>
         <source>No servers for this subscription: the plan is not active, its traffic is used up, or no server is assigned to it yet.</source>
         <translation>Для этой подписки нет серверов: тариф не активен, трафик исчерпан или сервер ещё не назначен.</translation>
     </message>
     <message>
-        <location line="+307"/>
+        <location line="+158"/>
         <source>Could not check the subscription code: no server answered. Check your connection and try again.</source>
         <translation>Не удалось проверить код подписки: ни один сервер не ответил. Проверьте соединение и попробуйте ещё раз.</translation>
+    </message>
+    <message>
+        <location line="+42"/>
+        <source>Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard config</source>
+        <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
         <source>Subscription added: %n server(s)</source>
@@ -457,9 +452,8 @@ for the best server...</source>
         </translation>
     </message>
     <message>
-        <location line="-195"/>
         <source>Imported %1 configurations</source>
-        <translation>Импортировано конфигураций: %1</translation>
+        <translation type="vanished">Импортировано конфигураций: %1</translation>
     </message>
 </context>
 <context>
@@ -565,7 +559,7 @@ Can&apos;t be disabled for current server</source>
 <context>
     <name>ImportController</name>
     <message>
-        <location filename="../ui/controllers/importController.cpp" line="+874"/>
+        <location filename="../ui/controllers/importController.cpp" line="+855"/>
         <source>Scanned %1 of %2.</source>
         <translation>Отсканировано %1 из %2.</translation>
     </message>
@@ -583,20 +577,16 @@ Can&apos;t be disabled for current server</source>
         <translation>По указанному URL не найдено допустимых конфигураций</translation>
     </message>
     <message>
-        <location line="+25"/>
-        <location line="+8"/>
-        <location line="+33"/>
+        <location line="+32"/>
         <source>Failed to fetch configurations: %1</source>
         <translation>Не удалось загрузить конфигурации: %1</translation>
     </message>
     <message>
-        <location line="-40"/>
         <source>all mirrors are unreachable</source>
-        <translation>все зеркала недоступны</translation>
+        <translation type="vanished">все зеркала недоступны</translation>
     </message>
     <message>
-        <location line="+13"/>
-        <location line="+33"/>
+        <location line="+6"/>
         <source>Empty response from server</source>
         <translation>Пустой ответ от сервера</translation>
     </message>
@@ -2541,59 +2531,48 @@ The test measures from your device, with the VPN off - through a tunnel every nu
 <context>
     <name>PageSettingsApiDevices</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsApiDevices.qml" line="+45"/>
         <source>Active Devices</source>
-        <translation>Активные устройства</translation>
+        <translation type="vanished">Активные устройства</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Manage currently connected devices</source>
-        <translation>Управление подключёнными устройствами</translation>
+        <translation type="vanished">Управление подключёнными устройствами</translation>
     </message>
     <message>
-        <location line="+9"/>
         <source>You can find the identifier on the Support tab or, for older versions of the app, by tapping &apos;+&apos; and then the three dots at the top of the page.</source>
-        <translation>Идентификатор можно найти на вкладке Поддержка или, для старых версий приложения, нажав &apos;+&apos; и затем три точки вверху страницы.</translation>
+        <translation type="vanished">Идентификатор можно найти на вкладке Поддержка или, для старых версий приложения, нажав &apos;+&apos; и затем три точки вверху страницы.</translation>
     </message>
     <message>
-        <location line="+14"/>
         <source> (current device)</source>
-        <translation> (текущее устройство)</translation>
+        <translation type="vanished"> (текущее устройство)</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Support tag: </source>
-        <translation>Тег поддержки: </translation>
+        <translation type="vanished">Тег поддержки: </translation>
     </message>
     <message>
-        <location line="+0"/>
         <source>Last updated: </source>
-        <translation>Последнее обновление: </translation>
+        <translation type="vanished">Последнее обновление: </translation>
     </message>
     <message>
-        <location line="+5"/>
         <source>Cannot unlink device during active connection</source>
-        <translation>Невозможно отвязать устройство во время активного подключения</translation>
+        <translation type="vanished">Невозможно отвязать устройство во время активного подключения</translation>
     </message>
     <message>
-        <location line="+4"/>
         <source>Are you sure you want to unlink this device?</source>
-        <translation>Вы уверены, что хотите отвязать это устройство?</translation>
+        <translation type="vanished">Вы уверены, что хотите отвязать это устройство?</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>This will unlink the device from your subscription. You can reconnect it anytime by pressing&#xa0;&quot;Reload API config&quot; in subscription settings on device.</source>
-        <translation>Устройство будет отвязано от подписки. Вы можете подключить его снова, нажав&#xa0;&quot;Перезагрузить конфигурацию API&quot; в настройках подписки на устройстве.</translation>
+        <translation type="vanished">Устройство будет отвязано от подписки. Вы можете подключить его снова, нажав&#xa0;&quot;Перезагрузить конфигурацию API&quot; в настройках подписки на устройстве.</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Continue</source>
-        <translation>Продолжить</translation>
+        <translation type="vanished">Продолжить</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Cancel</source>
-        <translation>Отменить</translation>
+        <translation type="vanished">Отменить</translation>
     </message>
 </context>
 <context>
@@ -2682,90 +2661,74 @@ The test measures from your device, with the VPN off - through a tunnel every nu
 <context>
     <name>PageSettingsApiNativeConfigs</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsApiNativeConfigs.qml" line="+31"/>
         <source>Save Dopamine config</source>
-        <translation>Сохранить конфигурацию FRKN</translation>
+        <translation type="vanished">Сохранить конфигурацию FRKN</translation>
     </message>
     <message>
-        <location line="+32"/>
         <source>Configuration Files</source>
-        <translation>Файлы конфигурации</translation>
+        <translation type="vanished">Файлы конфигурации</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>For router setup or the Dopamine app</source>
-        <translation>Для настройки роутера или приложения Dopamine</translation>
+        <translation type="vanished">Для настройки роутера или приложения Dopamine</translation>
     </message>
     <message>
-        <location line="+12"/>
         <source>The configuration needs to be reissued</source>
-        <translation>Конфигурацию необходимо перевыпустить</translation>
+        <translation type="vanished">Конфигурацию необходимо перевыпустить</translation>
     </message>
     <message>
-        <location line="+62"/>
         <source> configuration file</source>
-        <translation> файл конфигурации</translation>
+        <translation type="vanished"> файл конфигурации</translation>
     </message>
     <message>
-        <location line="+14"/>
         <source>Generate a new configuration file</source>
-        <translation>Сгенерировать новый файл конфигурации</translation>
+        <translation type="vanished">Сгенерировать новый файл конфигурации</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>The previously created one will stop working</source>
-        <translation>Ранее созданный перестанет работать</translation>
+        <translation type="vanished">Ранее созданный перестанет работать</translation>
     </message>
     <message>
-        <location line="+18"/>
         <source>Revoke the current configuration file</source>
-        <translation>Отозвать текущий файл конфигурации</translation>
+        <translation type="vanished">Отозвать текущий файл конфигурации</translation>
     </message>
     <message>
-        <location line="+33"/>
         <source>Config file saved</source>
-        <translation>Файл конфигурации сохранён</translation>
+        <translation type="vanished">Файл конфигурации сохранён</translation>
     </message>
     <message>
-        <location line="+14"/>
         <source>The config has been revoked</source>
-        <translation>Конфигурация отозвана</translation>
+        <translation type="vanished">Конфигурация отозвана</translation>
     </message>
     <message>
-        <location line="+7"/>
         <source>Generate a new %1 configuration file?</source>
-        <translation>Сгенерировать новый файл конфигурации %1?</translation>
+        <translation type="vanished">Сгенерировать новый файл конфигурации %1?</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>Revoke the current %1 configuration file?</source>
-        <translation>Отозвать текущий файл конфигурации %1?</translation>
+        <translation type="vanished">Отозвать текущий файл конфигурации %1?</translation>
     </message>
     <message>
-        <location line="+3"/>
         <source>Your previous configuration file will no longer work, and it will not be possible to connect using it</source>
-        <translation>Ваш предыдущий файл конфигурации перестанет работать, и подключиться с его помощью будет невозможно</translation>
+        <translation type="vanished">Ваш предыдущий файл конфигурации перестанет работать, и подключиться с его помощью будет невозможно</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Download</source>
-        <translation>Скачать</translation>
+        <translation type="vanished">Скачать</translation>
     </message>
     <message>
-        <location line="+0"/>
         <source>Continue</source>
-        <translation>Продолжить</translation>
+        <translation type="vanished">Продолжить</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Cancel</source>
-        <translation>Отменить</translation>
+        <translation type="vanished">Отменить</translation>
     </message>
 </context>
 <context>
     <name>PageSettingsApiServerInfo</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="+161"/>
+        <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="+159"/>
         <source>Servers reloaded</source>
         <translation>Серверы перезагружены</translation>
     </message>
@@ -2787,7 +2750,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="obsolete">Рабочий период</translation>
     </message>
     <message>
-        <location line="+880"/>
+        <location line="+867"/>
         <source>Speed</source>
         <translation>Скорость</translation>
     </message>
@@ -2798,12 +2761,12 @@ The test measures from your device, with the VPN off - through a tunnel every nu
     </message>
     <message>
         <location line="+16"/>
-        <location line="+195"/>
+        <location line="+176"/>
         <source>Copied</source>
         <translation>Скопировано</translation>
     </message>
     <message>
-        <location line="-1232"/>
+        <location line="-1198"/>
         <source>Subscription Status</source>
         <translation>Статус подписки</translation>
     </message>
@@ -2824,7 +2787,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="vanished">Невозможно сменить протокол во время активного подключения</translation>
     </message>
     <message>
-        <location line="+424"/>
+        <location line="+409"/>
         <source>Configurations have been updated for some countries. Download and install the updated configuration files</source>
         <translation>Конфигурации обновлены для некоторых стран. Скачайте и установите обновлённые файлы конфигурации</translation>
     </message>
@@ -2882,7 +2845,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="vanished">Управление подключёнными устройствами</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+13"/>
         <source>Support</source>
         <translation>Поддержка</translation>
     </message>
@@ -2986,7 +2949,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="vanished">Невозможно удалить сервер во время активного соединения</translation>
     </message>
     <message>
-        <location line="-669"/>
+        <location line="-650"/>
         <source>Technical information</source>
         <translation>Техническая информация</translation>
     </message>
@@ -3282,17 +3245,15 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Ссылка подключения</translation>
     </message>
     <message>
-        <location line="+47"/>
         <source>Share connection</source>
-        <translation>Поделиться подключением</translation>
+        <translation type="vanished">Поделиться подключением</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>A link for this server only, not the whole subscription</source>
-        <translation>Ссылка только на этот сервер, не на всю подписку</translation>
+        <translation type="vanished">Ссылка только на этот сервер, не на всю подписку</translation>
     </message>
     <message>
-        <location line="-668"/>
+        <location line="-619"/>
         <source>DNS (overridden)</source>
         <translation>DNS (переопределён)</translation>
     </message>
@@ -3306,45 +3267,36 @@ The test measures from your device, with the VPN off - through a tunnel every nu
 <context>
     <name>PageSettingsApiSubscriptionKey</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsApiSubscriptionKey.qml" line="+86"/>
         <source>Copy key</source>
-        <translation>Скопировать ключ</translation>
+        <translation type="vanished">Скопировать ключ</translation>
     </message>
     <message>
-        <location line="+5"/>
-        <location line="+17"/>
         <source>Copied</source>
-        <translation>Скопировано</translation>
+        <translation type="vanished">Скопировано</translation>
     </message>
     <message>
-        <location line="-5"/>
         <source>Copy short code: %1</source>
-        <translation>Копировать короткий код: %1</translation>
+        <translation type="vanished">Копировать короткий код: %1</translation>
     </message>
     <message>
-        <location line="+21"/>
         <source>Save key as a file</source>
-        <translation>Сохранить ключ в файл</translation>
+        <translation type="vanished">Сохранить ключ в файл</translation>
     </message>
     <message>
-        <location line="+7"/>
         <source>Save Dopamine config</source>
-        <translation>Сохранить конфигурацию FRKN</translation>
+        <translation type="vanished">Сохранить конфигурацию FRKN</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Config files (*.vpn)</source>
-        <translation>Файлы конфигурации (*.vpn)</translation>
+        <translation type="vanished">Файлы конфигурации (*.vpn)</translation>
     </message>
     <message>
-        <location line="+25"/>
         <source>Show key text</source>
-        <translation>Показать текст ключа</translation>
+        <translation type="vanished">Показать текст ключа</translation>
     </message>
     <message>
-        <location line="+41"/>
         <source>To read the QR code in the Dopamine app, tap + in the main menu → &apos;QR code&apos;</source>
-        <translation>Для считывания QR-кода в приложении Dopamine нажмите + в главном меню → «QR-код»</translation>
+        <translation type="vanished">Для считывания QR-кода в приложении Dopamine нажмите + в главном меню → «QR-код»</translation>
     </message>
 </context>
 <context>
@@ -3510,7 +3462,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
 <context>
     <name>PageSettingsApplication</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="+74"/>
+        <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="+98"/>
         <source>Application</source>
         <translation>Приложение</translation>
     </message>
@@ -3598,7 +3550,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="vanished">Отключено</translation>
     </message>
     <message>
-        <location line="+99"/>
+        <location line="+108"/>
         <source>Reset settings and remove all data from the application</source>
         <translation>Сбросить настройки и удалить все данные из приложения</translation>
     </message>
@@ -3618,18 +3570,23 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Продолжить</translation>
     </message>
     <message>
-        <location line="-32"/>
-        <location line="+33"/>
+        <location line="-41"/>
+        <location line="+42"/>
         <source>Cancel</source>
         <translation>Отменить</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="-33"/>
+        <source>No servers to reload</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+37"/>
         <source>Cannot reset settings during active connection</source>
         <translation>Невозможно сбросить настройки во время активного соединения</translation>
     </message>
     <message>
-        <location line="-304"/>
+        <location line="-313"/>
         <source>Auto-update server list</source>
         <translation>Автообновление списка серверов</translation>
     </message>
@@ -3674,7 +3631,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Нельзя перезагрузить конфигурацию при активном подключении</translation>
     </message>
     <message>
-        <location line="-328"/>
+        <location line="-341"/>
         <source>Servers reloaded</source>
         <translation>Серверы перезагружены</translation>
     </message>
@@ -3684,7 +3641,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Не удалось перезагрузить серверы</translation>
     </message>
     <message>
-        <location line="+95"/>
+        <location line="+108"/>
         <source>Experimental features</source>
         <translation>Экспериментальные функции</translation>
     </message>
@@ -4748,93 +4705,81 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="vanished">Серверы перезагружены</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServersList.qml" line="+111"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServersList.qml" line="+105"/>
         <source>Failed to reload servers</source>
         <translation>Не удалось перезагрузить серверы</translation>
+    </message>
+    <message>
+        <location line="+129"/>
+        <source>No servers to reload</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>PageSettingsShare</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsShare.qml" line="+113"/>
         <source>Share connection</source>
-        <translation>Поделиться подключением</translation>
+        <translation type="vanished">Поделиться подключением</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Only %1. The rest of the subscription stays on your account.</source>
-        <translation>Только %1. Остальная подписка остаётся у вас.</translation>
+        <translation type="vanished">Только %1. Остальная подписка остаётся у вас.</translation>
     </message>
     <message>
-        <location line="+11"/>
         <source>Friend&apos;s name</source>
-        <translation>Имя друга</translation>
+        <translation type="vanished">Имя друга</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>For example, Mom&apos;s phone</source>
-        <translation>Например, мамин телефон</translation>
+        <translation type="vanished">Например, мамин телефон</translation>
     </message>
     <message>
-        <location line="+9"/>
         <source>Create link</source>
-        <translation>Создать ссылку</translation>
+        <translation type="vanished">Создать ссылку</translation>
     </message>
     <message>
-        <location line="+22"/>
         <source>Your link is ready</source>
-        <translation>Ваша ссылка готова</translation>
+        <translation type="vanished">Ваша ссылка готова</translation>
     </message>
     <message>
-        <location line="+6"/>
-        <location line="+72"/>
         <source>Copied</source>
-        <translation>Скопировано</translation>
+        <translation type="vanished">Скопировано</translation>
     </message>
     <message>
-        <location line="-60"/>
         <source>Active links</source>
-        <translation>Активные ссылки</translation>
+        <translation type="vanished">Активные ссылки</translation>
     </message>
     <message>
-        <location line="+12"/>
         <source>You haven&apos;t shared this connection yet</source>
-        <translation>Вы ещё не делились этим подключением</translation>
+        <translation type="vanished">Вы ещё не делились этим подключением</translation>
     </message>
     <message>
-        <location line="+24"/>
         <source>Shared link</source>
-        <translation>Общая ссылка</translation>
+        <translation type="vanished">Общая ссылка</translation>
     </message>
     <message>
-        <location line="-132"/>
         <source>Link revoked</source>
-        <translation>Ссылка отозвана</translation>
+        <translation type="vanished">Ссылка отозвана</translation>
     </message>
     <message>
-        <location line="+170"/>
         <source>Revoke this link?</source>
-        <translation>Отозвать эту ссылку?</translation>
+        <translation type="vanished">Отозвать эту ссылку?</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>The person you shared this connection with will immediately lose access to it</source>
-        <translation>Человек, с которым вы поделились этим подключением, сразу потеряет к нему доступ</translation>
+        <translation type="vanished">Человек, с которым вы поделились этим подключением, сразу потеряет к нему доступ</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Continue</source>
-        <translation>Продолжить</translation>
+        <translation type="vanished">Продолжить</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Cancel</source>
-        <translation>Отменить</translation>
+        <translation type="vanished">Отменить</translation>
     </message>
     <message>
-        <location line="-110"/>
         <source>Enter a name for this link</source>
-        <translation>Введите имя для этой ссылки</translation>
+        <translation type="vanished">Введите имя для этой ссылки</translation>
     </message>
 </context>
 <context>
@@ -5263,138 +5208,114 @@ Can&apos;t be disabled for current server</source>
 <context>
     <name>PageSetupWizardApiServiceInfo</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiServiceInfo.qml" line="+215"/>
         <source>1 month</source>
-        <translation>1 месяц</translation>
+        <translation type="vanished">1 месяц</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>3 months</source>
-        <translation>3 месяца</translation>
+        <translation type="vanished">3 месяца</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>6 months</source>
-        <translation>6 месяцев</translation>
+        <translation type="vanished">6 месяцев</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>12 months</source>
-        <translation>12 месяцев</translation>
+        <translation type="vanished">12 месяцев</translation>
     </message>
     <message>
-        <location line="-97"/>
         <source>All countries</source>
-        <translation>Все страны</translation>
+        <translation type="vanished">Все страны</translation>
     </message>
     <message>
-        <location line="+133"/>
         <source>Charged to your Apple ID at confirmation. Renews automatically unless auto-renew is turned off at least 24 hours before period end. Manage in Apple ID settings.</source>
-        <translation>Оплата через Apple ID при подтверждении. Автоматически продлевается, если автопродление не отключено минимум за 24 часа до окончания периода. Управление в настройках Apple ID.</translation>
+        <translation type="vanished">Оплата через Apple ID при подтверждении. Автоматически продлевается, если автопродление не отключено минимум за 24 часа до окончания периода. Управление в настройках Apple ID.</translation>
     </message>
     <message>
-        <location line="+12"/>
         <source>Subscribe Now</source>
-        <translation>Подписаться</translation>
+        <translation type="vanished">Подписаться</translation>
     </message>
     <message>
-        <location line="+33"/>
         <source>By continuing, you agree to the &lt;a href=&quot;%1&quot; style=&quot;color: #FBB26A;&quot;&gt;Terms of Use&lt;/a&gt; and &lt;a href=&quot;%2&quot; style=&quot;color: #FBB26A;&quot;&gt;Privacy Policy&lt;/a&gt;</source>
-        <translation>Продолжая, вы соглашаетесь с &lt;a href=&quot;%1&quot; style=&quot;color: #FBB26A;&quot;&gt;Условиями использования&lt;/a&gt; и &lt;a href=&quot;%2&quot; style=&quot;color: #FBB26A;&quot;&gt;Политикой конфиденциальности&lt;/a&gt;</translation>
+        <translation type="vanished">Продолжая, вы соглашаетесь с &lt;a href=&quot;%1&quot; style=&quot;color: #FBB26A;&quot;&gt;Условиями использования&lt;/a&gt; и &lt;a href=&quot;%2&quot; style=&quot;color: #FBB26A;&quot;&gt;Политикой конфиденциальности&lt;/a&gt;</translation>
     </message>
     <message>
-        <location line="+28"/>
         <source>For the region</source>
-        <translation>Для региона</translation>
+        <translation type="vanished">Для региона</translation>
     </message>
     <message>
-        <location line="+9"/>
         <source>Price</source>
-        <translation>Цена</translation>
+        <translation type="vanished">Цена</translation>
     </message>
     <message>
-        <location line="+17"/>
         <source>Work period</source>
-        <translation>Рабочий период</translation>
+        <translation type="vanished">Рабочий период</translation>
     </message>
     <message>
-        <location line="+9"/>
         <source>Speed</source>
-        <translation>Скорость</translation>
+        <translation type="vanished">Скорость</translation>
     </message>
     <message>
-        <location line="+9"/>
         <source>Features</source>
-        <translation>Особенности</translation>
+        <translation type="vanished">Особенности</translation>
     </message>
     <message>
-        <location line="-105"/>
         <source>Connect</source>
-        <translation>Подключиться</translation>
+        <translation type="vanished">Подключиться</translation>
     </message>
 </context>
 <context>
     <name>PageSetupWizardApiServicesList</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiServicesList.qml" line="+56"/>
         <source>VPN by FRKN</source>
-        <translation>VPN от FRKN</translation>
+        <translation type="vanished">VPN от FRKN</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Choose a VPN service that suits your needs.</source>
-        <translation>Выберите VPN сервис для ваших задач.</translation>
+        <translation type="vanished">Выберите VPN сервис для ваших задач.</translation>
     </message>
     <message>
-        <location line="+7"/>
         <source>I have a subscription ID</source>
-        <translation>У меня есть ID подписки</translation>
+        <translation type="vanished">У меня есть ID подписки</translation>
     </message>
     <message>
-        <location line="+8"/>
         <source>Subscription ID</source>
-        <translation>ID подписки</translation>
+        <translation type="vanished">ID подписки</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Enter UUID</source>
-        <translation>Введите UUID</translation>
+        <translation type="vanished">Введите UUID</translation>
     </message>
     <message>
-        <location line="+24"/>
         <source>Continue</source>
-        <translation>Продолжить</translation>
+        <translation type="vanished">Продолжить</translation>
     </message>
     <message>
-        <location line="+25"/>
         <source>No subscription selected</source>
-        <translation>Подписка не выбрана</translation>
+        <translation type="vanished">Подписка не выбрана</translation>
     </message>
     <message>
-        <location line="+0"/>
         <source>Subscription: %1</source>
-        <translation>Подписка: %1</translation>
+        <translation type="vanished">Подписка: %1</translation>
     </message>
     <message>
-        <location line="+33"/>
         <source>Free</source>
-        <translation>Бесплатно</translation>
+        <translation type="vanished">Бесплатно</translation>
     </message>
     <message>
-        <location line="+29"/>
         <source>Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard config</source>
-        <translation>Не распознано — вставьте ключ активации, ссылку frkn://, UUID подписки, конфигурацию vless:// или конфиг WireGuard</translation>
+        <translation type="vanished">Не распознано — вставьте ключ активации, ссылку frkn://, UUID подписки, конфигурацию vless:// или конфиг WireGuard</translation>
     </message>
 </context>
 <context>
     <name>PageSetupWizardConfigSource</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="+449"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="+430"/>
         <source>File with connection settings</source>
         <translation>Файл с настройками подключения</translation>
     </message>
     <message>
-        <location line="-303"/>
+        <location line="-284"/>
         <source>Connection</source>
         <translation>Соединение</translation>
     </message>
@@ -5404,7 +5325,7 @@ Can&apos;t be disabled for current server</source>
         <translation>Вставить</translation>
     </message>
     <message>
-        <location line="+277"/>
+        <location line="+244"/>
         <source>Subscription loaded</source>
         <translation>Подписка загружена</translation>
     </message>
@@ -5438,7 +5359,7 @@ Can&apos;t be disabled for current server</source>
         <translation>Отменить</translation>
     </message>
     <message>
-        <location line="-656"/>
+        <location line="-623"/>
         <source>All configurations have already been added</source>
         <translation>Все конфигурации уже были добавлены</translation>
     </message>
@@ -5522,14 +5443,12 @@ Can&apos;t be disabled for current server</source>
         <translation>Сайт FRKN</translation>
     </message>
     <message>
-        <location line="+22"/>
         <source>VPN by FRKN</source>
-        <translation>VPN от FRKN</translation>
+        <translation type="vanished">VPN от FRKN</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Connect to classic paid and free VPN services from FRKN</source>
-        <translation>Подключение к классическим платным и бесплатным VPN-сервисам от FRKN</translation>
+        <translation type="vanished">Подключение к классическим платным и бесплатным VPN-сервисам от FRKN</translation>
     </message>
     <message>
         <source>Self-hosted VPN</source>
@@ -5540,7 +5459,7 @@ Can&apos;t be disabled for current server</source>
         <translation type="vanished">Настройка VPN на вашем собственном сервере</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+20"/>
         <source>Restore from backup</source>
         <translation>Восстановить из резервной копии</translation>
     </message>
@@ -5549,12 +5468,11 @@ Can&apos;t be disabled for current server</source>
         <location line="+18"/>
         <location line="+19"/>
         <location line="+15"/>
-        <location line="+14"/>
         <source></source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-62"/>
+        <location line="-48"/>
         <source>Open backup file</source>
         <translation>Открыть резервную копию</translation>
     </message>
@@ -5574,12 +5492,11 @@ Can&apos;t be disabled for current server</source>
         <translation>QR-код</translation>
     </message>
     <message>
-        <location line="+15"/>
         <source>Restore purchases</source>
-        <translation>Восстановить покупки</translation>
+        <translation type="vanished">Восстановить покупки</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+15"/>
         <source>I have nothing</source>
         <translation>У меня ничего нет</translation>
     </message>
@@ -5622,7 +5539,7 @@ Can&apos;t be disabled for current server</source>
         <translation>Введите Email</translation>
     </message>
     <message>
-        <location line="-593"/>
+        <location line="-560"/>
         <source>Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard config</source>
         <translation>Не удалось распознать ввод — вставьте ключ активации, frkn:// ссылку, UUID подписки, vless:// конфигурацию или конфиг WireGuard</translation>
     </message>
@@ -7447,7 +7364,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation>AmneziaWG Legacy — устаревшая версия протокола AmneziaWG. Для обновления установите AmneziaWG и пересоздайте пользователей.</translation>
     </message>
     <message>
-        <location filename="../core/controllers/coreController.cpp" line="-297"/>
+        <location filename="../core/controllers/coreController.cpp" line="-454"/>
         <source>All configurations have already been added</source>
         <translation>Все конфигурации уже были добавлены</translation>
     </message>

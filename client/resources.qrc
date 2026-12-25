@@ -165,8 +165,6 @@
         <file>ui/qml/Pages2/PageSettingsSplitTunnelingOverview.qml</file>
         <file>ui/qml/Pages2/PageSettingsSplitTunnelingInfo.qml</file>
         <file>ui/qml/Pages2/PageSettingsRuAppsHelp.qml</file>
-        <file>ui/qml/Pages2/PageSetupWizardApiServiceInfo.qml</file>
-        <file>ui/qml/Pages2/PageSetupWizardApiServicesList.qml</file>
         <file>ui/qml/Pages2/PageSetupWizardConfigSource.qml</file>
         <file>ui/qml/Pages2/PageSetupWizardQrReader.qml</file>
         <file>ui/qml/Pages2/PageSetupWizardStart.qml</file>
@@ -176,16 +174,12 @@
         <file>ui/qml/Controls2/ListViewType.qml</file>
         <file>ui/qml/Pages2/PageSettingsApiSupport.qml</file>
         <file>ui/qml/Pages2/PageSettingsApiInstructions.qml</file>
-        <file>ui/qml/Pages2/PageSettingsApiNativeConfigs.qml</file>
-        <file>ui/qml/Pages2/PageSettingsApiDevices.qml</file>
-        <file>ui/qml/Pages2/PageSettingsShare.qml</file>
         <file>ui/qml/Pages2/PageSettingsSubscriptions.qml</file>
         <file>ui/qml/Pages2/PageSettingsLocalSubnets.qml</file>
         <file>ui/qml/Pages2/PageServerTest.qml</file>
         <file>ui/qml/Pages2/PageServerTestInfo.qml</file>
         <file>images/controls/monitor.svg</file>
         <file>ui/qml/Components/AwgTextField.qml</file>
-        <file>ui/qml/Pages2/PageSettingsApiSubscriptionKey.qml</file>
         <file>ui/qml/Components/SmartScroll.qml</file>
     </qresource>
     <qresource prefix="/countriesFlags">

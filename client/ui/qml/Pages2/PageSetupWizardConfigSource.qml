@@ -403,27 +403,8 @@ PageType {
     property list<QtObject> variants: [
         fileOpen,
         qrScan,
-        amneziaVpn,
-        restorePurchases,
         siteLink
     ]
-
-    QtObject {
-        id: amneziaVpn
-
-        property string title: qsTr("VPN by FRKN")
-        property string description: qsTr("Connect to classic paid and free VPN services from FRKN")
-        property string imageSource: "qrc:/images/controls/app.svg"
-        property bool isVisible: true
-        property var handler: function() {
-            PageController.busyOn()
-            var result = ApiConfigsController.fillAvailableServices()
-            PageController.busyOff()
-            if (result) {
-                PageController.goToPage(PageEnum.PageSetupWizardApiServicesList)
-            }
-        }
-    }
 
     QtObject {
         id: backupRestore
@@ -474,20 +455,6 @@ PageType {
             if (Qt.platform.os === "ios") {
                 PageController.goToPage(PageEnum.PageSetupWizardQrReader)
             }
-        }
-    }
-
-    QtObject {
-        id: restorePurchases
-
-        property string title: qsTr("Restore purchases")
-        property string description: qsTr("")
-        property string imageSource: "qrc:/images/controls/refresh-cw.svg"
-        property bool isVisible: Qt.platform.os === "ios" || IsMacOsNeBuild
-        property var handler: function() {
-            PageController.busyOn()
-            ApiConfigsController.restoreSerivceFromAppStore()
-            PageController.busyOff()
         }
     }
 

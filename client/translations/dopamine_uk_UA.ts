@@ -76,40 +76,29 @@
 <context>
     <name>ApiConfigsController</name>
     <message>
-        <location filename="../ui/controllers/api/apiConfigsController.cpp" line="+1118"/>
+        <location filename="../ui/controllers/api/apiConfigsController.cpp" line="+916"/>
         <source>Join me on FRKN — we both get 5 GB of Super Duper: %1</source>
         <translation>Приєднуйся до FRKN — ми обидва отримаємо 5 ГБ Super Duper: %1</translation>
     </message>
     <message>
-        <location line="+201"/>
-        <location line="+236"/>
-        <location line="+25"/>
-        <location line="+430"/>
-        <location line="+102"/>
         <source>%1 installed successfully.</source>
-        <translation>%1 успішно встановлено.</translation>
+        <translation type="vanished">%1 успішно встановлено.</translation>
     </message>
     <message>
-        <location line="-669"/>
         <source>Subscription restored successfully.</source>
-        <translation>Підписку успішно відновлено.</translation>
+        <translation type="vanished">Підписку успішно відновлено.</translation>
     </message>
     <message>
-        <location line="+365"/>
-        <location line="+11"/>
         <source>API config reloaded</source>
-        <translation>Конфігурацію API перезавантажено</translation>
+        <translation type="vanished">Конфігурацію API перезавантажено</translation>
     </message>
     <message>
-        <location line="-9"/>
-        <location line="+11"/>
         <source>Successfully changed the country of connection to %1</source>
-        <translation>Країну підключення змінено на %1</translation>
+        <translation type="vanished">Країну підключення змінено на %1</translation>
     </message>
     <message>
-        <location line="+264"/>
         <source>Shared connection</source>
-        <translation>Спільне підключення</translation>
+        <translation type="vanished">Спільне підключення</translation>
     </message>
 </context>
 <context>
@@ -190,19 +179,19 @@
         <location line="+36"/>
         <location line="+32"/>
         <location line="+21"/>
-        <location line="+767"/>
+        <location line="+704"/>
         <source>Connecting...</source>
         <translation>Підключення...</translation>
     </message>
     <message>
-        <location line="-2344"/>
+        <location line="-2281"/>
         <location line="+1387"/>
-        <location line="+962"/>
+        <location line="+899"/>
         <source>Connected</source>
         <translation>Підключено</translation>
     </message>
     <message>
-        <location line="-2448"/>
+        <location line="-2385"/>
         <location line="+11"/>
         <source>Connected — no internet</source>
         <translation>Підключено — інтернету немає</translation>
@@ -232,8 +221,8 @@
         <location line="-47"/>
         <location line="+121"/>
         <location line="+955"/>
-        <location line="+315"/>
-        <location line="+642"/>
+        <location line="+271"/>
+        <location line="+623"/>
         <location line="+9"/>
         <location line="+38"/>
         <location line="+21"/>
@@ -242,7 +231,7 @@
 сервер…</translation>
     </message>
     <message>
-        <location line="-2087"/>
+        <location line="-2024"/>
         <source>Subscription expired</source>
         <translation>Підписка закінчилася</translation>
     </message>
@@ -273,13 +262,13 @@
         <translation>Підключення…</translation>
     </message>
     <message>
-        <location line="+761"/>
+        <location line="+715"/>
         <source>Auto-select could not connect after %1 attempts. Something is wrong — turn off Auto-select and pick a server from the list.</source>
         <translation>Автовибір не зміг підключитися за %1 спроб. Щось не так — вимкніть автовибір і виберіть сервер зі списку вручну.</translation>
     </message>
     <message>
         <location line="+109"/>
-        <location line="+372"/>
+        <location line="+355"/>
         <source>Preparing...</source>
         <translation>Підготовка...</translation>
     </message>
@@ -301,15 +290,15 @@
         <translation>Перепідключення...</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/connectionController.h" line="+403"/>
-        <location filename="../ui/controllers/connectionController.cpp" line="-2736"/>
+        <location filename="../ui/controllers/connectionController.h" line="+400"/>
+        <location filename="../ui/controllers/connectionController.cpp" line="-2673"/>
         <location line="+1564"/>
         <location line="+290"/>
-        <location line="+429"/>
+        <location line="+383"/>
         <location line="+57"/>
         <location line="+50"/>
         <location line="+10"/>
-        <location line="+159"/>
+        <location line="+142"/>
         <location line="+28"/>
         <location line="+62"/>
         <location line="+134"/>
@@ -330,7 +319,7 @@ for the best server...</source>
 найкращого сервера...</translation>
     </message>
     <message>
-        <location line="-2369"/>
+        <location line="-2306"/>
         <source>Too many devices on this subscription. Remove an old device in your account and try again</source>
         <translation>Забагато пристроїв на цій підписці. Видаліть старий пристрій в особистому кабінеті та спробуйте знову</translation>
     </message>
@@ -424,24 +413,30 @@ for the best server...</source>
 <context>
     <name>CoreController</name>
     <message>
-        <location filename="../core/controllers/coreController.cpp" line="+222"/>
-        <location line="+43"/>
+        <location filename="../core/controllers/coreController.cpp" line="+216"/>
+        <location line="+18"/>
         <source>Could not load servers (%1)</source>
         <translation>Не вдалося завантажити сервери (%1)</translation>
     </message>
     <message>
-        <location line="-44"/>
+        <location line="-19"/>
         <source>Part of the servers did not refresh (%1)</source>
         <translation>Частина серверів не оновилася (%1)</translation>
     </message>
     <message>
-        <location line="+21"/>
+        <location line="+79"/>
+        <location line="+17"/>
         <source>No servers for this subscription: the plan is not active, its traffic is used up, or no server is assigned to it yet.</source>
         <translation>Для цієї підписки немає серверів: тариф неактивний, трафік вичерпано або сервер ще не призначено.</translation>
     </message>
     <message>
-        <location line="+307"/>
+        <location line="+158"/>
         <source>Could not check the subscription code: no server answered. Check your connection and try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+42"/>
+        <source>Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard config</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
@@ -453,9 +448,8 @@ for the best server...</source>
         </translation>
     </message>
     <message>
-        <location line="-195"/>
         <source>Imported %1 configurations</source>
-        <translation>Імпортовано конфігурацій: %1</translation>
+        <translation type="vanished">Імпортовано конфігурацій: %1</translation>
     </message>
 </context>
 <context>
@@ -555,7 +549,7 @@ Can&apos;t be disabled for current server</source>
 <context>
     <name>ImportController</name>
     <message>
-        <location filename="../ui/controllers/importController.cpp" line="+874"/>
+        <location filename="../ui/controllers/importController.cpp" line="+855"/>
         <source>Scanned %1 of %2.</source>
         <translation>Відскановано %1 з %2.</translation>
     </message>
@@ -573,20 +567,12 @@ Can&apos;t be disabled for current server</source>
         <translation>За вказаним URL не знайдено дійсних конфігурацій</translation>
     </message>
     <message>
-        <location line="+25"/>
-        <location line="+8"/>
-        <location line="+33"/>
+        <location line="+32"/>
         <source>Failed to fetch configurations: %1</source>
         <translation>Не вдалося отримати конфігурації: %1</translation>
     </message>
     <message>
-        <location line="-40"/>
-        <source>all mirrors are unreachable</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+13"/>
-        <location line="+33"/>
+        <location line="+6"/>
         <source>Empty response from server</source>
         <translation>Порожня відповідь від сервера</translation>
     </message>
@@ -2470,59 +2456,48 @@ The test measures from your device, with the VPN off - through a tunnel every nu
 <context>
     <name>PageSettingsApiDevices</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsApiDevices.qml" line="+45"/>
         <source>Active Devices</source>
-        <translation>Активні пристрої</translation>
+        <translation type="vanished">Активні пристрої</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Manage currently connected devices</source>
-        <translation>Керування підключеними пристроями</translation>
+        <translation type="vanished">Керування підключеними пристроями</translation>
     </message>
     <message>
-        <location line="+9"/>
         <source>You can find the identifier on the Support tab or, for older versions of the app, by tapping &apos;+&apos; and then the three dots at the top of the page.</source>
-        <translation>Ідентифікатор можна знайти на вкладці «Підтримка» або, у старіших версіях застосунку, натиснувши &apos;+&apos;, а потім три крапки вгорі сторінки.</translation>
+        <translation type="vanished">Ідентифікатор можна знайти на вкладці «Підтримка» або, у старіших версіях застосунку, натиснувши &apos;+&apos;, а потім три крапки вгорі сторінки.</translation>
     </message>
     <message>
-        <location line="+14"/>
         <source> (current device)</source>
-        <translation> (поточний пристрій)</translation>
+        <translation type="vanished"> (поточний пристрій)</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Support tag: </source>
-        <translation>Тег підтримки: </translation>
+        <translation type="vanished">Тег підтримки: </translation>
     </message>
     <message>
-        <location line="+0"/>
         <source>Last updated: </source>
-        <translation>Останнє оновлення: </translation>
+        <translation type="vanished">Останнє оновлення: </translation>
     </message>
     <message>
-        <location line="+5"/>
         <source>Cannot unlink device during active connection</source>
-        <translation>Неможливо відв&apos;язати пристрій під час активного підключення</translation>
+        <translation type="vanished">Неможливо відв&apos;язати пристрій під час активного підключення</translation>
     </message>
     <message>
-        <location line="+4"/>
         <source>Are you sure you want to unlink this device?</source>
-        <translation>Ви впевнені, що хочете відв&apos;язати цей пристрій?</translation>
+        <translation type="vanished">Ви впевнені, що хочете відв&apos;язати цей пристрій?</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>This will unlink the device from your subscription. You can reconnect it anytime by pressing&#xa0;&quot;Reload API config&quot; in subscription settings on device.</source>
-        <translation>Це відв&apos;яже пристрій від вашої підписки. Ви можете підключити його знову будь-коли, натиснувши «Перезавантажити конфігурацію API» в налаштуваннях підписки на пристрої.</translation>
+        <translation type="vanished">Це відв&apos;яже пристрій від вашої підписки. Ви можете підключити його знову будь-коли, натиснувши «Перезавантажити конфігурацію API» в налаштуваннях підписки на пристрої.</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Continue</source>
-        <translation>Продовжити</translation>
+        <translation type="vanished">Продовжити</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation type="vanished">Відмінити</translation>
     </message>
 </context>
 <context>
@@ -2611,90 +2586,74 @@ The test measures from your device, with the VPN off - through a tunnel every nu
 <context>
     <name>PageSettingsApiNativeConfigs</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsApiNativeConfigs.qml" line="+31"/>
         <source>Save Dopamine config</source>
-        <translation>Зберегти config FRKN VPN</translation>
+        <translation type="vanished">Зберегти config FRKN VPN</translation>
     </message>
     <message>
-        <location line="+32"/>
         <source>Configuration Files</source>
-        <translation>Файли конфігурації</translation>
+        <translation type="vanished">Файли конфігурації</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>For router setup or the Dopamine app</source>
-        <translation>Для налаштування роутера або застосунку Dopamine</translation>
+        <translation type="vanished">Для налаштування роутера або застосунку Dopamine</translation>
     </message>
     <message>
-        <location line="+12"/>
         <source>The configuration needs to be reissued</source>
-        <translation>Конфігурацію потрібно перевипустити</translation>
+        <translation type="vanished">Конфігурацію потрібно перевипустити</translation>
     </message>
     <message>
-        <location line="+62"/>
         <source> configuration file</source>
-        <translation> файл конфігурації</translation>
+        <translation type="vanished"> файл конфігурації</translation>
     </message>
     <message>
-        <location line="+14"/>
         <source>Generate a new configuration file</source>
-        <translation>Згенерувати новий файл конфігурації</translation>
+        <translation type="vanished">Згенерувати новий файл конфігурації</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>The previously created one will stop working</source>
-        <translation>Попередній перестане працювати</translation>
+        <translation type="vanished">Попередній перестане працювати</translation>
     </message>
     <message>
-        <location line="+18"/>
         <source>Revoke the current configuration file</source>
-        <translation>Відкликати поточний файл конфігурації</translation>
+        <translation type="vanished">Відкликати поточний файл конфігурації</translation>
     </message>
     <message>
-        <location line="+33"/>
         <source>Config file saved</source>
-        <translation>Файл конфігурації збережено</translation>
+        <translation type="vanished">Файл конфігурації збережено</translation>
     </message>
     <message>
-        <location line="+14"/>
         <source>The config has been revoked</source>
-        <translation>Конфігурацію відкликано</translation>
+        <translation type="vanished">Конфігурацію відкликано</translation>
     </message>
     <message>
-        <location line="+7"/>
         <source>Generate a new %1 configuration file?</source>
-        <translation>Згенерувати новий файл конфігурації %1?</translation>
+        <translation type="vanished">Згенерувати новий файл конфігурації %1?</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>Revoke the current %1 configuration file?</source>
-        <translation>Відкликати поточний файл конфігурації %1?</translation>
+        <translation type="vanished">Відкликати поточний файл конфігурації %1?</translation>
     </message>
     <message>
-        <location line="+3"/>
         <source>Your previous configuration file will no longer work, and it will not be possible to connect using it</source>
-        <translation>Ваш попередній файл конфігурації більше не працюватиме, і підключитися за його допомогою буде неможливо</translation>
+        <translation type="vanished">Ваш попередній файл конфігурації більше не працюватиме, і підключитися за його допомогою буде неможливо</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Download</source>
-        <translation>Завантажити</translation>
+        <translation type="vanished">Завантажити</translation>
     </message>
     <message>
-        <location line="+0"/>
         <source>Continue</source>
-        <translation>Продовжити</translation>
+        <translation type="vanished">Продовжити</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation type="vanished">Відмінити</translation>
     </message>
 </context>
 <context>
     <name>PageSettingsApiServerInfo</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="+161"/>
+        <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="+159"/>
         <source>Servers reloaded</source>
         <translation>Сервери перезавантажено</translation>
     </message>
@@ -2704,13 +2663,13 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Не вдалося перезавантажити сервери</translation>
     </message>
     <message>
-        <location line="+907"/>
-        <location line="+195"/>
+        <location line="+894"/>
+        <location line="+176"/>
         <source>Copied</source>
         <translation>Скопійовано</translation>
     </message>
     <message>
-        <location line="-1232"/>
+        <location line="-1198"/>
         <source>Subscription Status</source>
         <translation>Статус підписки</translation>
     </message>
@@ -2731,7 +2690,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="vanished">Неможливо змінити протокол під час активного підключення</translation>
     </message>
     <message>
-        <location line="+424"/>
+        <location line="+409"/>
         <source>Configurations have been updated for some countries. Download and install the updated configuration files</source>
         <translation>Для деяких країн конфігурації оновлено. Завантажте та встановіть оновлені файли конфігурації</translation>
     </message>
@@ -2789,7 +2748,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="vanished">Керування підключеними пристроями</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+13"/>
         <source>Support</source>
         <translation>Підтримка</translation>
     </message>
@@ -2893,7 +2852,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="vanished">Неможливо видалити сервер під час активного підключення</translation>
     </message>
     <message>
-        <location line="-669"/>
+        <location line="-650"/>
         <source>Technical information</source>
         <translation>Технічна інформація</translation>
     </message>
@@ -3199,17 +3158,15 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Посилання підключення</translation>
     </message>
     <message>
-        <location line="+47"/>
         <source>Share connection</source>
-        <translation>Поділитися підключенням</translation>
+        <translation type="vanished">Поділитися підключенням</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>A link for this server only, not the whole subscription</source>
-        <translation>Посилання лише на цей сервер, не на всю підписку</translation>
+        <translation type="vanished">Посилання лише на цей сервер, не на всю підписку</translation>
     </message>
     <message>
-        <location line="-668"/>
+        <location line="-619"/>
         <source>DNS (overridden)</source>
         <translation>DNS (перевизначено)</translation>
     </message>
@@ -3223,45 +3180,36 @@ The test measures from your device, with the VPN off - through a tunnel every nu
 <context>
     <name>PageSettingsApiSubscriptionKey</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsApiSubscriptionKey.qml" line="+86"/>
         <source>Copy key</source>
-        <translation>Копіювати ключ</translation>
+        <translation type="vanished">Копіювати ключ</translation>
     </message>
     <message>
-        <location line="+5"/>
-        <location line="+17"/>
         <source>Copied</source>
-        <translation>Скопійовано</translation>
+        <translation type="vanished">Скопійовано</translation>
     </message>
     <message>
-        <location line="-5"/>
         <source>Copy short code: %1</source>
-        <translation>Копіювати короткий код: %1</translation>
+        <translation type="vanished">Копіювати короткий код: %1</translation>
     </message>
     <message>
-        <location line="+21"/>
         <source>Save key as a file</source>
-        <translation>Зберегти ключ як файл</translation>
+        <translation type="vanished">Зберегти ключ як файл</translation>
     </message>
     <message>
-        <location line="+7"/>
         <source>Save Dopamine config</source>
-        <translation>Зберегти config FRKN VPN</translation>
+        <translation type="vanished">Зберегти config FRKN VPN</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Config files (*.vpn)</source>
-        <translation>Файли конфігурації (*.vpn)</translation>
+        <translation type="vanished">Файли конфігурації (*.vpn)</translation>
     </message>
     <message>
-        <location line="+25"/>
         <source>Show key text</source>
-        <translation>Показати текст ключа</translation>
+        <translation type="vanished">Показати текст ключа</translation>
     </message>
     <message>
-        <location line="+41"/>
         <source>To read the QR code in the Dopamine app, tap + in the main menu → &apos;QR code&apos;</source>
-        <translation>Щоб зчитати QR-код у застосунку Dopamine, натисніть + у головному меню → &apos;QR-код&apos;</translation>
+        <translation type="vanished">Щоб зчитати QR-код у застосунку Dopamine, натисніть + у головному меню → &apos;QR-код&apos;</translation>
     </message>
 </context>
 <context>
@@ -3427,7 +3375,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
 <context>
     <name>PageSettingsApplication</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="+74"/>
+        <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="+98"/>
         <source>Application</source>
         <translation>Застосунок</translation>
     </message>
@@ -3515,7 +3463,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="vanished">Вимкнено</translation>
     </message>
     <message>
-        <location line="+54"/>
+        <location line="+63"/>
         <source>Reset settings and remove all data from the application</source>
         <translation>Скинути налаштування і видалити всі дані із застосунку</translation>
     </message>
@@ -3535,18 +3483,23 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Продовжити</translation>
     </message>
     <message>
-        <location line="-32"/>
-        <location line="+33"/>
+        <location line="-41"/>
+        <location line="+42"/>
         <source>Cancel</source>
         <translation>Відмінити</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="-33"/>
+        <source>No servers to reload</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+37"/>
         <source>Cannot reset settings during active connection</source>
         <translation>Неможливо скинути налаштування під час активного підключення</translation>
     </message>
     <message>
-        <location line="-304"/>
+        <location line="-313"/>
         <source>Auto-update server list</source>
         <translation>Автооновлення списку серверів</translation>
     </message>
@@ -3591,7 +3544,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Неможливо перезавантажити конфігурацію під час активного підключення</translation>
     </message>
     <message>
-        <location line="-328"/>
+        <location line="-341"/>
         <source>Servers reloaded</source>
         <translation>Сервери перезавантажено</translation>
     </message>
@@ -3601,7 +3554,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Не вдалося перезавантажити сервери</translation>
     </message>
     <message>
-        <location line="+95"/>
+        <location line="+108"/>
         <source>Experimental features</source>
         <translation>Експериментальні функції</translation>
     </message>
@@ -4661,93 +4614,81 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="vanished">Сервери перезавантажено</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServersList.qml" line="+111"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServersList.qml" line="+105"/>
         <source>Failed to reload servers</source>
         <translation>Не вдалося перезавантажити сервери</translation>
+    </message>
+    <message>
+        <location line="+129"/>
+        <source>No servers to reload</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>PageSettingsShare</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsShare.qml" line="+113"/>
         <source>Share connection</source>
-        <translation>Поділитися підключенням</translation>
+        <translation type="vanished">Поділитися підключенням</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Only %1. The rest of the subscription stays on your account.</source>
-        <translation>Лише %1. Решта підписки лишається у вас.</translation>
+        <translation type="vanished">Лише %1. Решта підписки лишається у вас.</translation>
     </message>
     <message>
-        <location line="+11"/>
         <source>Friend&apos;s name</source>
-        <translation>Ім&apos;я друга</translation>
+        <translation type="vanished">Ім&apos;я друга</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>For example, Mom&apos;s phone</source>
-        <translation>Наприклад, мамин телефон</translation>
+        <translation type="vanished">Наприклад, мамин телефон</translation>
     </message>
     <message>
-        <location line="+9"/>
         <source>Create link</source>
-        <translation>Створити посилання</translation>
+        <translation type="vanished">Створити посилання</translation>
     </message>
     <message>
-        <location line="+22"/>
         <source>Your link is ready</source>
-        <translation>Ваше посилання готове</translation>
+        <translation type="vanished">Ваше посилання готове</translation>
     </message>
     <message>
-        <location line="+6"/>
-        <location line="+72"/>
         <source>Copied</source>
-        <translation>Скопійовано</translation>
+        <translation type="vanished">Скопійовано</translation>
     </message>
     <message>
-        <location line="-60"/>
         <source>Active links</source>
-        <translation>Активні посилання</translation>
+        <translation type="vanished">Активні посилання</translation>
     </message>
     <message>
-        <location line="+12"/>
         <source>You haven&apos;t shared this connection yet</source>
-        <translation>Ви ще не ділилися цим підключенням</translation>
+        <translation type="vanished">Ви ще не ділилися цим підключенням</translation>
     </message>
     <message>
-        <location line="+24"/>
         <source>Shared link</source>
-        <translation>Спільне посилання</translation>
+        <translation type="vanished">Спільне посилання</translation>
     </message>
     <message>
-        <location line="-132"/>
         <source>Link revoked</source>
-        <translation>Посилання відкликано</translation>
+        <translation type="vanished">Посилання відкликано</translation>
     </message>
     <message>
-        <location line="+170"/>
         <source>Revoke this link?</source>
-        <translation>Відкликати це посилання?</translation>
+        <translation type="vanished">Відкликати це посилання?</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>The person you shared this connection with will immediately lose access to it</source>
-        <translation>Людина, з якою ви поділилися цим підключенням, одразу втратить до нього доступ</translation>
+        <translation type="vanished">Людина, з якою ви поділилися цим підключенням, одразу втратить до нього доступ</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Continue</source>
-        <translation>Продовжити</translation>
+        <translation type="vanished">Продовжити</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation type="vanished">Відмінити</translation>
     </message>
     <message>
-        <location line="-110"/>
         <source>Enter a name for this link</source>
-        <translation>Введіть ім’я для цього посилання</translation>
+        <translation type="vanished">Введіть ім’я для цього посилання</translation>
     </message>
 </context>
 <context>
@@ -5170,138 +5111,114 @@ Can&apos;t be disabled for current server</source>
 <context>
     <name>PageSetupWizardApiServiceInfo</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiServiceInfo.qml" line="+215"/>
         <source>1 month</source>
-        <translation>1 місяць</translation>
+        <translation type="vanished">1 місяць</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>3 months</source>
-        <translation>3 місяці</translation>
+        <translation type="vanished">3 місяці</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>6 months</source>
-        <translation>6 місяців</translation>
+        <translation type="vanished">6 місяців</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>12 months</source>
-        <translation>12 місяців</translation>
+        <translation type="vanished">12 місяців</translation>
     </message>
     <message>
-        <location line="-97"/>
         <source>All countries</source>
-        <translation>Усі країни</translation>
+        <translation type="vanished">Усі країни</translation>
     </message>
     <message>
-        <location line="+133"/>
         <source>Charged to your Apple ID at confirmation. Renews automatically unless auto-renew is turned off at least 24 hours before period end. Manage in Apple ID settings.</source>
-        <translation>Списання з вашого Apple ID під час підтвердження. Подовжується автоматично, якщо автоподовження не вимкнено щонайменше за 24 години до кінця періоду. Керування в налаштуваннях Apple ID.</translation>
+        <translation type="vanished">Списання з вашого Apple ID під час підтвердження. Подовжується автоматично, якщо автоподовження не вимкнено щонайменше за 24 години до кінця періоду. Керування в налаштуваннях Apple ID.</translation>
     </message>
     <message>
-        <location line="+12"/>
         <source>Subscribe Now</source>
-        <translation>Підписатися зараз</translation>
+        <translation type="vanished">Підписатися зараз</translation>
     </message>
     <message>
-        <location line="+33"/>
         <source>By continuing, you agree to the &lt;a href=&quot;%1&quot; style=&quot;color: #FBB26A;&quot;&gt;Terms of Use&lt;/a&gt; and &lt;a href=&quot;%2&quot; style=&quot;color: #FBB26A;&quot;&gt;Privacy Policy&lt;/a&gt;</source>
-        <translation>Продовжуючи, ви погоджуєтеся з &lt;a href=&quot;%1&quot; style=&quot;color: #FBB26A;&quot;&gt;Умовами використання&lt;/a&gt; та &lt;a href=&quot;%2&quot; style=&quot;color: #FBB26A;&quot;&gt;Політикою конфіденційності&lt;/a&gt;</translation>
+        <translation type="vanished">Продовжуючи, ви погоджуєтеся з &lt;a href=&quot;%1&quot; style=&quot;color: #FBB26A;&quot;&gt;Умовами використання&lt;/a&gt; та &lt;a href=&quot;%2&quot; style=&quot;color: #FBB26A;&quot;&gt;Політикою конфіденційності&lt;/a&gt;</translation>
     </message>
     <message>
-        <location line="+28"/>
         <source>For the region</source>
-        <translation>Для регіону</translation>
+        <translation type="vanished">Для регіону</translation>
     </message>
     <message>
-        <location line="+9"/>
         <source>Price</source>
-        <translation>Ціна</translation>
+        <translation type="vanished">Ціна</translation>
     </message>
     <message>
-        <location line="+17"/>
         <source>Work period</source>
-        <translation>Період дії</translation>
+        <translation type="vanished">Період дії</translation>
     </message>
     <message>
-        <location line="+9"/>
         <source>Speed</source>
-        <translation>Швидкість</translation>
+        <translation type="vanished">Швидкість</translation>
     </message>
     <message>
-        <location line="+9"/>
         <source>Features</source>
-        <translation>Особливості</translation>
+        <translation type="vanished">Особливості</translation>
     </message>
     <message>
-        <location line="-105"/>
         <source>Connect</source>
-        <translation>Підключитись</translation>
+        <translation type="vanished">Підключитись</translation>
     </message>
 </context>
 <context>
     <name>PageSetupWizardApiServicesList</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiServicesList.qml" line="+56"/>
         <source>VPN by FRKN</source>
-        <translation>VPN от FRKN</translation>
+        <translation type="vanished">VPN от FRKN</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Choose a VPN service that suits your needs.</source>
-        <translation>Виберіть VPN-сервіс, що відповідає вашим потребам.</translation>
+        <translation type="vanished">Виберіть VPN-сервіс, що відповідає вашим потребам.</translation>
     </message>
     <message>
-        <location line="+7"/>
         <source>I have a subscription ID</source>
-        <translation>У мене є ID підписки</translation>
+        <translation type="vanished">У мене є ID підписки</translation>
     </message>
     <message>
-        <location line="+8"/>
         <source>Subscription ID</source>
-        <translation>ID підписки</translation>
+        <translation type="vanished">ID підписки</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Enter UUID</source>
-        <translation>Введіть UUID</translation>
+        <translation type="vanished">Введіть UUID</translation>
     </message>
     <message>
-        <location line="+24"/>
         <source>Continue</source>
-        <translation>Продовжити</translation>
+        <translation type="vanished">Продовжити</translation>
     </message>
     <message>
-        <location line="+25"/>
         <source>No subscription selected</source>
-        <translation>Підписку не вибрано</translation>
+        <translation type="vanished">Підписку не вибрано</translation>
     </message>
     <message>
-        <location line="+0"/>
         <source>Subscription: %1</source>
-        <translation>Підписка: %1</translation>
+        <translation type="vanished">Підписка: %1</translation>
     </message>
     <message>
-        <location line="+33"/>
         <source>Free</source>
-        <translation>Безкоштовно</translation>
+        <translation type="vanished">Безкоштовно</translation>
     </message>
     <message>
-        <location line="+29"/>
         <source>Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard config</source>
-        <translation>Не розпізнано — вставте ключ активації, посилання frkn://, UUID підписки, конфігурацію vless:// або конфіг WireGuard</translation>
+        <translation type="vanished">Не розпізнано — вставте ключ активації, посилання frkn://, UUID підписки, конфігурацію vless:// або конфіг WireGuard</translation>
     </message>
 </context>
 <context>
     <name>PageSetupWizardConfigSource</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="+449"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="+430"/>
         <source>File with connection settings</source>
         <translation>Файл з налаштуваннями підключення</translation>
     </message>
     <message>
-        <location line="-303"/>
+        <location line="-284"/>
         <source>Connection</source>
         <translation>Підключення</translation>
     </message>
@@ -5395,14 +5312,12 @@ Can&apos;t be disabled for current server</source>
         <translation>Сайт FRKN</translation>
     </message>
     <message>
-        <location line="+22"/>
         <source>VPN by FRKN</source>
-        <translation>VPN от FRKN</translation>
+        <translation type="vanished">VPN от FRKN</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Connect to classic paid and free VPN services from FRKN</source>
-        <translation>Підключіться до класичних платних і безкоштовних VPN-сервісів від FRKN</translation>
+        <translation type="vanished">Підключіться до класичних платних і безкоштовних VPN-сервісів від FRKN</translation>
     </message>
     <message>
         <source>Self-hosted VPN</source>
@@ -5413,7 +5328,7 @@ Can&apos;t be disabled for current server</source>
         <translation type="vanished">Налаштуйте Dopamine VPN на власному сервері</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+20"/>
         <source>Restore from backup</source>
         <translation>Відновити із бекапа</translation>
     </message>
@@ -5422,12 +5337,11 @@ Can&apos;t be disabled for current server</source>
         <location line="+18"/>
         <location line="+19"/>
         <location line="+15"/>
-        <location line="+14"/>
         <source></source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-62"/>
+        <location line="-48"/>
         <source>Open backup file</source>
         <translation>Відкрити бекап файл</translation>
     </message>
@@ -5447,12 +5361,11 @@ Can&apos;t be disabled for current server</source>
         <translation>QR-код</translation>
     </message>
     <message>
-        <location line="+15"/>
         <source>Restore purchases</source>
-        <translation>Відновити покупки</translation>
+        <translation type="vanished">Відновити покупки</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+15"/>
         <source>I have nothing</source>
         <translation>У мене нічого нема</translation>
     </message>
@@ -5529,7 +5442,7 @@ Can&apos;t be disabled for current server</source>
         <translation>Введіть Email</translation>
     </message>
     <message>
-        <location line="-593"/>
+        <location line="-560"/>
         <source>Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard config</source>
         <translation>Не вдалося розпізнати ввід — вставте ключ активації, frkn:// посилання, UUID підписки, vless:// конфігурацію або конфіг WireGuard</translation>
     </message>
@@ -7282,7 +7195,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation>AmneziaWG Legacy — це застаріла версія протоколу AmneziaWG. Щоб оновитися, встановіть AmneziaWG і створіть користувачів заново.</translation>
     </message>
     <message>
-        <location filename="../core/controllers/coreController.cpp" line="-297"/>
+        <location filename="../core/controllers/coreController.cpp" line="-454"/>
         <source>All configurations have already been added</source>
         <translation>Усі конфігурації вже додано</translation>
     </message>

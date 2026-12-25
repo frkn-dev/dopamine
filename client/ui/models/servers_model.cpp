@@ -645,7 +645,7 @@ void ServersModel::resetModel()
     m_healthResults.clear();
     loadEndpointHealthCache();
     m_servers = m_settings->serversArray();
-    dropLegacyRowsIfV2Present();
+    dropLegacyRows();
 
     // Selection by identity, not by position: the rebuild may insert, drop or
     // reorder rows, and then the stored index silently points at another
@@ -996,7 +996,7 @@ void ServersModel::addServer(const QJsonObject &server)
     NodeEndpoints::applyLegacy(normalized);
     m_settings->addServer(normalized);
     m_servers = m_settings->serversArray();
-    dropLegacyRowsIfV2Present();
+    dropLegacyRows();
     recomputeAvailableProtocols();
     recomputeAvailableEnvs();
     recomputeAvailableSubscriptions();
@@ -1015,7 +1015,7 @@ void ServersModel::addServers(const QJsonArray &servers)
     }
     m_settings->addServers(normalized);
     m_servers = m_settings->serversArray();
-    dropLegacyRowsIfV2Present();
+    dropLegacyRows();
     recomputeAvailableProtocols();
     recomputeAvailableEnvs();
     recomputeAvailableSubscriptions();
@@ -1064,7 +1064,7 @@ void ServersModel::removeServer()
     m_healthResults.clear();
     m_settings->removeServer(m_processedServerIndex);
     m_servers = m_settings->serversArray();
-    dropLegacyRowsIfV2Present();
+    dropLegacyRows();
 
     if (m_settings->defaultServerIndex() == m_processedServerIndex) {
         setDefaultServerIndex(0);
@@ -1087,7 +1087,7 @@ void ServersModel::removeServer(const int serverIndex)
     m_healthResults.clear();
     m_settings->removeServer(serverIndex);
     m_servers = m_settings->serversArray();
-    dropLegacyRowsIfV2Present();
+    dropLegacyRows();
 
     if (m_settings->defaultServerIndex() == serverIndex) {
         setDefaultServerIndex(0);
@@ -1110,11 +1110,16 @@ void ServersModel::removeServer(const int serverIndex)
 // WireGuard server to an account that has a v2 subscription removed it again
 // one tick later, and the server never appeared in the list.
 //
+// The client works on the v2 grant plane only: there is no v1 subscription
+// fetch any more, so a subscription row without `peerCardId` is a leftover of
+// an older build and is removed unconditionally (not only when a card happens
+// to be present in the list).
+//
 // Both the predicate and the cleanup live in manual_import.h: the protocol
 // object is not stored under the container name (the importers write the short
 // protocol key next to it), and tests/manual_import_test.cpp compiles that very
 // header, so the test pins the code the app runs.
-void ServersModel::dropLegacyRowsIfV2Present()
+void ServersModel::dropLegacyRows()
 {
     int removed = 0;
     const QJsonArray kept = manual_import::rowsSurvivingV2(m_servers, &removed);
@@ -1126,7 +1131,7 @@ void ServersModel::dropLegacyRowsIfV2Present()
     // every later Settings::removeServer(i)/editServer(i) pointing at the row it
     // means. Auto-select and the connect path then simply have nothing v1 to see.
     qInfo() << "[SUBSCRIPTION] dropping" << removed
-            << "legacy v1 rows: a peers subscription replaced them";
+            << "legacy v1 rows: only v2 cards (and manual imports) live in the list";
 
     m_settings->setServersArray(kept);
     m_servers = kept;
@@ -1167,7 +1172,7 @@ void ServersModel::removeSubscription(const QString &subscriptionId)
     }
 
     m_servers = m_settings->serversArray();
-    dropLegacyRowsIfV2Present();
+    dropLegacyRows();
 
     if (m_servers.isEmpty()) {
         defaultIndex = -1;
@@ -1551,7 +1556,7 @@ void ServersModel::pruneAbsentRows(const QString &subscriptionId, const QStringL
     }
     m_settings->setDefaultServer(newDefault);
     m_servers = m_settings->serversArray();
-    dropLegacyRowsIfV2Present();
+    dropLegacyRows();
     m_defaultServerIndex = newDefault;
     setProcessedServerIndex(newDefault >= 0 ? newDefault : 0);
     recomputeAvailableSubscriptions();
@@ -1591,7 +1596,7 @@ void ServersModel::dropPeerCards(const QString &subscriptionId)
     }
     m_settings->setDefaultServer(newDefault);
     m_servers = m_settings->serversArray();
-    dropLegacyRowsIfV2Present();
+    dropLegacyRows();
     m_defaultServerIndex = newDefault;
     setProcessedServerIndex(newDefault >= 0 ? newDefault : 0);
     recomputeAvailableSubscriptions();
@@ -1884,7 +1889,7 @@ void ServersModel::syncPeerCards(const QString &subscriptionId, const QJsonArray
 
     m_settings->setServersArray(merged);
     m_servers = merged;
-    dropLegacyRowsIfV2Present();
+    dropLegacyRows();
 
     // The row positions just changed. Re-resolve the selection by identity so
     // the home card and the list keep the same server the user picked; a stale

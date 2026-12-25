@@ -994,7 +994,7 @@ void PeersImportController::buildCardRows(const QString &subscriptionId, bool ma
                     if (manualReload) {
                         emit cardReloadFinished(true, QString());
                     } else {
-                        emit cardsReady(0);
+                        emit cardsReady(subscriptionId, 0);
                     }
                     return;
                 }
@@ -1107,7 +1107,7 @@ void PeersImportController::buildCardRows(const QString &subscriptionId, bool ma
                 if (manualReload) {
                     emit cardReloadFinished(true, QString());
                 } else {
-                    emit cardsReady(rows.size());
+                    emit cardsReady(subscriptionId, rows.size());
                 }
                 // Import / manual refresh: provision the pools once, so every
                 // row has a dialable config and the speed test has something to

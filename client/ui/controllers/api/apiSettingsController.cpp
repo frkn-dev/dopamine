@@ -43,130 +43,33 @@ ApiSettingsController::~ApiSettingsController()
 
 bool ApiSettingsController::getAccountInfo(bool reload, bool forceRefresh)
 {
-    auto processedIndex = m_serversModel->getProcessedServerIndex();
-    auto serverConfig = m_serversModel->getServerConfig(processedIndex);
-    auto apiConfig = serverConfig.value(configKey::apiConfig).toObject();
+    Q_UNUSED(reload);
+    Q_UNUSED(forceRefresh);
+    // v2-only client: the subscription account info used to come from the v1
+    // /v1/account_info endpoint — for a card row that endpoint answers 400
+    // `auth_data.id is required` (or nothing) and the call was pure noise.
+    // What the server card shows is derived locally from the row.
+    const int processedIndex = m_serversModel->getProcessedServerIndex();
+    const QJsonObject serverConfig = m_serversModel->getServerConfig(processedIndex);
+    const QJsonObject apiConfig = serverConfig.value(configKey::apiConfig).toObject();
 
-    // Shared connections authenticate by share_token, which the backend accepts
-    // ONLY on /v1/config — any other endpoint (incl. account_info) returns 403.
-    // Serve them locally regardless of reload/cache state.
-    const auto apiAuthData = apiConfig.value(configKey::authData).toObject();
-    const auto rootAuthDataShared = serverConfig.value(configKey::authData).toObject();
-    const bool isShared = apiAuthData.contains(QStringLiteral("share_token"))
-                          || rootAuthDataShared.contains(QStringLiteral("share_token"));
+    QJsonObject localAccountInfo;
+    localAccountInfo[apiDefs::key::availableCountries] = apiConfig.value(apiDefs::key::availableCountries).toArray();
+    localAccountInfo[apiDefs::key::supportedProtocols] = apiConfig.value(apiDefs::key::supportedProtocols).toArray();
 
-    // When just opening the settings screen we can show whatever we have stored locally
-    // without waiting for an API round-trip. Refresh/reload still hits the server.
-    if (!reload || isShared) {
-        QJsonObject localAccountInfo;
-        localAccountInfo[apiDefs::key::availableCountries] = apiConfig.value(apiDefs::key::availableCountries).toArray();
-        localAccountInfo[apiDefs::key::supportedProtocols] = apiConfig.value(apiDefs::key::supportedProtocols).toArray();
-
-        QString serviceType = apiConfig.value(configKey::serviceType).toString();
-        if (apiServiceTypes::isFree(serviceType)) {
-            localAccountInfo[apiDefs::key::subscriptionDescription] = "FRKN Free subscription";
-        } else if (apiServiceTypes::isPremium(serviceType)) {
-            localAccountInfo[apiDefs::key::subscriptionDescription] = "FRKN subscription";
-        } else if (serviceType == "external-premium") {
-            localAccountInfo[apiDefs::key::subscriptionDescription] = "External Premium subscription";
-        } else {
-            localAccountInfo[apiDefs::key::subscriptionDescription] = serviceType;
-        }
-
-        m_apiAccountInfoModel->updateModel(localAccountInfo, serverConfig);
-        updateApiCountryModel();
-        return true;
+    const QString serviceType = apiConfig.value(configKey::serviceType).toString();
+    if (apiServiceTypes::isFree(serviceType)) {
+        localAccountInfo[apiDefs::key::subscriptionDescription] = "FRKN Free subscription";
+    } else if (apiServiceTypes::isPremium(serviceType)) {
+        localAccountInfo[apiDefs::key::subscriptionDescription] = "FRKN subscription";
+    } else if (serviceType == "external-premium") {
+        localAccountInfo[apiDefs::key::subscriptionDescription] = "External Premium subscription";
+    } else {
+        localAccountInfo[apiDefs::key::subscriptionDescription] = serviceType;
     }
 
-    // serve a fresh-enough cached response instead of an API round-trip
-    if (!forceRefresh) {
-        auto infoIt = m_accountInfoCache.constFind(processedIndex);
-        auto timeIt = m_accountInfoCacheTime.constFind(processedIndex);
-        if (infoIt != m_accountInfoCache.constEnd() && timeIt != m_accountInfoCacheTime.constEnd()
-            && timeIt->secsTo(QDateTime::currentDateTime()) < kAccountInfoCacheTtlSecs) {
-            m_apiAccountInfoModel->updateModel(infoIt.value(), serverConfig);
-            updateApiCountryModel();
-            updateApiDevicesModel();
-            return true;
-        }
-        // several warm-up triggers fire together at startup — fetch once
-        if (m_accountInfoInFlight.contains(processedIndex)) {
-            return true;
-        }
-    }
-    m_accountInfoInFlight.insert(processedIndex);
-
-    auto rootAuthData = serverConfig.value(configKey::authData).toObject();
-
-    qDebug().noquote() << "[ACCOUNT INFO] serverIndex:" << processedIndex
-                       << "configVersion:" << serverConfig.value("config_version").toInt()
-                       << "apiConfig keys:" << apiConfig.keys()
-                       << "rootAuthData keys:" << rootAuthData.keys()
-                       << "rootAuthData:" << QJsonDocument(rootAuthData).toJson(QJsonDocument::Compact);
-
-    QJsonObject authData = apiConfig.value(configKey::authData).toObject();
-    if (authData.isEmpty()) {
-        authData = rootAuthData;
-    }
-    if (!authData.contains(apiDefs::key::apiKey) && authData.contains(apiDefs::key::id)) {
-        authData[apiDefs::key::apiKey] = authData.value(apiDefs::key::id);
-    }
-
-    qDebug().noquote() << "[ACCOUNT INFO] authData after fix:" << QJsonDocument(authData).toJson(QJsonDocument::Compact);
-
-    // Nothing to authenticate with (e.g. the start-up warm-up fired before a
-    // default server was selected, processedIndex == -1): skip quietly instead
-    // of sending empty auth_data and getting a 400 "Missing subscription id".
-    if (!authData.contains(apiDefs::key::apiKey) && !authData.contains(QStringLiteral("share_token"))) {
-        qWarning().noquote() << "[ACCOUNT INFO] no auth data (serverIndex:" << processedIndex << ") — skipping request";
-        m_accountInfoInFlight.remove(processedIndex);
-        return false;
-    }
-
-    bool isTestPurchase = apiConfig.value(apiDefs::key::isTestPurchase).toBool(false);
-    auto gatewayController = QSharedPointer<GatewayController>::create(
-            m_settings->getGatewayEndpoint(isTestPurchase), m_settings->isDevGatewayEnv(isTestPurchase), requestTimeoutMsecs,
-            m_settings->isStrictKillSwitchEnabled(), nullptr, m_settings->getGatewayEndpointFallback(isTestPurchase));
-
-    QJsonObject apiPayload;
-    apiPayload[configKey::userCountryCode] = apiConfig.value(configKey::userCountryCode).toString();
-    apiPayload[configKey::serviceType] = apiConfig.value(configKey::serviceType).toString();
-    apiPayload[configKey::authData] = authData;
-    apiPayload[apiDefs::key::cliVersion] = QString(APP_VERSION);
-    apiPayload[apiDefs::key::appLanguage] = m_settings->getAppLanguage().name().split("_").first();
-
-    // async: the UI thread must not block on the gateway round-trip; the result
-    // is applied from the continuation (cache/inFlight bookkeeping lives there)
-    auto future = gatewayController->postAsync(QString("%1v1/account_info"), apiPayload);
-    future.then(this, [this, gatewayController, processedIndex, serverConfig, reload, forceRefresh](QPair<ErrorCode, QByteArray> result) {
-        const auto [errorCode, responseBody] = result;
-        m_accountInfoInFlight.remove(processedIndex);
-        if (errorCode != ErrorCode::NoError) {
-            if (forceRefresh) {
-                emit errorOccurred(errorCode);
-            } else {
-                qWarning() << "[ACCOUNT INFO] background fetch failed:" << static_cast<int>(errorCode);
-            }
-            return;
-        }
-        // the user may have switched to another server while the request was in
-        // flight — applying the stale response would poison the wrong server card
-        if (m_serversModel->getProcessedServerIndex() != processedIndex) {
-            qDebug() << "[ACCOUNT INFO] dropping stale response for serverIndex:" << processedIndex;
-            return;
-        }
-
-        QJsonObject accountInfo = QJsonDocument::fromJson(responseBody).object();
-        m_accountInfoCache[processedIndex] = accountInfo;
-        m_accountInfoCacheTime[processedIndex] = QDateTime::currentDateTime();
-        m_apiAccountInfoModel->updateModel(accountInfo, serverConfig);
-
-        if (reload) {
-            updateApiCountryModel();
-            updateApiDevicesModel();
-        }
-    });
-
+    m_apiAccountInfoModel->updateModel(localAccountInfo, serverConfig);
+    updateApiCountryModel();
     return true;
 }
 
