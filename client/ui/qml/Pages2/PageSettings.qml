@@ -107,16 +107,18 @@ PageType {
         }
     }
 
+    // Order is the owner's: what the app is, how it connects, what it does not
+    // tunnel, then what support asks for. Account entries (subscription, invite)
+    // follow the tunnel ones because they are visited far less often, and the
+    // explainer/support pair closes the list.
     property list<QtObject> settingsEntries: [
-        subscriptions,
-        referral,
         application,
         connection,
-        howItWorks,
         splitTunneling,
-        // Diagnostics right before Support: it is the screen support asks about
-        // first, and it used to be two taps deep inside Application.
         diagnostics,
+        subscriptions,
+        referral,
+        howItWorks,
         support,
         about,
         devConsole

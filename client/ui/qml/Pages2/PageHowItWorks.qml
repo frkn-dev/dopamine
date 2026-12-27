@@ -187,13 +187,67 @@ PageType {
                 }
             }
 
+            // ---- Choosing a protocol ------------------------------------------
+            // A section of its own, not a one-line caption: the "pills" are the
+            // only control on a row that changes the tunnel, and tapping one now
+            // dials immediately, so the screen has to say what a tap does.
+            Text {
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Layout.topMargin: 18
+                Layout.bottomMargin: 4
+
+                text: qsTr("Choosing a protocol")
+                color: DopamineStyle.color.mutedGray
+                font.pixelSize: 11
+                font.weight: 700
+                font.letterSpacing: 1.6
+                font.capitalization: Font.AllUppercase
+            }
+
             CaptionTextType {
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
-                Layout.topMargin: 12
+                Layout.topMargin: 8
 
-                text: qsTr("Switch the protocol with the pill in the server row — several pills mean the server speaks more than one. The choice applies at once and the tunnel re-dials.")
+                text: qsTr("The “pills” on a server card show which protocols that server speaks. The card is the place, the “pill” is the way to reach it.")
+                color: DopamineStyle.color.mutedGray
+                wrapMode: Text.Wrap
+            }
+
+            CaptionTextType {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Layout.topMargin: 8
+
+                text: qsTr("· One “pill” means this is the only protocol there — nothing to choose.")
+                     + "\n" + qsTr("· Several mean a one-tap switch: the app drops the current tunnel and dials a new one on the same server, with the other protocol.")
+                     + "\n" + qsTr("· Each protocol has its own entry point on the server, with its own address and settings, so switching is a new tunnel, not a new label.")
+                     + "\n" + qsTr("· Tap a “pill” and you are connected — there is no separate “connect” step.")
+                color: DopamineStyle.color.mutedGray
+                wrapMode: Text.Wrap
+            }
+
+            CaptionTextType {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Layout.topMargin: 8
+
+                text: qsTr("What to pick: AmneziaWG by default; Hysteria2 on a lossy link with high ping; VLESS over CDN where everything else gets cut. “AWG 3.1” is the same AmneziaWG with the newer obfuscation profile: it holds up better on mobile networks that hop between Wi-Fi and LTE, and gets through where 2.0 is already fingerprinted.")
+                color: DopamineStyle.color.mutedGray
+                wrapMode: Text.Wrap
+            }
+
+            CaptionTextType {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Layout.topMargin: 8
+
+                text: qsTr("The protocol does not change the country or the exit: routing decides where the traffic goes, not the “pill”.")
                 color: DopamineStyle.color.mutedGray
                 wrapMode: Text.Wrap
             }

@@ -45,19 +45,24 @@ ListViewType {
         // Otherwise openConnection() would run the auto picker and dial some
         // other row, silently ignoring the pill the user just tapped.
         SettingsController.autoServerSelection = false
-        const wasConnected = ConnectionController.isConnected
         if (!ServersModel.setPeerPoolProtocol(sourceIndex, cardId)) {
             return
         }
+
+        // A pill is a choice of server, not just of label: tapping it must dial,
+        // the same way tapping the row does. Before this, a tap on the pill of a
+        // row that was not connected only re-pointed the row and closed the list,
+        // so the user had to come back, disconnect, switch and dial by hand — the
+        // pill looked like it did nothing.
+        root.selectedIndex = sourceIndex
+        ServersModel.defaultIndex = sourceIndex
+
         HealthCheckController.startProbe(true)
-        if (wasConnected) {
-            // openConnection() takes the "card changed while connected" path: it
-            // disconnects, waits for Disconnected, then dials this row again with
-            // the protocol that is now on it.
-            ConnectionController.openConnection()
-            return
-        }
-        // Same contract as tapping the row: the choice is made, go back home.
+        // Connected or not, openConnection() is the single entry point: with a
+        // tunnel up on another card it takes the "card changed while connected"
+        // path (stop, wait for Disconnected, dial this row again), with nothing up
+        // it simply dials the row that now carries this protocol.
+        ConnectionController.openConnection()
         root.serverSelected()
     }
 

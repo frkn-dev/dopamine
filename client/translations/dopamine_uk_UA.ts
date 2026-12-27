@@ -908,12 +908,11 @@ Already installed containers were found on the server. All installed containers 
         <translation>Протоколи</translation>
     </message>
     <message>
-        <location line="+86"/>
         <source>Switch the protocol with the pill in the server row — several pills mean the server speaks more than one. The choice applies at once and the tunnel re-dials.</source>
-        <translation>Протокол перемикається пігулкою в рядку сервера — кілька пігуль означає, що сервер уміє більше одного. Вибір застосовується одразу, тунель перезапускається.</translation>
+        <translation type="vanished">Протокол перемикається пігулкою в рядку сервера — кілька пігуль означає, що сервер уміє більше одного. Вибір застосовується одразу, тунель перезапускається.</translation>
     </message>
     <message>
-        <location line="+39"/>
+        <location line="+179"/>
         <source>Your device</source>
         <translation>Ваш пристрій</translation>
     </message>
@@ -947,7 +946,47 @@ Already installed containers were found on the server. All installed containers 
         <translation type="vanished">обираємо найкращий вихід</translation>
     </message>
     <message>
+        <location line="-178"/>
+        <source>Choosing a protocol</source>
+        <translation type="unfinished">Выбор протоколов</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>The “pills” on a server card show which protocols that server speaks. The card is the place, the “pill” is the way to reach it.</source>
+        <translation type="unfinished">«Пилюли» на карточке сервера показывают, какими протоколами этот сервер умеет работать. Карточка — это место, «пилюля» — способ до него доехать.</translation>
+    </message>
+    <message>
         <location line="+11"/>
+        <source>· One “pill” means this is the only protocol there — nothing to choose.</source>
+        <translation type="unfinished">· Одна «пилюля» — сервер умеет только это, выбирать нечего.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>· Several mean a one-tap switch: the app drops the current tunnel and dials a new one on the same server, with the other protocol.</source>
+        <translation type="unfinished">· Несколько — переключение в один тап: приложение гасит текущий туннель и поднимает новый, уже другим протоколом, на том же сервере.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>· Each protocol has its own entry point on the server, with its own address and settings, so switching is a new tunnel, not a new label.</source>
+        <translation type="unfinished">· У каждого протокола свой вход на сервере со своим адресом и настройками, поэтому переключение — это смена туннеля, а не смена картинки.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>· Tap a “pill” and you are connected — there is no separate “connect” step.</source>
+        <translation type="unfinished">· Нажал «пилюлю» — сразу подключился. Отдельно жать «подключиться» не нужно.</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>What to pick: AmneziaWG by default; Hysteria2 on a lossy link with high ping; VLESS over CDN where everything else gets cut. “AWG 3.1” is the same AmneziaWG with the newer obfuscation profile: it holds up better on mobile networks that hop between Wi-Fi and LTE, and gets through where 2.0 is already fingerprinted.</source>
+        <translation type="unfinished">Что выбирать: AmneziaWG по умолчанию; Hysteria2 на слабом канале и большом пинге; VLESS через CDN там, где всё остальное режут. «AWG 3.1» — то же AmneziaWG с профилем обфускации нового поколения: лучше держится на мобильных сетях, когда телефон прыгает между Wi-Fi и LTE, и проходит там, где 2.0 уже палится.</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>The protocol does not change the country or the exit: routing decides where the traffic goes, not the “pill”.</source>
+        <translation type="unfinished">Протокол не меняет страну и выход: куда пойдёт трафик, решает маршрутизация сервиса, а не «пилюля».</translation>
+    </message>
+    <message>
+        <location line="+139"/>
         <source>we find the best exit</source>
         <translation>ми знаходимо найкращий вихід</translation>
     </message>
@@ -2248,7 +2287,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Налаштування</translation>
     </message>
     <message>
-        <location line="+97"/>
+        <location line="+99"/>
         <source>Support</source>
         <translation>Підтримка</translation>
     </message>
@@ -2337,12 +2376,12 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="obsolete">Відмінити</translation>
     </message>
     <message>
-        <location line="-157"/>
+        <location line="-159"/>
         <source>Close application</source>
         <translation>Закрити застосунок</translation>
     </message>
     <message>
-        <location line="+48"/>
+        <location line="+50"/>
         <source>Split tunneling</source>
         <translation>Роздільне тунелювання</translation>
     </message>
@@ -7242,7 +7281,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
 <context>
     <name>ServersListView</name>
     <message>
-        <location filename="../ui/qml/Components/ServersListView.qml" line="+328"/>
+        <location filename="../ui/qml/Components/ServersListView.qml" line="+333"/>
         <source>All</source>
         <translation>Всі</translation>
     </message>
