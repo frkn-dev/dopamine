@@ -1,6 +1,7 @@
 #ifndef SETTINGS_H
 #define SETTINGS_H
 
+#include <QDateTime>
 #include <QDebug>
 #include <QObject>
 #include <QSettings>
@@ -802,6 +803,114 @@ public:
                        << "->" << list.size();
             m_settings.setValue("Conf/knownSubscriptions", list);
         }
+    }
+
+
+    // Emergency endpoints from `frkn://e/` links, keyed by subscription id.
+    //
+    // A link exists because the declared api mirrors are unreachable for this
+    // user: it names the one host that still answers. The entry therefore lives
+    // in the head of the api chain until a declared mirror answers again, and
+    // carries the link's own expiry as a hard stop — an emergency host must not
+    // outlive the incident by months.
+    QJsonObject emergencyEndpoints() const
+    {
+        const QString raw = m_settings.value("Conf/emergencyEndpoints").toString();
+        return raw.isEmpty() ? QJsonObject() : QJsonDocument::fromJson(raw.toUtf8()).object();
+    }
+
+    void setEmergencyEndpoint(const QString &subscriptionId, const QString &baseUrl, qint64 expiresAt,
+                              qint64 epoch)
+    {
+        if (baseUrl.trimmed().isEmpty()) {
+            return;
+        }
+        QJsonObject all = emergencyEndpoints();
+        QJsonObject entry;
+        entry[QStringLiteral("u")] = baseUrl;
+        entry[QStringLiteral("exp")] = static_cast<double>(expiresAt);
+        entry[QStringLiteral("epoch")] = static_cast<double>(epoch);
+        entry[QStringLiteral("head")] = true;
+        all[subscriptionId] = entry;
+        m_settings.setValue("Conf/emergencyEndpoints",
+                            QString::fromUtf8(QJsonDocument(all).toJson(QJsonDocument::Compact)));
+        m_settings.sync();
+        qInfo().noquote() << "[EMERGENCY] endpoint stored for" << subscriptionId << baseUrl
+                          << "exp" << expiresAt << "epoch" << epoch;
+    }
+
+    void dropEmergencyEndpoint(const QString &subscriptionId)
+    {
+        QJsonObject all = emergencyEndpoints();
+        if (!all.contains(subscriptionId)) {
+            return;
+        }
+        all.remove(subscriptionId);
+        m_settings.setValue("Conf/emergencyEndpoints",
+                            QString::fromUtf8(QJsonDocument(all).toJson(QJsonDocument::Compact)));
+        m_settings.sync();
+        qInfo().noquote() << "[EMERGENCY] endpoint dropped for" << subscriptionId;
+    }
+
+    /// Demote (head -> tail) or promote (tail -> head) one entry. A demoted
+    /// endpoint stays on the device: the incident may be only partly over.
+    void setEmergencyEndpointHead(const QString &subscriptionId, bool head)
+    {
+        QJsonObject all = emergencyEndpoints();
+        if (!all.contains(subscriptionId)) {
+            return;
+        }
+        QJsonObject entry = all.value(subscriptionId).toObject();
+        if (entry.value(QStringLiteral("head")).toBool() == head) {
+            return;
+        }
+        entry[QStringLiteral("head")] = head;
+        all[subscriptionId] = entry;
+        m_settings.setValue("Conf/emergencyEndpoints",
+                            QString::fromUtf8(QJsonDocument(all).toJson(QJsonDocument::Compact)));
+        m_settings.sync();
+        qInfo().noquote() << "[EMERGENCY] endpoint" << (head ? "promoted to head" : "demoted to tail")
+                          << subscriptionId;
+    }
+
+    /// Subscription ids that currently carry an emergency endpoint.
+    QStringList emergencySubscriptions() const
+    {
+        return emergencyEndpoints().keys();
+    }
+
+    /// Endpoints still worth dialling, most recent first. Expired entries are
+    /// dropped here so a stale link cannot keep a dead host in the chain.
+    QStringList activeEmergencyEndpoints()
+    {
+        QJsonObject all = emergencyEndpoints();
+        QStringList head;
+        QStringList tail;
+        bool changed = false;
+        const qint64 now = QDateTime::currentSecsSinceEpoch();
+        for (auto it = all.begin(); it != all.end(); ++it) {
+            const QJsonObject entry = it.value().toObject();
+            const QString url = entry.value(QStringLiteral("u")).toString();
+            const qint64 exp = static_cast<qint64>(entry.value(QStringLiteral("exp")).toDouble());
+            if (url.isEmpty() || (exp > 0 && now > exp)) {
+                qInfo().noquote() << "[EMERGENCY] dropping expired endpoint for" << it.key();
+                it = all.erase(it);
+                changed = true;
+                continue;
+            }
+            if (entry.value(QStringLiteral("head")).toBool()) {
+                head.append(url);
+            } else {
+                tail.append(url);
+            }
+        }
+        if (changed) {
+            m_settings.setValue("Conf/emergencyEndpoints",
+                                QString::fromUtf8(QJsonDocument(all).toJson(QJsonDocument::Compact)));
+            m_settings.sync();
+        }
+        head.append(tail);
+        return head;
     }
 
     QVariantMap absentSubscriptionNodes() const

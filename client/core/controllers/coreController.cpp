@@ -67,6 +67,10 @@ CoreController::CoreController(const QSharedPointer<VpnConnection> &vpnConnectio
     initControllers();
     initSignalHandlers();
 
+    // Emergency endpoints survive a restart: a link imported during an incident
+    // must still be the first host after the app is relaunched.
+    apiDefs::setEmergencyEndpoints(m_settings->activeEmergencyEndpoints());
+
     initAndroidController();
     initAppleController();
 
@@ -350,6 +354,45 @@ void CoreController::initControllers()
             [this](const QString &code) {
                 qDebug() << "[CORE] frkn short code detected:" << code;
                 resolveShortCode(code, 0);
+            });
+
+    // frkn://e/<payload> — emergency link: the base_url from a link we minted
+    // goes to the head of the api chain and is persisted with the subscription,
+    // so the next launch still knows the host that answered (see apiDefs).
+    connect(m_importController.get(), &ImportController::frknEmergencyLinkDetected, this,
+            [this, fetchSubscriptionConfigs](const QString &baseUrl, const QString &subscriptionId,
+                                             qint64 expiresAt, qint64 epoch) {
+                qInfo().noquote() << "[EMERGENCY] link import:" << baseUrl << subscriptionId;
+                if (subscriptionId.isEmpty()) {
+                    // An endpoint-only link: point every known subscription at it.
+                    apiDefs::setEmergencyEndpoints({baseUrl});
+                    for (const QString &id : m_settings->knownSubscriptions()) {
+                        m_peersImportController->refreshCards(id, true);
+                    }
+                    return;
+                }
+                m_settings->setEmergencyEndpoint(subscriptionId, baseUrl, expiresAt, epoch);
+                apiDefs::setEmergencyEndpoints(m_settings->activeEmergencyEndpoints());
+                fetchSubscriptionConfigs(subscriptionId);
+            });
+
+    // A declared mirror answered: the incident is over for this device, so the
+    // emergency host leaves the head of the chain. It is kept (not deleted) in
+    // case the block returns — a partly recovered network is common.
+    connect(m_peersImportController.get(), &PeersImportController::cardsReady, this,
+            [this](const QString &, int) {
+                const QString last = apiDefs::lastGoodEndpoint();
+                if (last.isEmpty() || !apiDefs::declaredEndpoints().contains(last)) {
+                    return;
+                }
+                bool demoted = false;
+                for (const QString &id : m_settings->emergencySubscriptions()) {
+                    m_settings->setEmergencyEndpointHead(id, false);
+                    demoted = true;
+                }
+                if (demoted) {
+                    apiDefs::setEmergencyEndpoints(m_settings->activeEmergencyEndpoints());
+                }
             });
 
     // frkn://sub/shared/<uuid> — the same import flow; the token IS the

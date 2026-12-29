@@ -313,6 +313,10 @@ PageType {
                         var isFrkn = inputText.startsWith("frkn://")
                         var isFrknSubscription = inputText.startsWith("frkn://sub/")
                         var isFrknShare = inputText.startsWith("frkn://conn/")
+                        // An emergency link arms the busy indicator in its own
+                        // coreController handler (like frkn://sub/), so it must
+                        // not be counted twice here.
+                        var isEmergencyLink = inputText.startsWith("frkn://e/")
                         var isUuid = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(inputText)
                         // ЛК short code — Crockford base32, 10 chars, pasted as
                         // 2p1c-5n07-cq, 2p1cn07cq or with spaces. coreController
@@ -323,7 +327,7 @@ PageType {
                         var isShortCode = /^[0-9abcdefghjkmnpqrstvwxyz]{10}$/.test(shortCode)
                         var isHttp = inputText.startsWith("http://") || inputText.startsWith("https://")
                         var isPlainId = !inputText.includes(" ") && !inputText.includes("://")
-                        if ((isFrkn && !isFrknSubscription && !isFrknShare) || isHttp
+                        if ((isFrkn && !isFrknSubscription && !isFrknShare && !isEmergencyLink) || isHttp
                                 || (isPlainId && !isUuid && !isShortCode)) {
                             PageController.busyOn()
                         }

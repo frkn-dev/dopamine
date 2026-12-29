@@ -16,6 +16,7 @@
 #include "core/api/apiDefs.h"
 #include "core/api/apiFallback.h"
 #include "core/api/apiUtils.h"
+#include "core/api/emergencyLink.h"
 #include "core/errorstrings.h"
 #include "core/qrCodeUtils.h"
 #include "core/serialization/serialization.h"
@@ -209,6 +210,22 @@ bool ImportController::extractConfigFromData(QString data)
     // FRKN subscription URL or subscriber ID detection
     {
         QString urlCandidate = config.trimmed();
+
+        // frkn://e/<payload> — emergency link: an authenticated envelope with a
+        // new api base_url and the subscription to import through it. Handled
+        // before every other frkn:// form because its payload is opaque.
+        if (urlCandidate.startsWith("frkn://e/")) {
+            QString error;
+            const auto link = frkn::emergency_link::decode(urlCandidate, &error);
+            if (!link.isValid()) {
+                qWarning() << "[FRKN] emergency link rejected:" << error;
+                emit importErrorOccurred(ErrorCode::ImportInvalidConfigError, false);
+                return false;
+            }
+            qDebug() << "[FRKN] emergency link accepted, endpoint" << link.url;
+            emit frknEmergencyLinkDetected(link.url, link.subscriptionId, link.expiresAt, link.epoch);
+            return false;
+        }
 
         // frkn://sub/shared/<uuid> — a region shared as a subscription: the
         // recipient imports every server of that env+protocol

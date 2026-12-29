@@ -85,14 +85,47 @@ namespace apiDefs
     const int requestTimeoutMsecs = 45 * 1000;
     const int proxyHealthTimeoutMsecs = 8 * 1000;
 
+    /// Emergency endpoints from `frkn://e/` links, most recent first.
+    ///
+    /// They are prepended to the chain because that is the whole point of the
+    /// link: the declared mirrors below do not answer for this user, and every
+    /// dead host costs a full per-host timeout. The list is process-wide and is
+    /// refreshed from settings on start and on every import.
+    inline QMutex &emergencyMutex()
+    {
+        static QMutex mutex;
+        return mutex;
+    }
+
+    inline QStringList &emergencyEndpointsSlot()
+    {
+        static QStringList slot;
+        return slot;
+    }
+
+    inline void setEmergencyEndpoints(const QStringList &endpoints)
+    {
+        QMutexLocker lock(&emergencyMutex());
+        emergencyEndpointsSlot() = endpoints;
+    }
+
+    inline QStringList emergencyEndpoints()
+    {
+        QMutexLocker lock(&emergencyMutex());
+        return emergencyEndpointsSlot();
+    }
+
     /// Entry points to the api backend, in the order they must be tried.
     ///
     /// Every request walks this list: the first host that answers wins, and the
     /// next one is used only when the previous timed out or was unreachable.
-    /// Order matters — mirrors are listed from the most preferred to the last
-    /// resort, and `api.frkn.org` stays at the end so the canonical name is only
-    /// used when nothing else responds.
-    inline QStringList gatewayEndpoints()
+    /// Order matters — emergency endpoints go first (see above), then the
+    /// declared mirrors from the most preferred to the last resort, and
+    /// `api.frkn.org` stays at the end so the canonical name is only used when
+    /// nothing else responds.
+    /// The declared mirrors only, without emergency entries: a successful call
+    /// through one of these means the block is over for this device.
+    inline QStringList declaredEndpoints()
     {
         return {
             QStringLiteral("https://api.frkn.app/"),
@@ -100,6 +133,23 @@ namespace apiDefs
             QStringLiteral("https://api.fuckrkn1.xyz/"),
             QStringLiteral("https://api.frkn.org/"),
         };
+    }
+
+    inline QStringList gatewayEndpoints()
+    {
+        QStringList chain = emergencyEndpoints();
+        const QStringList declared = {
+            QStringLiteral("https://api.frkn.app/"),
+            QStringLiteral("https://api.fuckrkn1.org/"),
+            QStringLiteral("https://api.fuckrkn1.xyz/"),
+            QStringLiteral("https://api.frkn.org/"),
+        };
+        for (const QString &endpoint : declared) {
+            if (!chain.contains(endpoint)) {
+                chain.append(endpoint);
+            }
+        }
+        return chain;
     }
 
     /// Short-code resolver hosts, in the order they must be tried.

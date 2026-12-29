@@ -64,6 +64,11 @@ signals:
     void importFinished();
     void importErrorOccurred(ErrorCode errorCode, bool goToPageHome);
     void frknSubscriptionLinkDetected(const QString &subscriptionId);
+    // frkn://e/<payload> — emergency link: an opaque, authenticated envelope that
+    // carries a new api base_url plus the subscription to import through it. The
+    // endpoint is persisted and tried first until the declared mirrors answer.
+    void frknEmergencyLinkDetected(const QString &baseUrl, const QString &subscriptionId,
+                                   qint64 expiresAt, qint64 epoch);
     // frkn://sub/shared/<uuid> — subscription shared by region: every server of
     // the shared env+protocol, imported like a subscription.
     void frknSharedSubLinkDetected(const QString &shareToken);
