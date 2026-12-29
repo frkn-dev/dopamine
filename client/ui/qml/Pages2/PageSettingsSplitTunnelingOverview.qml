@@ -134,8 +134,6 @@ PageType {
             LabelWithButtonType {
                 Layout.fillWidth: true
 
-                visible: SettingsController.isExperimentalFeaturesEnabled
-
                 text: qsTr("Manage the service list")
                 descriptionText: SplitPresetsModel.enabledCount > 0 ? qsTr("Enabled") : qsTr("Disabled")
                 rightImageSource: "qrc:/images/controls/chevron-right.svg"

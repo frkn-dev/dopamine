@@ -52,7 +52,6 @@ PageType {
 
                 headerText: qsTr("Service-based split tunneling")
                 descriptionText: qsTr("Selected services are routed opposite to the default connection: bypass VPN when everything goes through it, or via VPN when the default is direct. Changes apply on the next connection.")
-                        + "\n\n" + qsTr("Experimental feature — may work poorly on some networks.")
             }
 
             CaptionTextType {

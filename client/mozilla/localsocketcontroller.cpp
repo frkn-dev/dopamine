@@ -124,6 +124,15 @@ void LocalSocketController::activate(const QJsonObject &rawConfig) {
   int splitTunnelType = rawConfig.value("splitTunnelType").toInt();
   QJsonArray splitTunnelSites = rawConfig.value("splitTunnelSites").toArray();
 
+  // Service presets arrive as two extra sets built in client/vpnconnection.cpp:
+  // a checked preset always lands on the opposite side of the default route.
+  // The iOS network extension applies both sets; the desktop tunnel used to read
+  // only the manual list, so a checked preset did nothing on macOS.
+  QJsonArray presetIncludeSites =
+      rawConfig.value(frkn::config_key::splitTunnelIncludeSites).toArray();
+  QJsonArray presetExcludeSites =
+      rawConfig.value(frkn::config_key::splitTunnelExcludeSites).toArray();
+
   int appSplitTunnelType = rawConfig.value(frkn::config_key::appSplitTunnelType).toInt();
   QJsonArray splitTunnelApps = rawConfig.value(frkn::config_key::splitTunnelApps).toArray();
   QJsonArray allowedDns = rawConfig.value(frkn::config_key::allowedDnsServers).toArray();
@@ -204,22 +213,25 @@ void LocalSocketController::activate(const QJsonObject &rawConfig) {
           jsAllowedIPAddesses.append(range_ipv6);
       }
 
+      // One builder for both the manual list and the preset includes: they are
+      // the same shape (an address or a CIDR) and must not drift apart.
+      auto appendAllowedV4 = [&jsAllowedIPAddesses](const QString &ipRange) {
+          const QStringList parts = ipRange.split('/');
+          QJsonObject range;
+          range.insert("address", parts.value(0));
+          range.insert("range", parts.size() > 1 ? parts.at(1).toInt() : 32);
+          range.insert("isIpv6", false);
+          jsAllowedIPAddesses.append(range);
+      };
+
       if (splitTunnelType == 1) {
-          for (auto v : splitTunnelSites) {
-              QString ipRange = v.toString();
-              if (ipRange.split('/').size() > 1){
-                  QJsonObject range;
-                  range.insert("address", ipRange.split('/')[0]);
-                  range.insert("range", atoi(ipRange.split('/')[1].toLocal8Bit()));
-                  range.insert("isIpv6", false);
-                  jsAllowedIPAddesses.append(range);
-              } else {
-                  QJsonObject range;
-                  range.insert("address",ipRange);
-                  range.insert("range", 32);
-                  range.insert("isIpv6", false);
-                  jsAllowedIPAddesses.append(range);
-              }
+          for (const auto &v : splitTunnelSites) {
+              appendAllowedV4(v.toString());
+          }
+          // Preset domains are resolved and collapsed into CIDRs by
+          // vpnconnection; here they are already ranges.
+          for (const auto &v : presetIncludeSites) {
+              appendAllowedV4(v.toString());
           }
       }
   }
@@ -233,6 +245,11 @@ void LocalSocketController::activate(const QJsonObject &rawConfig) {
           QString ipRange = v.toString();
           jsExcludedAddresses.append(ipRange);
       }
+    // Checked presets under "all except" are exactly the ranges to route
+    // around the tunnel, the same way the manual list is excluded.
+    for (const auto &v : presetExcludeSites) {
+        jsExcludedAddresses.append(v.toString());
+    }
   }
 
   // Local subnet exclusions are not a split-tunneling direction: they are

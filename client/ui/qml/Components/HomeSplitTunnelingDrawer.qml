@@ -145,9 +145,6 @@ DrawerType2 {
             LabelWithButtonType {
                 Layout.fillWidth: true
 
-                // сервисные списки — экспериментальная фича: без неё строки нет
-                visible: SettingsController.isExperimentalFeaturesEnabled
-
                 text: qsTr("Manage the service list")
                 descriptionText: SplitPresetsModel.enabledCount > 0 ? qsTr("Enabled") : qsTr("Disabled")
                 rightImageSource: "qrc:/images/controls/chevron-right.svg"

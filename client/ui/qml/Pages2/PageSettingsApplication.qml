@@ -164,26 +164,6 @@ PageType {
             DividerType {}
 
             SwitcherType {
-                id: experimentalSwitcher
-
-                Layout.fillWidth: true
-                Layout.margins: 16
-
-                text: qsTr("Experimental features")
-                descriptionText: qsTr("Experimental features list. Currently one item: service-based split tunneling. May work poorly — enable at your own risk.")
-
-                checked: SettingsController.isExperimentalFeaturesEnabled
-
-                onToggled: function() {
-                    if (checked !== SettingsController.isExperimentalFeaturesEnabled) {
-                        SettingsController.isExperimentalFeaturesEnabled = checked
-                    }
-                }
-            }
-
-            DividerType {}
-
-            SwitcherType {
                 id: endpointTogglesSwitcher
 
                 Layout.fillWidth: true
