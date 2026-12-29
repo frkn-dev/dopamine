@@ -9,6 +9,7 @@ set(HEADERS ${HEADERS}
     ${CLIENT_ROOT_DIR}/core/errorstrings.h
     ${CLIENT_ROOT_DIR}/core/server_defs.h
     ${CLIENT_ROOT_DIR}/core/api/apiDefs.h
+    ${CLIENT_ROOT_DIR}/core/api/emergencyLink.h
     ${CLIENT_ROOT_DIR}/core/qrCodeUtils.h
     ${CLIENT_ROOT_DIR}/core/controllers/coreController.h
     ${CLIENT_ROOT_DIR}/core/controllers/connectionReportController.h
@@ -85,6 +86,7 @@ set(SOURCES ${SOURCES}
     ${CLIENT_ROOT_DIR}/../common/logger/logger.cpp
     ${CLIENT_ROOT_DIR}/utils/qmlUtils.cpp
     ${CLIENT_ROOT_DIR}/core/api/apiUtils.cpp
+    ${CLIENT_ROOT_DIR}/core/api/emergencyLink.cpp
     ${CLIENT_ROOT_DIR}/core/osSignalHandler.cpp
     ${CLIENT_ROOT_DIR}/core/wgHandshakeProbe.cpp
     ${CLIENT_ROOT_DIR}/core/wgJunkParams.cpp
