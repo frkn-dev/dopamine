@@ -116,6 +116,10 @@ private:
 
     bool m_infoVisible = false;
     QString m_infoText;
+    // Key of the warning the user closed with the cross: the plate stays hidden
+    // until the next refresh re-evaluates the state (or another grant starts
+    // running out, which has its own key).
+    QString m_dismissedKey;
     QString m_activeId;
 
     QVariantList m_subscriptions;

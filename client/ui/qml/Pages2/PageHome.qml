@@ -235,16 +235,26 @@ PageType {
                             visible: SubscriptionsInfoController.alertKind !== ""
 
                             text: {
+                                var state = ""
                                 switch (SubscriptionsInfoController.alertKind) {
                                 case "trafficFull":
-                                    return qsTr("Package traffic is used up")
+                                    state = qsTr("Package traffic is used up")
+                                    break
                                 case "traffic90":
-                                    return qsTr("Package traffic is almost out")
+                                    state = qsTr("Package traffic is almost out")
+                                    break
                                 case "expired":
-                                    return qsTr("Subscription ended")
+                                    state = qsTr("Subscription ended")
+                                    break
                                 default:
-                                    return qsTr("Subscription ends soon")
+                                    state = qsTr("Subscription ends soon")
+                                    break
                                 }
+                                // Which grant is running out: the plate is tied
+                                // to the grant, and a subscription may hold
+                                // several plans at once.
+                                var plan = SubscriptionsInfoController.alertPlanTitle
+                                return plan !== "" ? plan + ": " + state : state
                             }
 
                             color: subscriptionAlert.ink
@@ -296,12 +306,14 @@ PageType {
 
                     // The action the banner is about. Same target as the plans
                     // screen, so «купить» is one tap from the warning itself.
-                    // Only a warning has an action: the calm «1 day · 2 GB left»
-                    // line must not look like an ad.
+                    // The calm line gets it too: once the warning is dismissed
+                    // the plate still says what is low, and it must not be a
+                    // dead end with only a cross to hide it.
                     Rectangle {
                         objectName: "subscriptionAlertAction"
 
                         visible: SubscriptionsInfoController.alertBannerVisible
+                                 || SubscriptionsInfoController.infoVisible
                         Layout.alignment: Qt.AlignVCenter
                         implicitWidth: alertActionLabel.implicitWidth + 26
                         implicitHeight: 34

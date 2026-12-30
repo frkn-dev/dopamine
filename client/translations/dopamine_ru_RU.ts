@@ -417,7 +417,7 @@ for the best server...</source>
 <context>
     <name>CoreController</name>
     <message>
-        <location filename="../core/controllers/coreController.cpp" line="+216"/>
+        <location filename="../core/controllers/coreController.cpp" line="+220"/>
         <location line="+18"/>
         <source>Could not load servers (%1)</source>
         <translation>Не удалось загрузить серверы (%1)</translation>
@@ -434,7 +434,7 @@ for the best server...</source>
         <translation>Для этой подписки нет серверов: тариф не активен, трафик исчерпан или сервер ещё не назначен.</translation>
     </message>
     <message>
-        <location line="+158"/>
+        <location line="+197"/>
         <source>Could not check the subscription code: no server answered. Check your connection and try again.</source>
         <translation>Не удалось проверить код подписки: ни один сервер не ответил. Проверьте соединение и попробуйте ещё раз.</translation>
     </message>
@@ -509,7 +509,7 @@ Can&apos;t be disabled for current server</source>
         <translation type="vanished">Раздельное туннелирование по сервисам</translation>
     </message>
     <message>
-        <location line="+140"/>
+        <location line="+137"/>
         <location line="+2"/>
         <source>via VPN</source>
         <translation>через VPN</translation>
@@ -536,22 +536,22 @@ Can&apos;t be disabled for current server</source>
         <translation>Раздельное туннелирование приложений</translation>
     </message>
     <message>
-        <location line="-35"/>
+        <location line="-32"/>
         <source>Manage the site list</source>
         <translation>Настроить список сайтов</translation>
     </message>
     <message>
-        <location line="+69"/>
+        <location line="+66"/>
         <source>Manage the app list</source>
         <translation>Настроить список приложений</translation>
     </message>
     <message>
-        <location line="-97"/>
+        <location line="-94"/>
         <source>Site and service split tunneling</source>
         <translation>Раздельное туннелирование сайтов и сервисов</translation>
     </message>
     <message>
-        <location line="+43"/>
+        <location line="+40"/>
         <source>Manage the service list</source>
         <translation>Настроить список сервисов</translation>
     </message>
@@ -559,7 +559,7 @@ Can&apos;t be disabled for current server</source>
 <context>
     <name>ImportController</name>
     <message>
-        <location filename="../ui/controllers/importController.cpp" line="+855"/>
+        <location filename="../ui/controllers/importController.cpp" line="+872"/>
         <source>Scanned %1 of %2.</source>
         <translation>Отсканировано %1 из %2.</translation>
     </message>
@@ -828,22 +828,22 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>PageHome</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageHome.qml" line="+240"/>
+        <location filename="../ui/qml/Pages2/PageHome.qml" line="+241"/>
         <source>Package traffic is used up</source>
         <translation>Трафик пакета закончился</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Package traffic is almost out</source>
         <translation>Трафик пакета почти закончился</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Subscription ended</source>
         <translation>Подписка закончилась</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Subscription ends soon</source>
         <translation>Подписка скоро закончится</translation>
     </message>
@@ -864,7 +864,7 @@ Already installed containers were found on the server. All installed containers 
         <translation type="vanished">Скрыть</translation>
     </message>
     <message>
-        <location line="-125"/>
+        <location line="-129"/>
         <source>Diagnostic Mode Enabled</source>
         <translation>Режим диагностики включён</translation>
     </message>
@@ -874,7 +874,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Dev-шлюз включён</translation>
     </message>
     <message>
-        <location line="+482"/>
+        <location line="+494"/>
         <source>ms</source>
         <translation>мс</translation>
     </message>
@@ -910,7 +910,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Продлить</translation>
     </message>
     <message>
-        <location line="-40"/>
+        <location line="-42"/>
         <source>%1% of the package used</source>
         <translation>Использовано %1% пакета</translation>
     </message>
@@ -3510,7 +3510,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation type="vanished">Разрешить скриншоты приложения</translation>
     </message>
     <message>
-        <location line="+179"/>
+        <location line="+159"/>
         <source>Auto start</source>
         <translation>Автозапуск</translation>
     </message>
@@ -3625,7 +3625,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Невозможно сбросить настройки во время активного соединения</translation>
     </message>
     <message>
-        <location line="-313"/>
+        <location line="-293"/>
         <source>Auto-update server list</source>
         <translation>Автообновление списка серверов</translation>
     </message>
@@ -3645,7 +3645,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Баннер на главном экране и уведомление, когда трафик пакета заканчивается или подписка подходит к концу.</translation>
     </message>
     <message>
-        <location line="+238"/>
+        <location line="+218"/>
         <source>Reload all servers from subscription</source>
         <translation>Перезагрузить все серверы из подписки</translation>
     </message>
@@ -3670,7 +3670,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Нельзя перезагрузить конфигурацию при активном подключении</translation>
     </message>
     <message>
-        <location line="-341"/>
+        <location line="-321"/>
         <source>Servers reloaded</source>
         <translation>Серверы перезагружены</translation>
     </message>
@@ -3680,16 +3680,15 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Не удалось перезагрузить серверы</translation>
     </message>
     <message>
-        <location line="+108"/>
         <source>Experimental features</source>
-        <translation>Экспериментальные функции</translation>
+        <translation type="vanished">Экспериментальные функции</translation>
     </message>
     <message>
         <source>Service-based split tunneling (choose apps/sites by service). May work poorly: enabled by your choice only.</source>
         <translation type="vanished">Раздельное туннелирование по сервисам (выбор приложений и сайтов по сервису). Может работать плохо: включайте осознанно.</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+108"/>
         <source>Allow switch off endpoints</source>
         <translation>Разрешить отключение эндпоинтов</translation>
     </message>
@@ -3709,7 +3708,7 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Если подключение не удалось или пропал интернет, повторять попытки с растущей задержкой до нажатия «Отмена» — приложение переподключится само, когда сеть вернётся. Включено по умолчанию; если выключить, неудачная попытка завершится ошибкой.</translation>
     </message>
     <message>
-        <location line="-122"/>
+        <location line="-102"/>
         <source>Subscription ID</source>
         <translation>ID подписки</translation>
     </message>
@@ -3724,16 +3723,15 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>ID подписки скопирован</translation>
     </message>
     <message>
-        <location line="+55"/>
         <source>Experimental features list. Currently one item: service-based split tunneling. May work poorly — enable at your own risk.</source>
-        <translation>Список экспериментальных функций. Пока один пункт — раздельное туннелирование по сервисам. Может работать нестабильно — включайте на свой риск.</translation>
+        <translation type="vanished">Список экспериментальных функций. Пока один пункт — раздельное туннелирование по сервисам. Может работать нестабильно — включайте на свой риск.</translation>
     </message>
     <message>
         <source>Adds a per-address switch to the server card, so an address your operator blocks can be turned off. Off by default.</source>
         <translation type="vanished">Добавляет переключатель для каждого адреса в карточке сервера, чтобы можно было отключить адрес, который блокирует оператор. По умолчанию выключено.</translation>
     </message>
     <message>
-        <location line="+39"/>
+        <location line="+74"/>
         <source>Check the tunnel after connecting</source>
         <translation>Проверять туннель после подключения</translation>
     </message>
@@ -4838,9 +4836,8 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>Выбранные сервисы идут противоположно основному соединению: мимо VPN, когда всё идёт через него, или через VPN, когда по умолчанию всё напрямую. Изменения применятся при следующем подключении.</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Experimental feature — may work poorly on some networks.</source>
-        <translation>Экспериментальная функция — на некоторых сетях может работать плохо.</translation>
+        <translation type="vanished">Экспериментальная функция — на некоторых сетях может работать плохо.</translation>
     </message>
     <message>
         <location line="+22"/>
@@ -5124,7 +5121,7 @@ Can&apos;t be disabled for current server</source>
         <translation type="vanished">Раздельное туннелирование по сервисам</translation>
     </message>
     <message>
-        <location line="+126"/>
+        <location line="+124"/>
         <location line="+2"/>
         <source>via VPN</source>
         <translation>через VPN</translation>
@@ -5151,22 +5148,22 @@ Can&apos;t be disabled for current server</source>
         <translation>Раздельное туннелирование приложений</translation>
     </message>
     <message>
-        <location line="-30"/>
+        <location line="-28"/>
         <source>Manage the site list</source>
         <translation>Настроить список сайтов</translation>
     </message>
     <message>
-        <location line="+60"/>
+        <location line="+58"/>
         <source>Manage the app list</source>
         <translation>Настроить список приложений</translation>
     </message>
     <message>
-        <location line="-87"/>
+        <location line="-85"/>
         <source>Site and service split tunneling</source>
         <translation>Раздельное туннелирование сайтов и сервисов</translation>
     </message>
     <message>
-        <location line="+40"/>
+        <location line="+38"/>
         <source>Manage the service list</source>
         <translation>Настроить список сервисов</translation>
     </message>
@@ -5349,12 +5346,12 @@ Can&apos;t be disabled for current server</source>
 <context>
     <name>PageSetupWizardConfigSource</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="+430"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="+434"/>
         <source>File with connection settings</source>
         <translation>Файл с настройками подключения</translation>
     </message>
     <message>
-        <location line="-284"/>
+        <location line="-288"/>
         <source>Connection</source>
         <translation>Соединение</translation>
     </message>
@@ -5364,7 +5361,7 @@ Can&apos;t be disabled for current server</source>
         <translation>Вставить</translation>
     </message>
     <message>
-        <location line="+244"/>
+        <location line="+248"/>
         <source>Subscription loaded</source>
         <translation>Подписка загружена</translation>
     </message>
@@ -5398,7 +5395,7 @@ Can&apos;t be disabled for current server</source>
         <translation>Отменить</translation>
     </message>
     <message>
-        <location line="-623"/>
+        <location line="-627"/>
         <source>All configurations have already been added</source>
         <translation>Все конфигурации уже были добавлены</translation>
     </message>
@@ -5472,7 +5469,7 @@ Can&apos;t be disabled for current server</source>
         <translation>Продолжить</translation>
     </message>
     <message>
-        <location line="+44"/>
+        <location line="+48"/>
         <source>Other connection options</source>
         <translation>Другие опции</translation>
     </message>
@@ -5578,7 +5575,7 @@ Can&apos;t be disabled for current server</source>
         <translation>Введите Email</translation>
     </message>
     <message>
-        <location line="-560"/>
+        <location line="-564"/>
         <source>Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard config</source>
         <translation>Не удалось распознать ввод — вставьте ключ активации, frkn:// ссылку, UUID подписки, vless:// конфигурацию или конфиг WireGuard</translation>
     </message>
@@ -7403,7 +7400,7 @@ This means that AmneziaWG keeps the fast performance of the original while addin
         <translation>AmneziaWG Legacy — устаревшая версия протокола AmneziaWG. Для обновления установите AmneziaWG и пересоздайте пользователей.</translation>
     </message>
     <message>
-        <location filename="../core/controllers/coreController.cpp" line="-454"/>
+        <location filename="../core/controllers/coreController.cpp" line="-497"/>
         <source>All configurations have already been added</source>
         <translation>Все конфигурации уже были добавлены</translation>
     </message>

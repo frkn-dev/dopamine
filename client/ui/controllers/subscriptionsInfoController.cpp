@@ -1,4 +1,5 @@
 #include "ui/controllers/subscriptionsInfoController.h"
+#include "ui/controllers/grantAlerts.h"
 
 #if defined(Q_OS_IOS)
 #include "platforms/ios/ios_controller.h"
@@ -54,6 +55,19 @@ struct SubscriptionSource
     bool isTestPurchase = false;
 };
 
+// One live grant of the subscription (the peers plane's `access` entry): its
+// own plan, its own term and its own traffic quota. A subscription carries
+// several of these at once — a Standard term, a Super Duper volume package, a
+// premium slot — and each one runs out on its own, so the plate is evaluated
+// per grant instead of against the legacy row-level limit.
+struct GrantRow
+{
+    QString planTitle;
+    QDateTime expiresAt;
+    qint64 trafficLimit = -1; // -1 = no quota on this grant
+    qint64 usedBytes = 0;
+};
+
 struct SubscriptionRow
 {
     QString id;
@@ -75,6 +89,7 @@ struct SubscriptionRow
     qint64 remainingBytes = -1;
     QDateTime expiresAt;
     bool isVolumePackage = false;
+    QVector<GrantRow> grants;
     // The api's own verdict (GET /subscription/{id} → traffic_exhausted). It is
     // the only thing that survives a quota revoke: the grant is gone, so the
     // percentages have nothing to divide, but the subscription still knows.
@@ -249,6 +264,18 @@ SubscriptionRow fetchSubscription(Settings &settings, const SubscriptionSource &
     // fill in what it can.
     const bool facts = fetchSubscriptionFacts(source.id, row);
 
+    // Live grants come from the peers plane: one row per grant, each with its
+    // own plan title, term and quota. They drive the plate; the flattened row
+    // above only feeds the Subscriptions page.
+    for (const auto &info : access) {
+        GrantRow grant;
+        grant.planTitle = info.planTitle.isEmpty() ? info.plan : info.planTitle;
+        grant.expiresAt = info.expiresAt;
+        grant.trafficLimit = info.trafficLimit;
+        grant.usedBytes = info.usedBytes;
+        row.grants.append(grant);
+    }
+
     if (code == ErrorCode::NoError && !access.isEmpty()) {
         auto info = access.first();
         if (row.planTitle.isEmpty()) {
@@ -314,6 +341,18 @@ QVariantMap rowToMap(const SubscriptionRow &row)
     map[QStringLiteral("isVolumePackage")] = row.isVolumePackage;
     map[QStringLiteral("trafficExhausted")] = row.trafficExhausted;
     map[QStringLiteral("hasDetails")] = row.hasDetails;
+
+    QVariantList grants;
+    grants.reserve(row.grants.size());
+    for (const GrantRow &grant : row.grants) {
+        QVariantMap g;
+        g[QStringLiteral("planTitle")] = grant.planTitle;
+        g[QStringLiteral("expiresAt")] = grant.expiresAt;
+        g[QStringLiteral("trafficLimit")] = grant.trafficLimit;
+        g[QStringLiteral("usedBytes")] = grant.usedBytes;
+        grants.append(g);
+    }
+    map[QStringLiteral("grants")] = grants;
     return map;
 }
 } // namespace
@@ -440,6 +479,7 @@ void SubscriptionsInfoController::cancel()
 void SubscriptionsInfoController::applyRows(const QVariantList &rows)
 {
     m_subscriptions = rows;
+    m_dismissedKey.clear();
     emit subscriptionsChanged();
     updateAlerts(rows);
     updateInfo(rows);
@@ -460,9 +500,10 @@ void SubscriptionsInfoController::setActiveId(const QString &id)
 }
 
 namespace {
-// Declared here, defined with the alert machinery below: the calm line needs the
-// same ru/en choice the warnings use.
-QString alertText(const QString &ru, const QString &en);
+using grantAlerts::alertText;
+using grantAlerts::AlertCandidate;
+using grantAlerts::evaluateGrants;
+using grantAlerts::trafficWarnThreshold;
 
 // «1 day left» / «2 days left» / «less than a day left». Plural on purpose: the
 // old «1 day(s) left» read like a placeholder in the warning it was born in.
@@ -494,79 +535,31 @@ QString bytesLeftText(qint64 left)
 
 void SubscriptionsInfoController::updateInfo(const QVariantList &rows)
 {
-    bool visible = false;
-    QString text;
+    // The detail line is the numbers of the same grant the warning is about:
+    // days from its term and the balance of its own package. No grant near its
+    // threshold means no line at all — a 30-day Standard with no quota must not
+    // read as «30 days left · 0 MB left» off the legacy row-level limit.
+    const AlertCandidate worst = evaluateGrants(rows, m_activeId, QDateTime::currentDateTime());
 
-    // Which row the numbers come from: while a warning is on, the subscription
-    // the warning is about; otherwise the one the app is dialing. A
-    // single-subscription install has no ambiguity either way.
-    const QString wantedId = m_alertVisible && !m_alertId.isEmpty() ? m_alertId : m_activeId;
-    const QVariantMap *chosen = nullptr;
-    QVariantMap held;
-    for (const QVariant &entry : rows) {
-        const QVariantMap row = entry.toMap();
-        const QString id = row.value(QStringLiteral("id")).toString();
-        if (!wantedId.isEmpty() && id == wantedId) {
-            held = row;
-            chosen = &held;
-            break;
-        }
-        if (rows.size() == 1 || !chosen) {
-            held = row;
-            chosen = &held;
-        }
-    }
-
-    if (chosen) {
-        const QDateTime expiresAt = chosen->value(QStringLiteral("expiresAt")).toDateTime();
-        int days = -1;
-        if (expiresAt.isValid()) {
-            const qint64 seconds = QDateTime::currentDateTime().secsTo(expiresAt);
-            // Round up: with 5 hours left the honest answer is «1 day left», and
-            // a term that already ran out is the warning's business, not this line.
-            days = seconds > 0 ? static_cast<int>((seconds + 86399) / 86400) : -1;
-        }
-
-        const qint64 limit = chosen->value(QStringLiteral("trafficLimit")).toLongLong();
-        const qint64 used = chosen->value(QStringLiteral("usedBytes")).toLongLong();
-
-        // The api's own remainder wins: it is the number the package counter
-        // enforces, and it survives a quota revoke. Falling back on limit-used
-        // only covers an api that did not send it.
-        qint64 bytesLeft = chosen->value(QStringLiteral("remainingBytes")).toLongLong();
-        if (bytesLeft < 0 && limit > 0) {
-            bytesLeft = qMax<qint64>(0, limit - used);
-        }
-
-        // The plate is a warning strip, not a permanent status line: it shows
-        // only in the last stretch, «less than 10 % left» — ≤ 3 days of the
-        // term (10 % of a 30-day month) or ≥ 90 % of a volume package used.
-        // Without this the home screen carried «10973 days left» forever, which
-        // says nothing. The same thresholds drive the warning above
-        // (updateAlerts: days <= 3, traffic >= 90 %).
-        const bool termNearlyOver = days >= 0 && days <= 3;
-        const bool trafficNearlyUsedUp = limit > 0 && used * 100 >= limit * 90;
-        const bool nearThreshold = termNearlyOver || trafficNearlyUsedUp;
-
-        QStringList parts;
-        // The warning headline already says what state the subscription is in
-        // and, for «expiring», how many days are left. The detail line adds the
-        // numbers it does not carry — the package balance.
-        if (nearThreshold) {
-            if (!m_alertVisible) {
-                const QString daysText = daysLeftText(days);
-                if (!daysText.isEmpty()) {
-                    parts << daysText;
-                }
+    QStringList parts;
+    if (worst.severity > 0 && worst.key != m_dismissedKey) {
+        // While a warning is on its headline already carries the days; without
+        // one the calm line has to say how long is left itself.
+        if (!m_alertVisible && worst.kind == QLatin1String("expirySoon")) {
+            const QString daysText = daysLeftText(worst.daysLeft);
+            if (!daysText.isEmpty()) {
+                parts << daysText;
             }
-            const QString bytesText = bytesLeftText(bytesLeft);
+        }
+        if (worst.kind != QLatin1String("expired")) {
+            const QString bytesText = bytesLeftText(worst.bytesLeft);
             if (!bytesText.isEmpty()) {
                 parts << bytesText;
             }
         }
-        text = parts.join(QStringLiteral(" · "));
-        visible = !text.isEmpty();
     }
+    const QString text = parts.join(QStringLiteral(" · "));
+    const bool visible = !text.isEmpty();
 
     if (visible != m_infoVisible || text != m_infoText) {
         m_infoVisible = visible;
@@ -610,164 +603,23 @@ void SubscriptionsInfoController::dismissAlert()
     if (!m_alertVisible && !m_infoVisible) {
         return;
     }
+    m_dismissedKey = m_alertKey;
     m_alertVisible = false;
     emit alertChanged();
-    // Dismissing the warning leaves the calm line in its place — the plate the
-    // user just hid the warning on still carries what is left.
+    // The cross closes the whole plate — headline, balance and the buy button.
+    // The same state reappears on the next refresh; another grant running out
+    // carries a different key and is not silenced by this dismiss.
     updateInfo(m_subscriptions);
 }
 
-namespace {
-// The banner works from the row map, so it needs the same numbers the row
-// carried from the api — not text.
-struct AlertCandidate
-{
-    int severity = 0;
-    QString kind;
-    QString id;
-    int daysLeft = -1;
-    int percent = -1;
-    QString planTitle;
-    QString key;
-    QString notifyTitle;
-    QString notifyBody;
-};
-
-QString alertText(const QString &ru, const QString &en)
-{
-    const bool russian = QLocale::system().name().startsWith(QLatin1String("ru"));
-    return russian ? ru : en;
-}
-} // namespace
-
 void SubscriptionsInfoController::updateAlerts(const QVariantList &rows)
 {
-    AlertCandidate worst;
-    const QDateTime now = QDateTime::currentDateTime();
+    // Every grant is judged on its own (evaluateGrants); the plate shows the
+    // worst one — its plan title, its kind, its numbers.
+    const AlertCandidate worst = evaluateGrants(rows, m_activeId, QDateTime::currentDateTime());
 
-    // Плашка говорит только про ту подписку, которую приложение набирает.
-    // В списке серверов, кроме неё, живут вручную добавленные конфиги и серверы
-    // прошлых подписок — без этого фильтра баннер показывал «100% пакета
-    // использовано» и «214 дней осталось» из подписки, к которой пользователь
-    // сейчас не подключён (реальный случай 24.12: новый триал + старые конфиги).
-    QVariantList scoped;
-    if (!m_activeId.isEmpty()) {
-        for (const QVariant &entry : rows) {
-            if (entry.toMap().value(QStringLiteral("id")).toString() == m_activeId) {
-                scoped.append(entry);
-            }
-        }
-    }
-    if (scoped.isEmpty()) {
-        scoped = rows;
-    }
-
-    for (const QVariant &entry : scoped) {
-        const QVariantMap row = entry.toMap();
-        const QString id = row.value(QStringLiteral("id")).toString();
-        const QString planTitle = row.value(QStringLiteral("planTitle")).toString();
-        const bool volume = row.value(QStringLiteral("isVolumePackage")).toBool();
-        const qint64 limit = row.value(QStringLiteral("trafficLimit")).toLongLong();
-        const qint64 used = row.value(QStringLiteral("usedBytes")).toLongLong();
-        const QDateTime expiresAt = row.value(QStringLiteral("expiresAt")).toDateTime();
-
-        // The api's own verdict first: once a quota is spent the grant is
-        // revoked and there is no percentage left to compute, so this flag is
-        // the only thing that still knows the package is empty.
-        if (row.value(QStringLiteral("trafficExhausted")).toBool()) {
-            AlertCandidate c;
-            c.id = id;
-            c.severity = 2;
-            c.kind = QStringLiteral("trafficFull");
-            c.percent = 100;
-            c.planTitle = planTitle;
-            c.key = QStringLiteral("traffic-full:") + id;
-            c.notifyTitle = alertText(QStringLiteral("Трафик пакета закончился"),
-                                      QStringLiteral("Package traffic used up"));
-            c.notifyBody = alertText(
-                    QStringLiteral("Докупите трафик, чтобы продолжить пользоваться VPN."),
-                    QStringLiteral("Buy more traffic to keep using the VPN."));
-            if (c.severity > worst.severity) {
-                worst = c;
-            }
-        } else if (volume && limit > 0) {
-            const int percent = static_cast<int>((used * 100) / limit);
-            if (percent >= 100) {
-                AlertCandidate c;
-            c.id = id;
-                c.severity = 2;
-                c.kind = QStringLiteral("trafficFull");
-                c.percent = percent;
-                c.planTitle = planTitle;
-                c.key = QStringLiteral("traffic-full:") + id;
-                c.notifyTitle = alertText(QStringLiteral("Трафик пакета закончился"),
-                                          QStringLiteral("Package traffic used up"));
-                c.notifyBody = alertText(
-                        QStringLiteral("Докупите трафик, чтобы продолжить пользоваться VPN."),
-                        QStringLiteral("Buy more traffic to keep using the VPN."));
-                if (c.severity > worst.severity) {
-                    worst = c;
-                }
-            } else if (percent >= 90) {
-                AlertCandidate c;
-            c.id = id;
-                c.severity = 1;
-                c.kind = QStringLiteral("traffic90");
-                c.percent = percent;
-                c.planTitle = planTitle;
-                c.key = QStringLiteral("traffic-90:") + id;
-                c.notifyTitle = alertText(QStringLiteral("Трафик пакета почти закончился"),
-                                          QStringLiteral("Package traffic is almost out"));
-                c.notifyBody = alertText(
-                        QStringLiteral("Осталось меньше 10% пакета."),
-                        QStringLiteral("Less than 10% of the package left."));
-                if (c.severity > worst.severity) {
-                    worst = c;
-                }
-            }
-        }
-
-        // Term subscription: three days of warning is enough to renew without
-        // losing a day, and the last day is the loud one.
-        if (expiresAt.isValid()) {
-            const qint64 seconds = now.secsTo(expiresAt);
-            const int days = static_cast<int>((seconds + 86399) / 86400);
-            if (seconds <= 0) {
-                AlertCandidate c;
-            c.id = id;
-                c.severity = 2;
-                c.kind = QStringLiteral("expired");
-                c.daysLeft = 0;
-                c.planTitle = planTitle;
-                c.key = QStringLiteral("expired:") + id + QLatin1Char(':') + expiresAt.toString(Qt::ISODate);
-                c.notifyTitle = alertText(QStringLiteral("Подписка закончилась"),
-                                          QStringLiteral("Subscription ended"));
-                c.notifyBody = alertText(QStringLiteral("Продлите подписку, чтобы вернуть доступ."),
-                                         QStringLiteral("Renew to get access back."));
-                if (c.severity > worst.severity) {
-                    worst = c;
-                }
-            } else if (days <= 3) {
-                AlertCandidate c;
-            c.id = id;
-                c.severity = days <= 1 ? 2 : 1;
-                c.kind = QStringLiteral("expirySoon");
-                c.daysLeft = days;
-                c.planTitle = planTitle;
-                c.key = QStringLiteral("expiry:") + id + QLatin1Char(':') + expiresAt.toString(Qt::ISODate);
-                c.notifyTitle = alertText(QStringLiteral("Подписка скоро закончится"),
-                                          QStringLiteral("Subscription ends soon"));
-                c.notifyBody = alertText(
-                        QStringLiteral("Осталось дней: %1. Продлите заранее.").arg(days),
-                        QStringLiteral("%1 day(s) left. Renew in advance.").arg(days));
-                if (c.severity > worst.severity) {
-                    worst = c;
-                }
-            }
-        }
-    }
-
-    const bool visible = worst.severity > 0 && alertsEnabled();
+    const bool visible = worst.severity > 0 && alertsEnabled()
+            && worst.key != m_dismissedKey;
     const bool changed = visible != m_alertVisible || worst.kind != m_alertKind
             || worst.daysLeft != m_alertDaysLeft || worst.percent != m_alertPercent;
 
@@ -816,7 +668,6 @@ void SubscriptionsInfoController::updateAlerts(const QVariantList &rows)
         m_settings->setShownSubscriptionAlerts(kept);
     }
 }
-
 void SubscriptionsInfoController::setBusy(bool busy)
 {
     if (m_busy == busy) {

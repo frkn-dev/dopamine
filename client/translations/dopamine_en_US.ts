@@ -403,7 +403,7 @@ the best server…</translation>
 <context>
     <name>CoreController</name>
     <message>
-        <location filename="../core/controllers/coreController.cpp" line="+216"/>
+        <location filename="../core/controllers/coreController.cpp" line="+220"/>
         <location line="+18"/>
         <source>Could not load servers (%1)</source>
         <translation>Could not load servers (%1)</translation>
@@ -420,7 +420,7 @@ the best server…</translation>
         <translation>No servers for this subscription: the plan is not active, its traffic is used up, or no server is assigned to it yet.</translation>
     </message>
     <message>
-        <location line="+200"/>
+        <location line="+239"/>
         <source>Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard config</source>
         <translation type="unfinished">Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard config</translation>
     </message>
@@ -474,7 +474,7 @@ Can&apos;t be disabled for current server</translation>
         <translation type="vanished">Service-based split tunneling</translation>
     </message>
     <message>
-        <location line="+140"/>
+        <location line="+137"/>
         <location line="+2"/>
         <source>via VPN</source>
         <translation>via VPN</translation>
@@ -501,22 +501,22 @@ Can&apos;t be disabled for current server</translation>
         <translation>App-based split tunneling</translation>
     </message>
     <message>
-        <location line="-35"/>
+        <location line="-32"/>
         <source>Manage the site list</source>
         <translation>Manage the site list</translation>
     </message>
     <message>
-        <location line="+69"/>
+        <location line="+66"/>
         <source>Manage the app list</source>
         <translation>Manage the app list</translation>
     </message>
     <message>
-        <location line="-97"/>
+        <location line="-94"/>
         <source>Site and service split tunneling</source>
         <translation>Site and service split tunneling</translation>
     </message>
     <message>
-        <location line="+43"/>
+        <location line="+40"/>
         <source>Manage the service list</source>
         <translation>Manage the service list</translation>
     </message>
@@ -524,7 +524,7 @@ Can&apos;t be disabled for current server</translation>
 <context>
     <name>ImportController</name>
     <message>
-        <location filename="../ui/controllers/importController.cpp" line="+855"/>
+        <location filename="../ui/controllers/importController.cpp" line="+872"/>
         <source>Scanned %1 of %2.</source>
         <translation>Scanned %1 of %2.</translation>
     </message>
@@ -773,27 +773,27 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>PageHome</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageHome.qml" line="+240"/>
+        <location filename="../ui/qml/Pages2/PageHome.qml" line="+241"/>
         <source>Package traffic is used up</source>
         <translation>Package traffic is used up</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Package traffic is almost out</source>
         <translation>Package traffic is almost out</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Subscription ended</source>
         <translation>Subscription ended</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Subscription ends soon</source>
         <translation>Subscription ends soon</translation>
     </message>
     <message>
-        <location line="-125"/>
+        <location line="-129"/>
         <source>Diagnostic Mode Enabled</source>
         <translation>Diagnostic Mode Enabled</translation>
     </message>
@@ -803,7 +803,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Dev gateway enabled</translation>
     </message>
     <message>
-        <location line="+131"/>
+        <location line="+141"/>
         <source>%1% of the package used</source>
         <translation>%1% of the package used</translation>
     </message>
@@ -817,7 +817,7 @@ Already installed containers were found on the server. All installed containers 
         <translation type="vanished">%1 day(s) left</translation>
     </message>
     <message>
-        <location line="+44"/>
+        <location line="+46"/>
         <source>Buy</source>
         <translation>Buy</translation>
     </message>
@@ -3220,7 +3220,7 @@ Already installed containers were found on the server. All installed containers 
         <translation type="vanished">Allow application screenshots</translation>
     </message>
     <message>
-        <location line="+158"/>
+        <location line="+138"/>
         <source>Enable notifications</source>
         <translation>Enable notifications</translation>
     </message>
@@ -3295,12 +3295,11 @@ Already installed containers were found on the server. All installed containers 
         <translation type="vanished">Disabled</translation>
     </message>
     <message>
-        <location line="-196"/>
         <source>Experimental features list. Currently one item: service-based split tunneling. May work poorly — enable at your own risk.</source>
-        <translation>Experimental features list. Currently one item: service-based split tunneling. May work poorly — enable at your own risk.</translation>
+        <translation type="vanished">Experimental features list. Currently one item: service-based split tunneling. May work poorly — enable at your own risk.</translation>
     </message>
     <message>
-        <location line="+39"/>
+        <location line="-157"/>
         <source>Check the tunnel after connecting</source>
         <translation>Check the tunnel after connecting</translation>
     </message>
@@ -3346,7 +3345,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Cannot reset settings during active connection</translation>
     </message>
     <message>
-        <location line="-313"/>
+        <location line="-293"/>
         <source>Auto-update server list</source>
         <translation>Auto-update server list</translation>
     </message>
@@ -3376,12 +3375,11 @@ Already installed containers were found on the server. All installed containers 
         <translation>Banner on the home screen and a notification when the package traffic runs out or the subscription is about to end.</translation>
     </message>
     <message>
-        <location line="+19"/>
         <source>Experimental features</source>
-        <translation>Experimental features</translation>
+        <translation type="vanished">Experimental features</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+19"/>
         <source>Allow switch off endpoints</source>
         <translation>Allow switch off endpoints</translation>
     </message>
@@ -3401,12 +3399,12 @@ Already installed containers were found on the server. All installed containers 
         <translation>If the connection fails or the internet disappears, keep retrying with a growing delay until you press Cancel — the app reconnects by itself when the network is back. On by default; when disabled, a failed attempt stops with an error.</translation>
     </message>
     <message>
-        <location line="-102"/>
+        <location line="-82"/>
         <source>Periodically checks the server catalog version and refreshes the list only when it changed on the server.</source>
         <translation>Periodically checks the server catalog version and refreshes the list only when it changed on the server.</translation>
     </message>
     <message>
-        <location line="+259"/>
+        <location line="+239"/>
         <source>Reload all servers from subscription</source>
         <translation>Reload all servers from subscription</translation>
     </message>
@@ -3431,7 +3429,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Cannot reload configuration during active connection</translation>
     </message>
     <message>
-        <location line="-341"/>
+        <location line="-321"/>
         <source>Servers reloaded</source>
         <translation>Servers reloaded</translation>
     </message>
@@ -4488,9 +4486,8 @@ Already installed containers were found on the server. All installed containers 
         <translation>Selected services are routed opposite to the default connection: bypass VPN when everything goes through it, or via VPN when the default is direct. Changes apply on the next connection.</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Experimental feature — may work poorly on some networks.</source>
-        <translation>Experimental feature — may work poorly on some networks.</translation>
+        <translation type="vanished">Experimental feature — may work poorly on some networks.</translation>
     </message>
     <message>
         <location line="+22"/>
@@ -4764,7 +4761,7 @@ Can&apos;t be disabled for current server</translation>
         <translation type="vanished">Service-based split tunneling</translation>
     </message>
     <message>
-        <location line="+126"/>
+        <location line="+124"/>
         <location line="+2"/>
         <source>via VPN</source>
         <translation>via VPN</translation>
@@ -4791,22 +4788,22 @@ Can&apos;t be disabled for current server</translation>
         <translation>App-based split tunneling</translation>
     </message>
     <message>
-        <location line="-30"/>
+        <location line="-28"/>
         <source>Manage the site list</source>
         <translation>Manage the site list</translation>
     </message>
     <message>
-        <location line="+60"/>
+        <location line="+58"/>
         <source>Manage the app list</source>
         <translation>Manage the app list</translation>
     </message>
     <message>
-        <location line="-87"/>
+        <location line="-85"/>
         <source>Site and service split tunneling</source>
         <translation>Site and service split tunneling</translation>
     </message>
     <message>
-        <location line="+40"/>
+        <location line="+38"/>
         <source>Manage the service list</source>
         <translation>Manage the service list</translation>
     </message>
@@ -4989,7 +4986,7 @@ Can&apos;t be disabled for current server</translation>
 <context>
     <name>PageSetupWizardConfigSource</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="+516"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="+520"/>
         <source>Subscription loaded</source>
         <translation>Subscription loaded</translation>
     </message>
@@ -5021,7 +5018,7 @@ Can&apos;t be disabled for current server</translation>
         <translation>Cancel</translation>
     </message>
     <message>
-        <location line="-541"/>
+        <location line="-545"/>
         <source>Connection</source>
         <translation>Connection</translation>
     </message>
@@ -5105,7 +5102,7 @@ Can&apos;t be disabled for current server</translation>
         <translation>Continue</translation>
     </message>
     <message>
-        <location line="+44"/>
+        <location line="+48"/>
         <source>Other connection options</source>
         <translation>Other connection options</translation>
     </message>
@@ -5214,7 +5211,7 @@ Can&apos;t be disabled for current server</translation>
         <translation>Enter your email</translation>
     </message>
     <message>
-        <location line="-560"/>
+        <location line="-564"/>
         <source>Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard config</source>
         <translation>Unrecognized input — paste an activation key, frkn:// link, subscription UUID, vless:// configuration, or a WireGuard config</translation>
     </message>
@@ -6942,7 +6939,7 @@ For more detailed information, you can
         <translation>AmneziaWG Legacy is a outdated version of AmneziaWG protocol. To upgrade, install AmneziaWG and recreate users.</translation>
     </message>
     <message>
-        <location filename="../core/controllers/coreController.cpp" line="-412"/>
+        <location filename="../core/controllers/coreController.cpp" line="-455"/>
         <source>All configurations have already been added</source>
         <translation>All configurations have already been added</translation>
     </message>
