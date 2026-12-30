@@ -138,6 +138,18 @@ public:
         m_settings.setValue("Conf/subscriptionAlertsShown", keys);
     }
 
+    // Alert keys the user closed with the cross, stored as "key|epochSeconds".
+    // A dismissal lives for a day: the plate must not return on the next
+    // refresh, and must not stay hidden forever either.
+    QStringList dismissedSubscriptionAlerts() const
+    {
+        return m_settings.value("Conf/subscriptionAlertsDismissed").toStringList();
+    }
+    void setDismissedSubscriptionAlerts(const QStringList &entries)
+    {
+        m_settings.setValue("Conf/subscriptionAlertsDismissed", entries);
+    }
+
     bool isSaveLogs() const
     {
         return m_settings.value("Conf/saveLogs", false).toBool();

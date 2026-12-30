@@ -773,7 +773,7 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>PageHome</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageHome.qml" line="+241"/>
+        <location filename="../ui/qml/Pages2/PageHome.qml" line="+247"/>
         <source>Package traffic is used up</source>
         <translation>Package traffic is used up</translation>
     </message>
@@ -793,7 +793,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Subscription ends soon</translation>
     </message>
     <message>
-        <location line="-129"/>
+        <location line="-135"/>
         <source>Diagnostic Mode Enabled</source>
         <translation>Diagnostic Mode Enabled</translation>
     </message>
@@ -803,7 +803,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Dev gateway enabled</translation>
     </message>
     <message>
-        <location line="+141"/>
+        <location line="+144"/>
         <source>%1% of the package used</source>
         <translation>%1% of the package used</translation>
     </message>
@@ -817,7 +817,7 @@ Already installed containers were found on the server. All installed containers 
         <translation type="vanished">%1 day(s) left</translation>
     </message>
     <message>
-        <location line="+46"/>
+        <location line="+39"/>
         <source>Buy</source>
         <translation>Buy</translation>
     </message>
@@ -827,7 +827,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Renew</translation>
     </message>
     <message>
-        <location line="+311"/>
+        <location line="+314"/>
         <source>ms</source>
         <translation>ms</translation>
     </message>
@@ -4815,7 +4815,7 @@ Can&apos;t be disabled for current server</translation>
         <translation type="vanished">Subscriptions</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsSubscriptions.qml" line="+59"/>
+        <location filename="../ui/qml/Pages2/PageSettingsSubscriptions.qml" line="+86"/>
         <source>Every subscription this device is linked to</source>
         <translation>Every subscription this device is linked to</translation>
     </message>
@@ -4825,58 +4825,104 @@ Can&apos;t be disabled for current server</translation>
         <translation>No subscriptions found on this device</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+44"/>
         <source>Subscription ID</source>
         <translation>Subscription ID</translation>
     </message>
     <message>
-        <location line="+21"/>
+        <location line="+29"/>
         <source>Short code</source>
         <translation>Short code</translation>
     </message>
     <message>
-        <location line="+21"/>
         <source>Plan</source>
-        <translation>Plan</translation>
+        <translation type="vanished">Plan</translation>
     </message>
     <message>
-        <location line="+14"/>
         <source>Valid until</source>
-        <translation>Valid until</translation>
+        <translation type="vanished">Valid until</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>expired</source>
-        <translation>expired</translation>
+        <translation type="vanished">expired</translation>
     </message>
     <message>
-        <location line="+17"/>
         <source>Traffic</source>
-        <translation>Traffic</translation>
+        <translation type="vanished">Traffic</translation>
     </message>
     <message>
-        <location line="+3"/>
         <source>unlimited</source>
-        <translation>unlimited</translation>
+        <translation type="vanished">unlimited</translation>
     </message>
     <message>
-        <location line="-70"/>
-        <location line="+21"/>
+        <location line="-21"/>
+        <location line="+29"/>
         <source>Copied</source>
         <translation>Copied</translation>
     </message>
     <message>
-        <location line="-84"/>
+        <location line="-120"/>
+        <location line="+203"/>
         <source>Cancel</source>
         <translation>Cancel</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="-236"/>
+        <source>until %1 · expired</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>until %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>%1 of %2 used</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1 left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Access</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+46"/>
         <source>Subscription</source>
         <translation>Subscription</translation>
     </message>
     <message>
-        <location line="+137"/>
+        <location line="+167"/>
+        <source>Remove from this device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Its servers leave this device and their tunnels are released; the subscription itself stays on the account</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Remove this subscription from the device?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Servers of this subscription are removed from this device and their tunnels are released on the server. Nothing happens to the subscription itself.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+37"/>
         <source>Add subscription</source>
         <translation>Add subscription</translation>
     </message>

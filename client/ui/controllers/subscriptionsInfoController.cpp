@@ -345,11 +345,27 @@ QVariantMap rowToMap(const SubscriptionRow &row)
     QVariantList grants;
     grants.reserve(row.grants.size());
     for (const GrantRow &grant : row.grants) {
+        const QDateTime local = grant.expiresAt.isValid() ? grant.expiresAt.toLocalTime()
+                                                          : QDateTime();
+        const qint64 remaining = grant.trafficLimit > 0
+                ? qMax<qint64>(0, grant.trafficLimit - grant.usedBytes)
+                : -1;
         QVariantMap g;
         g[QStringLiteral("planTitle")] = grant.planTitle;
         g[QStringLiteral("expiresAt")] = grant.expiresAt;
         g[QStringLiteral("trafficLimit")] = grant.trafficLimit;
         g[QStringLiteral("usedBytes")] = grant.usedBytes;
+        // Display fields for the Subscriptions page: the same date and balance
+        // wording as the row itself, but per grant.
+        g[QStringLiteral("expiresText")] = local.isValid()
+                ? local.toString(QStringLiteral("d MMM yyyy")) : QString();
+        g[QStringLiteral("expired")] = local.isValid() && local < QDateTime::currentDateTime();
+        g[QStringLiteral("hasTraffic")] = grant.trafficLimit > 0;
+        g[QStringLiteral("usedText")] = grant.trafficLimit > 0
+                ? formatGb(grant.usedBytes) : QString();
+        g[QStringLiteral("limitText")] = grant.trafficLimit > 0
+                ? formatGb(grant.trafficLimit) : QString();
+        g[QStringLiteral("remainingText")] = remaining >= 0 ? formatGb(remaining) : QString();
         grants.append(g);
     }
     map[QStringLiteral("grants")] = grants;
@@ -479,10 +495,8 @@ void SubscriptionsInfoController::cancel()
 void SubscriptionsInfoController::applyRows(const QVariantList &rows)
 {
     m_subscriptions = rows;
-    m_dismissedKey.clear();
     emit subscriptionsChanged();
     updateAlerts(rows);
-    updateInfo(rows);
 }
 
 void SubscriptionsInfoController::setActiveId(const QString &id)
@@ -494,16 +508,12 @@ void SubscriptionsInfoController::setActiveId(const QString &id)
     emit activeIdChanged();
     // Другая подписка в наборе — её же и предупреждения: строки уже под рукой.
     updateAlerts(m_subscriptions);
-    // Another subscription is being dialed: its numbers are the ones the plate
-    // has to show, and the rows are already in hand.
-    updateInfo(m_subscriptions);
 }
 
 namespace {
 using grantAlerts::alertText;
 using grantAlerts::AlertCandidate;
 using grantAlerts::evaluateGrants;
-using grantAlerts::trafficWarnThreshold;
 
 // «1 day left» / «2 days left» / «less than a day left». Plural on purpose: the
 // old «1 day(s) left» read like a placeholder in the warning it was born in.
@@ -531,47 +541,38 @@ QString bytesLeftText(qint64 left)
     return alertText(QStringLiteral("%1 осталось").arg(amount),
                      QStringLiteral("%1 left").arg(amount));
 }
+
+// A dismissal lives for a day: the plate must not come back on the next refresh
+// after the cross, and must not stay hidden forever either.
+constexpr qint64 kDismissedAlertSeconds = 24 * 3600;
+
+QStringList liveDismissals(const Settings &settings, qint64 nowSeconds)
+{
+    QStringList kept;
+    for (const QString &entry : settings.dismissedSubscriptionAlerts()) {
+        const int sep = entry.lastIndexOf(QLatin1Char('|'));
+        if (sep <= 0) {
+            continue;
+        }
+        const qint64 at = entry.mid(sep + 1).toLongLong();
+        if (at > 0 && nowSeconds - at < kDismissedAlertSeconds) {
+            kept.append(entry);
+        }
+    }
+    return kept;
+}
+
+bool isDismissed(const QStringList &dismissals, const QString &key)
+{
+    for (const QString &entry : dismissals) {
+        const int sep = entry.lastIndexOf(QLatin1Char('|'));
+        if (sep > 0 && entry.left(sep) == key) {
+            return true;
+        }
+    }
+    return false;
+}
 } // namespace
-
-void SubscriptionsInfoController::updateInfo(const QVariantList &rows)
-{
-    // The detail line is the numbers of the same grant the warning is about:
-    // days from its term and the balance of its own package. No grant near its
-    // threshold means no line at all — a 30-day Standard with no quota must not
-    // read as «30 days left · 0 MB left» off the legacy row-level limit.
-    const AlertCandidate worst = evaluateGrants(rows, m_activeId, QDateTime::currentDateTime());
-
-    QStringList parts;
-    if (worst.severity > 0 && worst.key != m_dismissedKey) {
-        // While a warning is on its headline already carries the days; without
-        // one the calm line has to say how long is left itself.
-        if (!m_alertVisible && worst.kind == QLatin1String("expirySoon")) {
-            const QString daysText = daysLeftText(worst.daysLeft);
-            if (!daysText.isEmpty()) {
-                parts << daysText;
-            }
-        }
-        if (worst.kind != QLatin1String("expired")) {
-            const QString bytesText = bytesLeftText(worst.bytesLeft);
-            if (!bytesText.isEmpty()) {
-                parts << bytesText;
-            }
-        }
-    }
-    const QString text = parts.join(QStringLiteral(" · "));
-    const bool visible = !text.isEmpty();
-
-    if (visible != m_infoVisible || text != m_infoText) {
-        m_infoVisible = visible;
-        m_infoText = text;
-        emit alertChanged();
-    }
-}
-
-QString SubscriptionsInfoController::alertDaysText() const
-{
-    return m_alertKind == QLatin1String("expirySoon") ? daysLeftText(m_alertDaysLeft) : QString();
-}
 
 bool SubscriptionsInfoController::alertsEnabled() const
 {
@@ -585,89 +586,131 @@ void SubscriptionsInfoController::setAlertsEnabled(bool enabled)
     }
     m_settings->setSubscriptionAlertsEnabled(enabled);
     emit alertsEnabledChanged();
-    // Turning the warnings back on should re-evaluate them right away, and the
-    // ones already announced must not fire again for the same state.
-    if (enabled) {
-        updateAlerts(m_subscriptions);
-    } else {
-        m_alertVisible = false;
-        emit alertChanged();
-    }
-    // Either way the calm line has to follow: it is hidden only while a warning
-    // is actually on screen.
-    updateInfo(m_subscriptions);
+    // Turning the warnings back on re-evaluates them right away; the ones
+    // already announced must not fire again for the same state.
+    updateAlerts(m_subscriptions);
 }
 
-void SubscriptionsInfoController::dismissAlert()
+void SubscriptionsInfoController::dismissAlert(const QString &key)
 {
-    if (!m_alertVisible && !m_infoVisible) {
+    if (!m_settings) {
         return;
     }
-    m_dismissedKey = m_alertKey;
-    m_alertVisible = false;
-    emit alertChanged();
-    // The cross closes the whole plate — headline, balance and the buy button.
-    // The same state reappears on the next refresh; another grant running out
-    // carries a different key and is not silenced by this dismiss.
-    updateInfo(m_subscriptions);
+    const qint64 now = QDateTime::currentSecsSinceEpoch();
+    QStringList dismissals = liveDismissals(*m_settings, now);
+
+    QStringList keys;
+    if (key.isEmpty()) {
+        // No key: the cross on the plate closes every line it shows.
+        for (const QVariant &entry : m_alerts) {
+            keys.append(entry.toMap().value(QStringLiteral("key")).toString());
+        }
+    } else {
+        keys.append(key);
+    }
+    for (const QString &k : keys) {
+        if (!k.isEmpty() && !isDismissed(dismissals, k)) {
+            dismissals.append(k + QLatin1Char('|') + QString::number(now));
+        }
+    }
+    m_settings->setDismissedSubscriptionAlerts(dismissals);
+    updateAlerts(m_subscriptions);
 }
 
 void SubscriptionsInfoController::updateAlerts(const QVariantList &rows)
 {
-    // Every grant is judged on its own (evaluateGrants); the plate shows the
-    // worst one — its plan title, its kind, its numbers.
-    const AlertCandidate worst = evaluateGrants(rows, m_activeId, QDateTime::currentDateTime());
+    const QDateTime now = QDateTime::currentDateTime();
+    const grantAlerts::AlertSet set = evaluateGrants(rows, m_activeId, now);
+    const QStringList dismissals = m_settings ? liveDismissals(*m_settings, now.toSecsSinceEpoch())
+                                              : QStringList();
 
-    const bool visible = worst.severity > 0 && alertsEnabled()
-            && worst.key != m_dismissedKey;
-    const bool changed = visible != m_alertVisible || worst.kind != m_alertKind
-            || worst.daysLeft != m_alertDaysLeft || worst.percent != m_alertPercent;
+    // Two lines at most: the traffic package and the term. Each is its own
+    // grant state with its own key, so both can be on the plate at once and
+    // dismissing one leaves the other.
+    QVariantList alerts;
+    int severity = 0;
+    auto append = [&](const AlertCandidate &c) {
+        if (c.severity <= 0 || isDismissed(dismissals, c.key)) {
+            return;
+        }
+        QVariantMap entry;
+        entry[QStringLiteral("kind")] = c.kind;
+        entry[QStringLiteral("severity")] = c.severity;
+        entry[QStringLiteral("planTitle")] = c.planTitle;
+        entry[QStringLiteral("daysLeft")] = c.daysLeft;
+        entry[QStringLiteral("daysText")] = daysLeftText(c.daysLeft);
+        entry[QStringLiteral("percent")] = c.percent;
+        // A spent package has nothing left to measure: «100% of the package
+        // used · 0 MB left» read worse than no tail at all.
+        entry[QStringLiteral("detail")] = c.kind == QLatin1String("trafficFull")
+                ? QString()
+                : bytesLeftText(c.bytesLeft);
+        entry[QStringLiteral("key")] = c.key;
+        alerts.append(entry);
+        severity = qMax(severity, c.severity);
+    };
+    append(set.traffic);
+    append(set.term);
 
+    const bool visible = !alerts.isEmpty() && alertsEnabled();
+    const bool changed = alerts != m_alerts || visible != m_alertVisible
+            || severity != m_alertSeverity;
+    m_alerts = alerts;
+    m_alertSeverity = severity;
     m_alertVisible = visible;
-    m_alertKind = worst.kind;
-    m_alertSeverity = worst.severity;
-    m_alertDaysLeft = worst.daysLeft;
-    m_alertPercent = worst.percent;
-    m_alertPlanTitle = worst.planTitle;
-    m_alertKey = worst.key;
-    m_alertId = worst.id;
     if (changed) {
         emit alertChanged();
     }
 
-    // One system notification per state, and only while the warning is on: the
-    // banner is the in-app channel, this is the one that reaches a closed app.
-    if (!worst.severity || !m_settings || !alertsEnabled()) {
+    // One system notification per state, and only while the warnings are on:
+    // the plate is the in-app channel, this is the one that reaches a closed
+    // app. The traffic and the term warnings carry different keys, so each is
+    // announced on its own.
+    if (!m_settings || !alertsEnabled()) {
         return;
     }
     QStringList shown = m_settings->shownSubscriptionAlerts();
-    if (shown.contains(worst.key)) {
-        return;
-    }
+    bool shownChanged = false;
+    QSet<QString> live;
+    for (const AlertCandidate &c : {set.traffic, set.term}) {
+        if (c.severity <= 0) {
+            continue;
+        }
+        live.insert(c.key);
+        if (shown.contains(c.key)) {
+            continue;
+        }
 #if defined(Q_OS_IOS)
-    IosController::postLocalNotification(worst.notifyTitle, worst.notifyBody);
-#else
-    Q_UNUSED(worst);
+        IosController::postLocalNotification(c.notifyTitle, c.notifyBody);
 #endif
-    shown.append(worst.key);
-    m_settings->setShownSubscriptionAlerts(shown);
-
+        shown.append(c.key);
+        shownChanged = true;
+    }
     // Keep the list from growing forever: a key is dropped once its state is
     // gone, so the same exhaustion can be announced again next month.
-    QSet<QString> live;
-    if (worst.severity) {
-        live.insert(worst.key);
-    }
     QStringList kept;
-    for (const QString &key : shown) {
-        if (live.contains(key) || key != worst.key) {
-            kept.append(key);
+    for (const QString &k : shown) {
+        if (live.contains(k)) {
+            kept.append(k);
         }
     }
-    if (kept.size() != shown.size()) {
+    if (shownChanged || kept != shown) {
         m_settings->setShownSubscriptionAlerts(kept);
     }
 }
+
+void SubscriptionsInfoController::removeSubscription(const QString &id)
+{
+    if (!m_serversModel || id.isEmpty()) {
+        return;
+    }
+    // The device's own server list is what goes: the api keeps the subscription
+    // itself (it can be added back by key or link). refresh() then rebuilds the
+    // rows from what is left.
+    m_serversModel->removeSubscription(id);
+    refresh();
+}
+
 void SubscriptionsInfoController::setBusy(bool busy)
 {
     if (m_busy == busy) {

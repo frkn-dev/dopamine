@@ -14,6 +14,33 @@ import "../Components"
 PageType {
     id: root
 
+    // What a grant line says: its term (if any) and its package balance (if
+    // any). A subscription can hold several grants — a Standard term, a Super
+    // Duper package, a premium slot — and each is its own line.
+    function grantDetail(grant) {
+        var parts = []
+
+        if (grant.expiresText && grant.expiresText !== "") {
+            parts.push(grant.expired
+                       ? qsTr("until %1 · expired").arg(grant.expiresText)
+                       : qsTr("until %1").arg(grant.expiresText))
+        }
+        if (grant.hasTraffic) {
+            parts.push(qsTr("%1 of %2 used").arg(grant.usedText).arg(grant.limitText))
+            if (grant.remainingText && grant.remainingText !== "") {
+                parts.push(qsTr("%1 left").arg(grant.remainingText))
+            }
+        }
+        return parts.join(" · ")
+    }
+
+    function grantTitle(grant) {
+        if (!grant.planTitle || grant.planTitle === "" || grant.planTitle === "Доступ") {
+            return qsTr("Access")
+        }
+        return grant.planTitle
+    }
+
     Component.onCompleted: function() {
         // Force a fresh read: the list may hold rows of a subscription that
         // was replaced since the last visit, and the copy button then hands
@@ -78,94 +105,169 @@ PageType {
             width: listView.width
             spacing: 0
 
-            // Subscription id: the whole thing is what support asks for, so a
-            // tap copies it instead of truncating it in the UI.
-            LabelWithButtonType {
+            // One card per subscription: its id, its grants and the remove
+            // action belong together, and the gap between cards is what tells
+            // one subscription from another at a glance.
+            Rectangle {
+                id: card
+
                 Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Layout.topMargin: 10
+                Layout.bottomMargin: 10
 
-                text: qsTr("Subscription ID")
-                descriptionText: modelData.id
-                descriptionOnTop: true
+                implicitHeight: cardContent.implicitHeight
+                radius: 16
 
-                rightImageSource: "qrc:/images/controls/copy.svg"
+                color: DopamineStyle.color.onyxBlack
+                border.color: DopamineStyle.color.slateGray
+                border.width: 1
 
-                clickedFunction: function() {
-                    SubscriptionsInfoController.copyToClipboard(modelData.id)
-                    PageController.showNotificationMessage(qsTr("Copied"))
+                ColumnLayout {
+                    id: cardContent
+
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+
+                    spacing: 0
+
+                    // Subscription id: the whole thing is what support asks for,
+                    // so a tap copies it instead of truncating it in the UI.
+                    LabelWithButtonType {
+                        Layout.fillWidth: true
+
+                        text: qsTr("Subscription ID")
+                        descriptionText: modelData.id
+                        descriptionOnTop: true
+
+                        rightImageSource: "qrc:/images/controls/copy.svg"
+
+                        clickedFunction: function() {
+                            SubscriptionsInfoController.copyToClipboard(modelData.id)
+                            PageController.showNotificationMessage(qsTr("Copied"))
+                        }
+                    }
+
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 0
+
+                        visible: modelData.code !== ""
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.leftMargin: 16
+                            Layout.rightMargin: 16
+                            height: 1
+                            color: DopamineStyle.color.slateGray
+                        }
+
+                        LabelWithButtonType {
+                            Layout.fillWidth: true
+
+                            text: qsTr("Short code")
+                            descriptionText: modelData.code
+                            descriptionOnTop: true
+
+                            rightImageSource: "qrc:/images/controls/copy.svg"
+
+                            clickedFunction: function() {
+                                SubscriptionsInfoController.copyToClipboard(modelData.code)
+                                PageController.showNotificationMessage(qsTr("Copied"))
+                            }
+                        }
+                    }
+
+                    // Grants: each plan of this subscription on its own line —
+                    // its term and its package balance, never the flattened
+                    // legacy row numbers (they read «1.2 GB / 1 GB» for an
+                    // unlimited Standard and «0 MB left» on a fresh month).
+                    Repeater {
+                        model: modelData.grants
+
+                        delegate: ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 0
+
+                            Rectangle {
+                                Layout.fillWidth: true
+                                Layout.leftMargin: 16
+                                Layout.rightMargin: 16
+                                height: 1
+                                color: DopamineStyle.color.slateGray
+                            }
+
+                            Text {
+                                Layout.fillWidth: true
+                                Layout.leftMargin: 16
+                                Layout.rightMargin: 16
+                                Layout.topMargin: 14
+
+                                text: root.grantTitle(modelData)
+
+                                color: DopamineStyle.color.paleGray
+                                font.pixelSize: 16
+                                font.weight: 600
+                                elide: Text.ElideRight
+                                wrapMode: Text.NoWrap
+                            }
+
+                            Text {
+                                Layout.fillWidth: true
+                                Layout.leftMargin: 16
+                                Layout.rightMargin: 16
+                                Layout.topMargin: 2
+                                Layout.bottomMargin: 14
+
+                                visible: text !== ""
+
+                                text: root.grantDetail(modelData)
+
+                                color: modelData.expired
+                                       ? DopamineStyle.color.richBrown
+                                       : DopamineStyle.color.mutedGray
+                                font.pixelSize: 13
+                                lineHeight: 1.2
+                                wrapMode: Text.WordWrap
+                            }
+                        }
+                    }
+
+                    // Remove from this device: the same action as «Delete» in
+                    // the servers list filter — tunnels are released on the api,
+                    // the subscription itself stays on the account.
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.leftMargin: 16
+                        Layout.rightMargin: 16
+                        height: 1
+                        color: DopamineStyle.color.slateGray
+                    }
+
+                    LabelWithButtonType {
+                        Layout.fillWidth: true
+
+                        text: qsTr("Remove from this device")
+                        textColor: DopamineStyle.color.vibrantRed
+                        descriptionText: qsTr("Its servers leave this device and their tunnels are released; the subscription itself stays on the account")
+                        descriptionOnTop: true
+
+                        clickedFunction: function() {
+                            showQuestionDrawer(qsTr("Remove this subscription from the device?"),
+                                               qsTr("Servers of this subscription are removed from this device and their tunnels are released on the server. Nothing happens to the subscription itself."),
+                                               qsTr("Remove"),
+                                               qsTr("Cancel"),
+                                               function() {
+                                                   PeersImportController.forgetSubscription(modelData.id)
+                                                   SubscriptionsInfoController.removeSubscription(modelData.id)
+                                               },
+                                               function() {})
+                        }
+                    }
                 }
             }
-
-            DividerType {
-                visible: modelData.code !== ""
-            }
-
-            LabelWithButtonType {
-                Layout.fillWidth: true
-
-                visible: modelData.code !== ""
-
-                text: qsTr("Short code")
-                descriptionText: modelData.code
-                descriptionOnTop: true
-
-                rightImageSource: "qrc:/images/controls/copy.svg"
-
-                clickedFunction: function() {
-                    SubscriptionsInfoController.copyToClipboard(modelData.code)
-                    PageController.showNotificationMessage(qsTr("Copied"))
-                }
-            }
-
-            DividerType {
-                visible: modelData.planTitle !== ""
-            }
-
-            LabelWithButtonType {
-                Layout.fillWidth: true
-
-                visible: modelData.planTitle !== ""
-
-                text: qsTr("Plan")
-                descriptionText: modelData.planTitle
-                descriptionOnTop: true
-            }
-
-            DividerType {
-                visible: modelData.expiresText !== ""
-            }
-
-            LabelWithButtonType {
-                Layout.fillWidth: true
-
-                visible: modelData.expiresText !== ""
-
-                text: qsTr("Valid until")
-                descriptionText: modelData.expired
-                                 ? modelData.expiresText + " · " + qsTr("expired")
-                                 : modelData.expiresText
-                descriptionOnTop: true
-                descriptionColor: modelData.expired
-                                  ? DopamineStyle.color.richBrown
-                                  : DopamineStyle.color.mutedGray
-            }
-
-            DividerType {
-                visible: modelData.hasTraffic
-            }
-
-            LabelWithButtonType {
-                Layout.fillWidth: true
-
-                visible: modelData.hasTraffic
-
-                text: qsTr("Traffic")
-                descriptionText: modelData.limitText !== ""
-                                 ? modelData.usedText + " / " + modelData.limitText
-                                 : modelData.usedText + " / " + qsTr("unlimited")
-                descriptionOnTop: true
-            }
-
-            DividerType {}
         }
     }
 

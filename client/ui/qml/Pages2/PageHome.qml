@@ -162,6 +162,13 @@ PageType {
             // there is the only place that does not push the connect button and
             // the server card around — and it carries the action it talks about:
             // renew, or buy more traffic.
+            // "trafficFull" and "expired" are critical, the 90% / three-day ones
+            // are soft. It is a compact strip above the orb — the free space
+            // there is the only place that does not push the connect button and
+            // the server card around — and it carries the action it talks about:
+            // renew, or buy more traffic. Two lines at most: the traffic package
+            // and the term. Each warning is one grant state with its own key, so
+            // both can sit here at once and the cross closes only its own line.
             Rectangle {
                 id: subscriptionAlert
                 objectName: "subscriptionAlert"
@@ -186,13 +193,12 @@ PageType {
                 // ~17 px, so the gap is measured from that, not from the top.
                 Layout.topMargin: root.isTv ? 48 : 46
 
-                visible: SubscriptionsInfoController.alertBannerVisible || SubscriptionsInfoController.infoVisible
-                // One line of text plus one line of buttons, nothing to measure.
-                // The calm state has no action button, so it only needs one line.
-                implicitHeight: subscriptionAlertHeader.visible ? 76 : 54
+                visible: SubscriptionsInfoController.alertBannerVisible
+                // One or two warning lines; the column measures itself.
+                implicitHeight: alertsColumn.implicitHeight + 20
                 radius: 14
 
-                // Which subscription's numbers the calm line shows: the one whose
+                // Which subscription's grants the plate speaks for: the one whose
                 // servers the app is dialing.
                 Binding {
                     target: SubscriptionsInfoController
@@ -204,189 +210,182 @@ PageType {
                 // warning still has to be visible, but an expiring subscription
                 // is not an error, and the red plate read as one. The critical
                 // state only gets a denser tint and a firmer border.
-                // Text colours are chosen by hand, not from the palette: the
-                // palette's "midnightBlack" is the background in the dark theme,
-                // and the first cut of this banner rendered its own heading in
-                // black on a dark plate.
                 color: critical ? Qt.rgba(39 / 255, 87 / 255, 255 / 255, 0.30)
                                 : Qt.rgba(39 / 255, 87 / 255, 255 / 255, 0.16)
                 border.width: 1
                 border.color: critical ? Qt.rgba(39 / 255, 87 / 255, 255 / 255, 0.65)
                                        : Qt.rgba(39 / 255, 87 / 255, 255 / 255, 0.38)
 
-                RowLayout {
+                ColumnLayout {
+                    id: alertsColumn
+
                     anchors.fill: parent
-                    anchors.leftMargin: 14
-                    anchors.rightMargin: 12
-                    anchors.topMargin: 10
-                    anchors.bottomMargin: 10
-                    spacing: 12
+                    anchors.margins: 10
+                    spacing: 10
 
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 2
+                    Repeater {
+                        model: SubscriptionsInfoController.alerts
 
-                        Text {
-                            id: subscriptionAlertHeader
+                        delegate: RowLayout {
                             Layout.fillWidth: true
+                            spacing: 12
 
-                            // No warning, no heading: the calm state is one line of
-                            // what is left, not a second banner.
-                            visible: SubscriptionsInfoController.alertKind !== ""
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 2
 
-                            text: {
-                                var state = ""
-                                switch (SubscriptionsInfoController.alertKind) {
-                                case "trafficFull":
-                                    state = qsTr("Package traffic is used up")
-                                    break
-                                case "traffic90":
-                                    state = qsTr("Package traffic is almost out")
-                                    break
-                                case "expired":
-                                    state = qsTr("Subscription ended")
-                                    break
-                                default:
-                                    state = qsTr("Subscription ends soon")
-                                    break
-                                }
-                                // Which grant is running out: the plate is tied
-                                // to the grant, and a subscription may hold
-                                // several plans at once.
-                                var plan = SubscriptionsInfoController.alertPlanTitle
-                                return plan !== "" ? plan + ": " + state : state
-                            }
+                                Text {
+                                    Layout.fillWidth: true
 
-                            color: subscriptionAlert.ink
-                            opacity: subscriptionAlert.critical ? 1.0 : 0.92
-                            font.pixelSize: 14
-                            font.weight: 600
-                            elide: Text.ElideRight
-                            wrapMode: Text.NoWrap
-                        }
-
-                        Text {
-                            Layout.fillWidth: true
-
-                            // Detail under the headline: the package balance in every
-                            // state, plus the days left where the headline does not
-                            // carry them — «1 day left · 1.0 GB left».
-                            text: {
-                                var detail = SubscriptionsInfoController.infoText
-
-                                if (SubscriptionsInfoController.alertKind === "expirySoon") {
-                                    var days = SubscriptionsInfoController.alertDaysText
-                                    if (detail !== "") {
-                                        return days !== "" ? days + " · " + detail : detail
+                                    // Which grant is running out: the plate is tied
+                                    // to the grant, and a subscription may hold
+                                    // several plans at once.
+                                    text: {
+                                        var state = ""
+                                        switch (modelData.kind) {
+                                        case "trafficFull":
+                                            state = qsTr("Package traffic is used up")
+                                            break
+                                        case "traffic90":
+                                            state = qsTr("Package traffic is almost out")
+                                            break
+                                        case "expired":
+                                            state = qsTr("Subscription ended")
+                                            break
+                                        default:
+                                            state = qsTr("Subscription ends soon")
+                                            break
+                                        }
+                                        var plan = modelData.planTitle
+                                        return plan !== "" ? plan + ": " + state : state
                                     }
-                                    return days
+
+                                    color: subscriptionAlert.ink
+                                    opacity: modelData.severity >= 2 ? 1.0 : 0.92
+                                    font.pixelSize: 14
+                                    font.weight: 600
+                                    elide: Text.ElideRight
+                                    wrapMode: Text.NoWrap
                                 }
-                                if (SubscriptionsInfoController.alertKind === "expired") {
-                                    var renew = qsTr("Renew to get access back")
-                                    return detail !== "" ? renew + " · " + detail : renew
+
+                                Text {
+                                    Layout.fillWidth: true
+
+                                    // Detail under the headline: the package balance in every
+                                    // state, plus the days left where the headline does not
+                                    // carry them — «1 day left · 1.0 GB left».
+                                    text: {
+                                        var detail = modelData.detail
+
+                                        if (modelData.kind === "expirySoon") {
+                                            var days = modelData.daysText
+                                            if (detail !== "") {
+                                                return days !== "" ? days + " · " + detail : detail
+                                            }
+                                            return days
+                                        }
+                                        if (modelData.kind === "expired") {
+                                            var renew = qsTr("Renew to get access back")
+                                            return detail !== "" ? renew + " · " + detail : renew
+                                        }
+                                        if (modelData.kind === "traffic90"
+                                                || modelData.kind === "trafficFull") {
+                                            var pct = qsTr("%1% of the package used")
+                                                    .arg(modelData.percent)
+                                            return detail !== "" ? pct + " · " + detail : pct
+                                        }
+                                        return detail
+                                    }
+
+                                    color: subscriptionAlert.ink
+                                    opacity: 0.62
+                                    font.pixelSize: 12
+                                    elide: Text.ElideRight
+                                    wrapMode: Text.NoWrap
                                 }
-                                if (SubscriptionsInfoController.alertKind === "traffic90"
-                                        || SubscriptionsInfoController.alertKind === "trafficFull") {
-                                    var pct = qsTr("%1% of the package used")
-                                            .arg(SubscriptionsInfoController.alertPercent)
-                                    return detail !== "" ? pct + " · " + detail : pct
-                                }
-                                // No warning: what is left on the subscription being
-                                // dialed — «1 day left · 2.0 GB left».
-                                return detail
                             }
 
-                            color: subscriptionAlert.ink
-                            opacity: 0.62
-                            font.pixelSize: 12
-                            elide: Text.ElideRight
-                            wrapMode: Text.NoWrap
-                        }
-                    }
+                            // The action this warning is about. Same target as the
+                            // plans screen, so «купить» is one tap from the warning.
+                            Rectangle {
+                                objectName: "subscriptionAlertAction"
 
-                    // The action the banner is about. Same target as the plans
-                    // screen, so «купить» is one tap from the warning itself.
-                    // The calm line gets it too: once the warning is dismissed
-                    // the plate still says what is low, and it must not be a
-                    // dead end with only a cross to hide it.
-                    Rectangle {
-                        objectName: "subscriptionAlertAction"
+                                Layout.alignment: Qt.AlignVCenter
+                                implicitWidth: alertActionLabel.implicitWidth + 26
+                                implicitHeight: 34
+                                radius: 10
 
-                        visible: SubscriptionsInfoController.alertBannerVisible
-                                 || SubscriptionsInfoController.infoVisible
-                        Layout.alignment: Qt.AlignVCenter
-                        implicitWidth: alertActionLabel.implicitWidth + 26
-                        implicitHeight: 34
-                        radius: 10
+                                color: "#2757FF"
 
-                        color: "#2757FF"
+                                Text {
+                                    id: alertActionLabel
 
-                        Text {
-                            id: alertActionLabel
+                                    anchors.centerIn: parent
 
-                            anchors.centerIn: parent
+                                    text: modelData.kind === "traffic90"
+                                          || modelData.kind === "trafficFull"
+                                          ? qsTr("Buy")
+                                          : qsTr("Renew")
+                                    color: "#FFFFFF"
+                                    font.pixelSize: 13
+                                    font.weight: 600
+                                }
 
-                            text: SubscriptionsInfoController.alertKind === "traffic90"
-                                  || SubscriptionsInfoController.alertKind === "trafficFull"
-                                  ? qsTr("Buy")
-                                  : qsTr("Renew")
-                            color: "#FFFFFF"
-                            font.pixelSize: 13
-                            font.weight: 600
-                        }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    anchors.margins: -6
 
-                        MouseArea {
-                            anchors.fill: parent
-                            anchors.margins: -6
-
-                            z: 6
-                            preventStealing: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                // Payment stays on the site: one page, one place
-                                // to fix a payment bug, no store plumbing in the
-                                // app for now. The subscription id is passed along
-                                // so the buyer does not have to look it up.
-                                //
-                                // frkn.app hosts the same page (byte-identical),
-                                // and it is the zone built for the case where
-                                // frkn.org goes dark for a whole country — the
-                                // renewal button must not be the one link that
-                                // dies with that zone.
-                                var sid = ApiConfigsController.subscriptionId
-                                Qt.openUrlExternally(sid && sid !== ""
-                                                     ? "https://frkn.app/pay?id=" + encodeURIComponent(sid)
-                                                     : "https://frkn.app/pay")
+                                    z: 6
+                                    preventStealing: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        // Payment stays on the site: one page, one place
+                                        // to fix a payment bug, no store plumbing in the
+                                        // app for now. The subscription id is passed along
+                                        // so the buyer does not have to look it up.
+                                        //
+                                        // frkn.app hosts the same page (byte-identical),
+                                        // and it is the zone built for the case where
+                                        // frkn.org goes dark for a whole country — the
+                                        // renewal button must not be the one link that
+                                        // dies with that zone.
+                                        var sid = ApiConfigsController.subscriptionId
+                                        Qt.openUrlExternally(sid && sid !== ""
+                                                             ? "https://frkn.app/pay?id=" + encodeURIComponent(sid)
+                                                             : "https://frkn.app/pay")
+                                    }
+                                }
                             }
-                        }
-                    }
 
-                    // Dismiss: a bare glyph, large enough to hit, no frame to
-                    // fight with the plate underneath.
-                    Item {
-                        objectName: "subscriptionAlertDismiss"
+                            // Dismiss: a bare glyph, large enough to hit, no frame to
+                            // fight with the plate underneath. Closes this warning for a
+                            // day; the other line keeps its own cross.
+                            Item {
+                                objectName: "subscriptionAlertDismiss"
 
-                        Layout.alignment: Qt.AlignVCenter
-                        implicitWidth: 30
-                        implicitHeight: 34
+                                Layout.alignment: Qt.AlignVCenter
+                                implicitWidth: 30
+                                implicitHeight: 34
 
-                        Text {
-                            anchors.centerIn: parent
+                                Text {
+                                    anchors.centerIn: parent
 
-                            text: "✕"
-                            color: subscriptionAlert.ink
-                            opacity: 0.55
-                            font.pixelSize: 15
-                        }
+                                    text: "✕"
+                                    color: subscriptionAlert.ink
+                                    opacity: 0.55
+                                    font.pixelSize: 15
+                                }
 
-                        MouseArea {
-                            anchors.fill: parent
-                            anchors.margins: -6
+                                MouseArea {
+                                    anchors.fill: parent
+                                    anchors.margins: -6
 
-                            z: 6
-                            preventStealing: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: SubscriptionsInfoController.dismissAlert()
+                                    z: 6
+                                    preventStealing: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: SubscriptionsInfoController.dismissAlert(modelData.key)
+                                }
+                            }
                         }
                     }
                 }

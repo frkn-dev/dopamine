@@ -51,17 +51,31 @@ inline qint64 trafficWarnThreshold(qint64 limit)
     return qMin<qint64>(limit / 10, 1024LL * 1024 * 1024);
 }
 
-// Every live grant of the dialed subscription is judged on its own: its own
-// plan, its own term, its own quota. The worst state wins. This is what keeps
-// a Standard term (30 days, no quota) from being read through the row-level
-// legacy limit_bytes, and gives a Super Duper package its own warning.
-inline AlertCandidate evaluateGrants(const QVariantList &rows, const QString &activeId, const QDateTime &now)
+// The plate has two lines at most: the traffic package and the term. They are
+// evaluated apart so a spent Super Duper package and a Standard ending in two
+// days are both shown instead of the worse one hiding the other.
+struct AlertSet
 {
-    AlertCandidate worst;
+    AlertCandidate traffic; // trafficFull | traffic90
+    AlertCandidate term;    // expired | expirySoon
+};
+
+// Every live grant of the dialed subscription is judged on its own: its own
+// plan, its own term, its own quota. The worst of each class wins. This is what
+// keeps a Standard term (30 days, no quota) from being read through the
+// row-level legacy limit_bytes, and gives a Super Duper package its own warning.
+inline AlertSet evaluateGrants(const QVariantList &rows, const QString &activeId, const QDateTime &now)
+{
+    AlertSet worst;
 
     auto consider = [&worst](const AlertCandidate &c) {
-        if (c.severity > worst.severity) {
-            worst = c;
+        if (c.severity <= 0) {
+            return;
+        }
+        AlertCandidate &slot = c.kind.startsWith(QLatin1String("traffic")) ? worst.traffic
+                                                                          : worst.term;
+        if (c.severity > slot.severity) {
+            slot = c;
         }
     };
 

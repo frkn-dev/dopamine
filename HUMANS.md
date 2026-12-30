@@ -13,6 +13,12 @@
   на плашке, и после закрытия крестиком (`dismissedKey` скрывает плашку до следующего refresh);
   `traffic_exhausted` без гранта (квоту отозвали) всё ещё поднимает варнинг. Тест:
   `tests/grant_alerts_test.cpp` 20/20 (QtCore, команда в шапке). Сборка macOS Ninja EXIT=0; iOS не пересобирался.
+  Продолжение (build 4.8.14.254, стоит на iPhone): плашка — две строки максимум (трафик отдельно, срок отдельно,
+  у каждой свой key, крестик закрывает только свою строку), `dismissAlert(key)` помнит закрытие 24 часа
+  (`Conf/subscriptionAlertsDismissed`, «key|epoch»); «пакет пуст» без хвоста «0 MB left». Settings → Subscriptions:
+  карточка на подписку (рамка/радиус/зазор), гранты строками (план, срок, «used of limit», остаток), кнопка
+  «Remove from this device» с подтверждением (`PeersImportController.forgetSubscription` + `ServersModel.removeSubscription`).
+  Тест `grant_alerts_test.cpp` 26/26.
 - **18.12: релиз 4.8.14.233 выложен — «коннекты не ебут мозги».** Клиент: (1) `QNetworkAccessManager`
   был один на всё приложение (`dopamine_application.cpp:370`), а запросы шли из `QtConcurrent`-воркеров —
   Qt запрещает такое, и запрос падал **случайно**; отсюда плавающие «ошибка при получении конфигурации
