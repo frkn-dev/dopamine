@@ -53,6 +53,7 @@ PoolNode parseNode(const QJsonObject &obj)
     if (obj.value("payload").isObject()) {
         node.payload = obj.value("payload").toObject();
     }
+    node.speedtestUrl = str(obj, "speedtest_url");
     return node;
 }
 

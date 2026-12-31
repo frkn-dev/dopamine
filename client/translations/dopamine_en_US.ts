@@ -1651,7 +1651,7 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>PageServerTest</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageServerTest.qml" line="+620"/>
+        <location filename="../ui/qml/Pages2/PageServerTest.qml" line="+623"/>
         <source>Preparing the protocol, then the test starts</source>
         <translation>Preparing the protocol, then the test starts</translation>
     </message>
@@ -1667,7 +1667,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>speed only</translation>
     </message>
     <message>
-        <location line="-625"/>
+        <location line="-628"/>
         <source>no DNS</source>
         <translation>no DNS</translation>
     </message>
@@ -1690,6 +1690,11 @@ Already installed containers were found on the server. All installed containers 
         <location line="+3"/>
         <source>no test file</source>
         <translation>no test file</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>bench server unavailable (api did not answer)</source>
+        <translation>bench server unavailable (api did not answer)</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -1828,19 +1833,19 @@ Already installed containers were found on the server. All installed containers 
         <translation>%1 ms</translation>
     </message>
     <message>
-        <location line="-636"/>
-        <location line="+634"/>
+        <location line="-639"/>
+        <location line="+637"/>
         <source>no answer</source>
         <translation>no answer</translation>
     </message>
     <message>
-        <location line="-642"/>
+        <location line="-645"/>
         <source>Subscription</source>
         <translation>Subscription</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+615"/>
+        <location line="+618"/>
         <source>Subscription %1</source>
         <translation>Subscription %1</translation>
     </message>

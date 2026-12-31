@@ -268,6 +268,9 @@ private:
     QHash<QString, QString> m_nodePools;       // node address -> pool title as /status spells it
     QHash<QString, QString> m_nodeHostnames;   // node address -> node hostname as /status spells it
     bool m_benchMapFetched = false;
+    // /status answered nothing: every mirror failed and the bench map is empty.
+    // Used to tell «the api did not answer» apart from «this node has no bench».
+    bool m_benchMapFailed = false;
     // When the /status map above was fetched: refetched after kBenchMapTtlMs so
     // a renamed node label reaches a long-backgrounded app.
     qint64 m_benchMapAtMs = 0;

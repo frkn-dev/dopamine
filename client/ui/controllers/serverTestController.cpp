@@ -543,6 +543,7 @@ void ServerTestController::fetchBenchMap(std::function<void()> then)
         [this, then](QNetworkReply *reply) {
         if (!reply) {
             m_benchFetchInFlight = false;
+            m_benchMapFailed = true;
             selftestLog(QStringLiteral("[SERVERTEST] /status failed: every mirror is down"));
             then();
             return;
@@ -606,6 +607,7 @@ void ServerTestController::fetchBenchMap(std::function<void()> then)
             }
         }
         m_benchMapFetched = true;
+        m_benchMapFailed = false;
         m_benchMapAtMs = QDateTime::currentMSecsSinceEpoch();
         m_benchFetchInFlight = false;
         ++m_nodeNamesRevision;
@@ -1353,16 +1355,20 @@ void ServerTestController::collectTargetsPass()
                 }
                 seenEndpoints.insert(key);
 
-                QString bench = rowBench;
+                // The card itself carries the node's bench URL per endpoint —
+                // the freshest source and the one that works without the api
+                // /status map. The /status map and the row-level value stay as
+                // fallbacks for rows written before the api sent it.
+                const QJsonObject node = nodeByHost.value(address);
+                QString bench = node.value(QStringLiteral("speedtest_url")).toString();
+                if (bench.isEmpty()) {
+                    bench = node.value(QStringLiteral("bench")).toString();
+                }
                 if (bench.isEmpty()) {
                     bench = m_benchUrls.value(address);
                 }
                 if (bench.isEmpty()) {
-                    const QJsonObject node = nodeByHost.value(address);
-                    bench = node.value(QStringLiteral("bench")).toString();
-                    if (bench.isEmpty()) {
-                        bench = node.value(QStringLiteral("speedtest_url")).toString();
-                    }
+                    bench = rowBench;
                 }
                 while (bench.endsWith(QLatin1Char('/'))) {
                     bench.chop(1);
@@ -1555,6 +1561,17 @@ void ServerTestController::collectTargetsPass()
             target.port = hostPort;
             target.label = (!statusLabel.isEmpty() && statusLabel != statusPool) ? statusLabel : nodeHostname;
             QString perAddress = knownNode ? benchBase : QString();
+            if (perAddress.isEmpty()) {
+                // The card's own node record carries the bench URL of this
+                // endpoint — no /status round trip needed for it.
+                for (const QJsonValue &nodeValue : serverConfig.value(QStringLiteral("peerNodes")).toArray()) {
+                    const QJsonObject node = nodeValue.toObject();
+                    if (endpointHostOf(node.value(QStringLiteral("endpoint")).toString()) == address) {
+                        perAddress = node.value(QStringLiteral("speedtest_url")).toString();
+                        break;
+                    }
+                }
+            }
             if (perAddress.isEmpty()) {
                 perAddress = m_benchUrls.value(address);
             }
@@ -1807,7 +1824,10 @@ void ServerTestController::measureNextSpeed()
             continue;
         }
         if (target.benchBase.isEmpty()) {
-            target.speedErrorCode = QStringLiteral("no_test");
+            // An empty bench map after a failed /status is the api's silence,
+            // not a node without a bench file — say which one it was.
+            target.speedErrorCode = m_benchMapFailed ? QStringLiteral("bench_api")
+                                                      : QStringLiteral("no_test");
             selftestLog(QStringLiteral("[SERVERTEST] skip row %1 (%2): no bench url for %3")
                                 .arg(target.row)
                                 .arg(target.protocol, target.address));

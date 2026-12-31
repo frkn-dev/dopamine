@@ -124,6 +124,11 @@ QJsonObject nodeToJson(const PoolNode &node)
     if (!node.payload.isEmpty()) {
         out[QStringLiteral("payload")] = node.payload;
     }
+    // The node's bench URL rides with the row so the speed test has its target
+    // even when the api /status map cannot be fetched.
+    if (!node.speedtestUrl.isEmpty()) {
+        out[QStringLiteral("speedtest_url")] = node.speedtestUrl;
+    }
     return out;
 }
 
@@ -140,6 +145,7 @@ PoolNode nodeFromJson(const QJsonObject &object)
     node.obfuscation = object.value(QStringLiteral("obfuscation")).toObject();
     node.hasObfuscation = object.value(QStringLiteral("hasObfuscation")).toBool(!node.obfuscation.isEmpty());
     node.payload = object.value(QStringLiteral("payload")).toObject();
+    node.speedtestUrl = object.value(QStringLiteral("speedtest_url")).toString();
     return node;
 }
 

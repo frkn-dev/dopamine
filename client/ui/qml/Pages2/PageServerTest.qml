@@ -114,6 +114,9 @@ PageType {
         if (code === "404" || code === "403" || code === "no_test") {
             return qsTr("no test file")
         }
+        if (code === "bench_api") {
+            return qsTr("bench server unavailable (api did not answer)")
+        }
         if (code === "offline") {
             return qsTr("node offline")
         }

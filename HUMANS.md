@@ -1,6 +1,16 @@
 # HUMANS.md
 
 ## Current
+- **31.12: спидтест — bench-URL в самой карточке, без `/status`.** Прочерки в колонке скорости на iPhone
+  разбирались по логу на устройстве (`tmp/dopamine-servertest.log`): `speed measured 0/7`, каждый эндпоинт
+  `no bench url for <ip>`, потому что `/status` в тот момент отдавал `every mirror is down` (4 имени api —
+  один IP, 17 c таймаутов), а v2-карточка `/v1/locations` не несла bench-URL вовсе. ffcore: `PoolNode`
+  получил `speedtest_url: Option<String>` (`node.bench_url`), сериализуется только когда есть; коммит
+  `c36b3d8` в `feature/peers` (api ещё не выкачен). Клиент: `PoolNode::speedtestUrl` (peersController),
+  `peerVariants[].nodes[].speedtest_url` (peersImportController), в тесте приоритет bench — своя нода →
+  `/status` → row-level; плюс `speedErrorCode = "bench_api"` и подпись `bench server unavailable (api did not
+  answer)` вместо `no test file`, когда `/status` не ответил. Сборка macOS EXIT=0; ffcore `cargo check
+  --all-targets` + `cargo test --bin api peers::` 117 passed; iOS 4.8.14.255 собран и установлен.
 - **30.12: плашка Home привязана к грантам, а не к легаси-`limit_bytes`.** Жалоба «30 days left · 0 MB left»
   воспроизведена на живой подписке `87cb04e0-…`: план Standard (безлимит, `plans[].traffic_limit = null`),
   но в строке подписки лежит старый лимит 1 GiB, а `used_bytes` — трафик за всё время (1.16 GB) →

@@ -32,6 +32,9 @@ struct PoolNode
     // {server, port, sni, auth, insecure, obfs}. Empty on a peer card, which
     // carries a server key instead of a payload.
     QJsonObject payload;
+    // Bench URL of the node behind this endpoint: the speed test downloads its
+    // `/speedtest/` files from here, without asking the api `/status` first.
+    QString speedtestUrl;
 };
 
 struct PoolCard

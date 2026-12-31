@@ -1745,7 +1745,7 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>PageServerTest</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageServerTest.qml" line="+620"/>
+        <location filename="../ui/qml/Pages2/PageServerTest.qml" line="+623"/>
         <source>Preparing the protocol, then the test starts</source>
         <translation>Готовим протокол, затем тест начнётся</translation>
     </message>
@@ -1824,7 +1824,7 @@ The test runs with the VPN off: through a tunnel every number would describe the
         <translation>Измерено %1 из %2</translation>
     </message>
     <message>
-        <location line="-497"/>
+        <location line="-500"/>
         <source>no DNS</source>
         <translation>нет DNS</translation>
     </message>
@@ -1835,12 +1835,12 @@ The test runs with the VPN off: through a tunnel every number would describe the
     </message>
     <message>
         <location line="+3"/>
-        <location line="+615"/>
+        <location line="+618"/>
         <source>Subscription %1</source>
         <translation>Подписка %1</translation>
     </message>
     <message>
-        <location line="-604"/>
+        <location line="-607"/>
         <source>timeout</source>
         <translation>таймаут</translation>
     </message>
@@ -1858,6 +1858,11 @@ The test runs with the VPN off: through a tunnel every number would describe the
         <location line="+3"/>
         <source>no test file</source>
         <translation>нет тест-файла</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>bench server unavailable (api did not answer)</source>
+        <translation>bench-сервер недоступен (api не ответил)</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -2025,8 +2030,8 @@ The test measures from your device, with the VPN off - through a tunnel every nu
         <translation>%1 мс</translation>
     </message>
     <message>
-        <location line="-636"/>
-        <location line="+634"/>
+        <location line="-639"/>
+        <location line="+637"/>
         <source>no answer</source>
         <translation>нет ответа</translation>
     </message>
