@@ -10,12 +10,15 @@
 //   QT=/Users/2pizza/c/6.10.1/6.10.1/macos
 //   clang++ -std=c++20 -fPIC tests/emergency_link_test.cpp \
 //     client/core/api/emergencyLink.cpp \
-//     client/3rd/QSimpleCrypto/src/sources/QRsa.cpp client/3rd/QSimpleCrypto/src/sources/QSimpleCrypto_global.cpp \
-//     -I client -I client/3rd/QSimpleCrypto/src/include \
+//     client/3rd/QSimpleCrypto/src/sources/QRsa.cpp \
+//     -I client -I client/3rd/QSimpleCrypto/src -I client/3rd/QSimpleCrypto/src/include \
 //     -I client/3rd-prebuilt/3rd-prebuilt/openssl/macos/include \
 //     -I $QT/lib/QtCore.framework/Headers -F $QT/lib -framework QtCore \
 //     -L client/3rd-prebuilt/3rd-prebuilt/openssl/macos/lib -lssl -lcrypto \
 //     -Wl,-rpath,$QT/lib -o /tmp/emergency_link_test
+//   The test pins one exact link: mint it with the same subscription and epoch,
+//   python3 env/dev/scripts/frkn-emergency-link.py --url https://api.test-host.xyz/ \
+//     --subscription 11111111-2222-3333-4444-555555555555 --days 30 --epoch 7 > /tmp/link
 //   FRKN_LINK_KEY_FILE=client/link_private.pem EMERGENCY_LINK="$(cat /tmp/link)" /tmp/emergency_link_test
 
 #include <QCoreApplication>
