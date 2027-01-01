@@ -1,4 +1,5 @@
 import android.Manifest.permission.INTERNET
+import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
@@ -13,11 +14,29 @@ import org.json.JSONObject
 private const val TAG = "AppListProvider"
 
 object AppListProvider {
+    // Lists every app that either holds INTERNET or has a launcher activity: apps
+    // like Shelter never ask for INTERNET yet users expect to pick them, and the
+    // launcher-only set stays short enough to scroll.
     fun getAppList(pm: PackageManager, selfPackageName: String): String {
+        val internetPackages = pm.getPackagesHoldingPermissions(arrayOf(INTERNET), 0)
+            .map { it.packageName }
+            .toHashSet()
+        val launcherPackages = pm.queryIntentActivities(
+            Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0
+        ).map { it.activityInfo.packageName }
+
         val jsonArray = JSONArray()
-        pm.getPackagesHoldingPermissions(arrayOf(INTERNET), 0)
-            .filter { it.packageName != selfPackageName }
-            .map { App(it, pm) }
+        (internetPackages + launcherPackages)
+            .filter { it != selfPackageName }
+            .distinct()
+            .mapNotNull { packageName ->
+                try {
+                    App(pm.getPackageInfo(packageName, 0), pm, packageName in internetPackages)
+                } catch (e: NameNotFoundException) {
+                    Log.w(TAG, "Package $packageName was not found: $e")
+                    null
+                }
+            }
             .sortedWith(App::compareTo)
             .map(App::toJson)
             .forEach(jsonArray::put)
@@ -38,7 +57,12 @@ object AppListProvider {
     }
 }
 
-private class App(pi: PackageInfo, pm: PackageManager, ai: ApplicationInfo? = pi.applicationInfo) : Comparable<App> {
+private class App(
+    pi: PackageInfo,
+    pm: PackageManager,
+    val hasInternet: Boolean,
+    ai: ApplicationInfo? = pi.applicationInfo
+) : Comparable<App> {
     val name: String?
     val packageName: String = pi.packageName
     val icon: Boolean = (ai?.icon ?: 0) != 0
@@ -50,8 +74,11 @@ private class App(pi: PackageInfo, pm: PackageManager, ai: ApplicationInfo? = pi
     }
 
     override fun compareTo(other: App): Int {
-        val r = other.isLaunchable.compareTo(isLaunchable)
+        // Apps with INTERNET first, then the rest (Shelter and friends).
+        val r = other.hasInternet.compareTo(hasInternet)
         if (r != 0) return r
+        val l = other.isLaunchable.compareTo(isLaunchable)
+        if (l != 0) return l
         if (name != other.name) {
             return when {
                 name == null -> 1
@@ -68,6 +95,7 @@ private class App(pi: PackageInfo, pm: PackageManager, ai: ApplicationInfo? = pi
         jsonObject.put("name", name)
         jsonObject.put("icon", icon)
         jsonObject.put("launchable", isLaunchable)
+        jsonObject.put("internet", hasInternet)
         return jsonObject
     }
 }

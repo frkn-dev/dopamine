@@ -645,7 +645,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Виберіть застосунок</translation>
     </message>
     <message>
-        <location line="+67"/>
+        <location line="+89"/>
         <source>application name</source>
         <translation>назва застосунку</translation>
     </message>
@@ -653,6 +653,11 @@ Already installed containers were found on the server. All installed containers 
         <location line="+13"/>
         <source>Add selected</source>
         <translation>Додати вибрані</translation>
+    </message>
+    <message>
+        <location line="-55"/>
+        <source>Without internet permission</source>
+        <translation>Без доступу до інтернету</translation>
     </message>
 </context>
 <context>

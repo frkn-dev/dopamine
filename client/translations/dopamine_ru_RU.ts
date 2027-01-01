@@ -676,7 +676,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>Выберите приложение</translation>
     </message>
     <message>
-        <location line="+67"/>
+        <location line="+89"/>
         <source>application name</source>
         <translation>название приложения</translation>
     </message>
@@ -684,6 +684,11 @@ Already installed containers were found on the server. All installed containers 
         <location line="+13"/>
         <source>Add selected</source>
         <translation>Добавить выбранные</translation>
+    </message>
+    <message>
+        <location line="-55"/>
+        <source>Without internet permission</source>
+        <translation>Без доступа в интернет</translation>
     </message>
 </context>
 <context>

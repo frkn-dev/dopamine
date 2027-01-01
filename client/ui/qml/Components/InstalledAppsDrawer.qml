@@ -83,6 +83,28 @@ DrawerType2 {
                 delegate: ColumnLayout {
                     width: listView.width
 
+                    // Group divider: apps that hold INTERNET come first, then the
+                    // launcher-only ones (Shelter and friends).
+                    property bool sectionStart: index > 0 && !hasInternet
+                            && proxyInstalledAppsModel.get(index - 1, "hasInternet") === true
+
+                    Rectangle {
+                        visible: sectionStart
+                        Layout.fillWidth: true
+                        Layout.topMargin: 12
+                        Layout.preferredHeight: 1
+                        color: DopamineStyle.color.slateGray
+                    }
+
+                    CaptionTextType {
+                        visible: sectionStart
+                        Layout.fillWidth: true
+                        Layout.topMargin: 8
+                        Layout.bottomMargin: 4
+                        text: qsTr("Without internet permission")
+                        color: DopamineStyle.color.slateGray
+                    }
+
                     RowLayout {
                         CheckBoxType {
                             Layout.fillWidth: true

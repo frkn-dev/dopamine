@@ -13,7 +13,8 @@ public:
         AppNameRole = Qt::UserRole + 1,
         PackageNameRole,
         AppIconRole,
-        IsAppSelectedRole
+        IsAppSelectedRole,
+        HasInternetRole
     };
 
     explicit InstalledAppsModel(QObject *parent = nullptr);
