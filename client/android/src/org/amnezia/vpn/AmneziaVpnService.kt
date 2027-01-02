@@ -33,16 +33,15 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.amnezia.vpn.protocol.BadConfigException
+import org.amnezia.vpn.protocol.Protocol
 import org.amnezia.vpn.protocol.ProtocolState.CONNECTED
 import org.amnezia.vpn.protocol.ProtocolState.CONNECTING
 import org.amnezia.vpn.protocol.ProtocolState.DISCONNECTED
@@ -88,6 +87,7 @@ open class AmneziaVpnService : VpnService() {
     private lateinit var connectionScope: CoroutineScope
     private var isServiceBound = false
     private var vpnProto: VpnProto? = null
+    private var activeProtocol: Protocol? = null
     private var protocolState = MutableStateFlow(UNKNOWN)
     private var serverName: String? = null
     private var serverIndex: Int = -1
@@ -104,10 +104,7 @@ open class AmneziaVpnService : VpnService() {
     private var connectionJob: Job? = null
     private var disconnectionJob: Job? = null
     private var trafficStatsUpdateJob: Job? = null
-    // newest config requested while a previous tunnel was still up — applied as
-    // soon as the teardown reaches DISCONNECTED (server switch / auto-select
-    // advance used to be silently dropped while CONNECTING)
-    @Volatile
+    // Only the main thread replaces or consumes a queued server switch.
     private var pendingVpnConfig: String? = null
     private var statisticsSendingJob: Job? = null
     private lateinit var networkState: NetworkState
@@ -122,10 +119,6 @@ open class AmneziaVpnService : VpnService() {
         get() = clientMessengers.any { it.value.name == ACTIVITY_MESSENGER_NAME }
 
     private val connectionExceptionHandler = CoroutineExceptionHandler { _, e ->
-        connectionJob?.cancel()
-        connectionJob = null
-        disconnectionJob?.cancel()
-        disconnectionJob = null
         protocolState.value = DISCONNECTED
         when (e) {
             is IllegalArgumentException,
@@ -259,7 +252,7 @@ open class AmneziaVpnService : VpnService() {
         if (intent?.action != SERVICE_INTERFACE) {
             if (clientMessengers.isEmpty()) {
                 isServiceBound = false
-                if (isUnknown || isDisconnected) stopService()
+                if ((isUnknown || isDisconnected) && disconnectionJob == null) stopService()
             }
         }
         return true
@@ -399,7 +392,7 @@ open class AmneziaVpnService : VpnService() {
                         networkState.unbindNetworkListener()
                         stopSendingStatistics()
                         stopTrafficStatsUpdateJob()
-                        if (!isServiceBound) stopService()
+                        if (!isServiceBound && disconnectionJob == null) stopService()
                     }
 
                     DISCONNECTING -> {
@@ -509,12 +502,9 @@ open class AmneziaVpnService : VpnService() {
 
     @MainThread
     private fun connectToVpn(vpnConfig: String) {
-        if (isConnected || protocolState.value == CONNECTING) {
-            // a new config while connecting/connected means "switch server":
-            // restart with the newest config instead of silently dropping it
+        if (disconnectionJob != null || (!isUnknown && !isDisconnected)) {
             Log.d(TAG, "Restart VPN connection with new config")
-            pendingVpnConfig = vpnConfig
-            disconnect()
+            disconnect(vpnConfig)
             return
         }
 
@@ -543,30 +533,38 @@ open class AmneziaVpnService : VpnService() {
             return
         }
 
+        activeProtocol = null
         connectionJob = connectionScope.launch {
-            disconnectionJob?.join()
-            disconnectionJob = null
-
             vpnProto?.protocol?.let { protocol ->
                 protocol.initialize(applicationContext, protocolState, ::onError)
+                activeProtocol = protocol
                 protocol.startVpn(config, Builder(), ::protect)
             }
         }
     }
 
     @MainThread
-    private fun disconnect() {
-        if (isUnknown || isDisconnected || protocolState.value == DISCONNECTING) return
+    private fun disconnect(nextConfig: String? = null) {
+        // An explicit disconnect or onRevoke also cancels a queued restart.
+        pendingVpnConfig = nextConfig
+        if (disconnectionJob != null || isUnknown || isDisconnected) return
 
         Log.d(TAG, "Stop VPN connection")
 
         protocolState.value = DISCONNECTING
 
-        disconnectionJob = connectionScope.launch {
-            connectionJob?.cancelAndJoin()
-            connectionJob = null
-
-            vpnProto?.protocol?.stopVpn()
+        val connecting = connectionJob
+        connectionJob = null
+        connecting?.cancel()
+        val stopping = connectionScope.launch {
+            connecting?.join()
+            // Cancellation can win before initialize() even runs.
+            val protocol = activeProtocol
+            if (protocol == null) {
+                protocolState.value = DISCONNECTED
+                return@launch
+            }
+            protocol.stopVpn()
 
             try {
                 withTimeout(DISCONNECT_TIMEOUT) {
@@ -576,28 +574,34 @@ open class AmneziaVpnService : VpnService() {
             } catch (e: TimeoutCancellationException) {
                 Log.w(TAG, "Disconnect timeout")
                 stopService()
+                throw e
             }
-
-            // a server switch requested during the teardown — start the newest config
-            pendingVpnConfig?.let { config ->
-                pendingVpnConfig = null
-                withContext(Dispatchers.Main) {
-                    connectToVpn(config)
-                }
+        }
+        disconnectionJob = stopping
+        // onDestroy joins the worker on Main, so the worker must not wait for Main.
+        mainScope.launch {
+            stopping.join()
+            disconnectionJob = null
+            val config = pendingVpnConfig
+            pendingVpnConfig = null
+            if (!stopping.isCancelled && config != null) {
+                connectToVpn(config)
+            } else if (!isServiceBound && isDisconnected) {
+                stopService()
             }
         }
     }
 
     @MainThread
     private fun reconnect() {
-        if (!isConnected) return
+        if (!isConnected || disconnectionJob != null) return
 
         Log.d(TAG, "Reconnect VPN")
 
         protocolState.value = RECONNECTING
 
         connectionJob = connectionScope.launch {
-            vpnProto?.protocol?.reconnectVpn(Builder(), ::protect)
+            activeProtocol?.reconnectVpn(Builder(), ::protect)
         }
     }
 
