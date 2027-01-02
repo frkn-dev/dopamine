@@ -21,9 +21,6 @@ import "../Components"
 PageType {
     id: root
 
-    // Server card and the two shortcut buttons above it move together.
-    property int serverCardLift: 94
-
     readonly property bool isTv: SettingsController.isOnTv()
 
     enableTimer: !isTv
@@ -65,9 +62,15 @@ PageType {
     Item {
         objectName: "homeColumnItem"
 
-        anchors.fill: parent
+        // On short TV screens fit the whole column, including any subscription notice.
+        anchors.centerIn: parent
+        width: parent.width
+        implicitHeight: homeColumn.implicitHeight + homeColumn.anchors.topMargin + homeColumn.anchors.bottomMargin
+        height: root.isTv ? Math.max(parent.height, implicitHeight) : parent.height
+        scale: root.isTv && height > 0 ? parent.height / height : 1
 
         ColumnLayout {
+            id: homeColumn
             objectName: "homeColumnLayout"
 
             anchors.fill: parent
@@ -108,7 +111,7 @@ PageType {
 
                 // Nudge the diagnostic banner down without moving the connect
                 // button that fills the rest of the column.
-                transform: Translate { y: 40 }
+                transform: Translate { y: root.isTv ? 0 : 40 }
 
                 defaultColor: DopamineStyle.color.transparent
                 hoveredColor: DopamineStyle.color.translucentWhite
@@ -415,14 +418,14 @@ PageType {
                 Layout.fillWidth: true
                 Layout.leftMargin: root.isTv ? 0 : 16
                 Layout.rightMargin: root.isTv ? 0 : 16
+                // On narrow TVs the shortcuts need their own row above the card.
+                Layout.topMargin: !root.isTv ? 0 : homeColumn.width < 540 ? serverInfoButton.implicitHeight + 10 : 12
                 Layout.bottomMargin: 8
 
                 implicitHeight: ConnectionController.isConnected ? 124 : 96
                 radius: 20
 
-                // Raise the card (and its shortcut buttons) without moving the
-                // connect button above it.
-                transform: Translate { y: -root.serverCardLift }
+                transform: Translate { y: root.isTv ? 0 : -94 }
 
                 color: DopamineStyle.color.transparent
 
@@ -657,6 +660,10 @@ PageType {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     Keys.enabled: root.isTv
+                    Keys.onUpPressed: FocusController.nextKeyUpItem()
+                    Keys.onDownPressed: FocusController.nextKeyDownItem()
+                    Keys.onLeftPressed: FocusController.nextKeyLeftItem()
+                    Keys.onRightPressed: FocusController.nextKeyRightItem()
 
                     // The card has always been the shortcut to the server list;
                     // keep that habit. The info button opens the server card.
