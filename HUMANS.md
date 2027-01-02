@@ -1,6 +1,23 @@
 # HUMANS.md
 
 ## Current
+- **01.01: релиз 4.8.14.255 выложен; Android-список приложений починен и перевыложен.**
+  Собраны все 6 артефактов из `280c84cc`: macOS PKG arm64/intel (оба нотаризованы), Windows MSI
+  110 257 912 Б (NotSigned), Linux `.bin` 112 097 729 Б (build01), Android APK arm64/v7a (16 КБ
+  alignment 101/101), iOS 255 в TestFlight (delivery `dfd40781-…`). AAB: `/tmp/Dopamine-4.8.14.255.aab`,
+  sha256 `cec05ae9…b47a2`, 173 320 104 Б, подписан FRKN-KEY (versionCode 2225).
+  Сайт: страницы RU+EN `/download` (заметки 4.8.14.255, ссылки, sha256) на `frkn.app` (141.133.173.16)
+  и `frkn.org` (195.133.80.60), бэкапы страниц на хостах, коммиты frkn.org `e9ada0a`, `cfb7a32`.
+  **Shelter:** жалоба «Shelter не появляется в списке сплит-туннеля» — `AppListProvider.kt` брал только
+  `getPackagesHoldingPermissions(INTERNET)`, а Shelter (`net.typeblog.shelter`) `INTERNET` не просит.
+  Теперь список = INTERNET ∪ launcher-activity; роль `hasInternet` в `InstalledAppsModel`, в шторке
+  отсечка с подписью «Без доступа в интернет» (en/uk тоже), сортировка: с интернетом первыми.
+  Коммит `304a24d2`; APK arm64+v7a пересобраны и перевыложены (`sha256 7e5211af…` / `9a2cd905…`),
+  AAB и оба APK — с фиксом; юзер подтвердила, что Shelter виден. Версия осталась 4.8.14.255 / 2225
+  (обновление поверх само не придёт — перекачать APK; бамп на 256 не делали).
+  Emergency link `frkn://e/…` (252, `cea3dbe7`), грант-плашка и карточки подписок (253/254, `edbaef39`,
+  `60c86e9b`), спидтест из карточки (255, `fe865149`) — см. записи в `env/HUMANS.md` (31.12).
+
 - **31.12: спидтест — bench-URL в самой карточке, без `/status`.** Прочерки в колонке скорости на iPhone
   разбирались по логу на устройстве (`tmp/dopamine-servertest.log`): `speed measured 0/7`, каждый эндпоинт
   `no bench url for <ip>`, потому что `/status` в тот момент отдавал `every mirror is down` (4 имени api —
