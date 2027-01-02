@@ -97,14 +97,15 @@ namespace FocusControl
         return res;
     }
 
-    QList<QObject *> getItemsChain(QObject *object)
+    QList<QObject *> getItemsChain(QQuickItem *item)
     {
         QList<QObject *> res;
-        if (!object) {
+        if (!item) {
             return res;
         }
 
-        const auto children = object->children();
+        // Repeater delegates are visual children, but not QObject children of the layout.
+        const auto children = item->childItems();
 
         for (const auto child : children) {
             if (child && isFocusable(child) && isEnabled(child) && isVisible(child)) {

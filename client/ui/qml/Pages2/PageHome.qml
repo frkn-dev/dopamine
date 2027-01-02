@@ -21,9 +21,6 @@ import "../Components"
 PageType {
     id: root
 
-    // Server card and the two shortcut buttons above it move together.
-    property int serverCardLift: 94
-
     readonly property bool isTv: SettingsController.isOnTv()
 
     enableTimer: !isTv
@@ -67,11 +64,15 @@ PageType {
 
         anchors.fill: parent
 
-        ColumnLayout {
+        GridLayout {
+            id: homeLayout
             objectName: "homeColumnLayout"
 
+            // On TV give the 190 px ring its own column beside the server card.
+            columns: root.isTv ? 2 : 1
+            columnSpacing: 32
             anchors.fill: parent
-            anchors.leftMargin: root.isTv ? Math.max(32, (parent.width - 540) / 2) : 0
+            anchors.leftMargin: root.isTv ? Math.max(32, (parent.width - 540 - connectButton.implicitWidth - columnSpacing) / 2) : 0
             anchors.rightMargin: anchors.leftMargin
             anchors.topMargin: (root.isTv ? 24 : 12) + SettingsController.safeAreaTopMargin
             anchors.bottomMargin: root.isTv ? 24 + SettingsController.safeAreaBottomMargin : 16
@@ -81,6 +82,7 @@ PageType {
             Text {
                 objectName: "homeSlogan"
 
+                Layout.columnSpan: homeLayout.columns
                 Layout.alignment: Qt.AlignHCenter
                 Layout.topMargin: 2
 
@@ -102,13 +104,14 @@ PageType {
 
                 property bool isLoggingEnabled: SettingsController.isLoggingEnabled
 
+                Layout.columnSpan: homeLayout.columns
                 Layout.alignment: Qt.AlignHCenter
 
                 implicitHeight: 36
 
                 // Nudge the diagnostic banner down without moving the connect
                 // button that fills the rest of the column.
-                transform: Translate { y: 40 }
+                transform: Translate { y: root.isTv ? 0 : 40 }
 
                 defaultColor: DopamineStyle.color.transparent
                 hoveredColor: DopamineStyle.color.translucentWhite
@@ -134,6 +137,7 @@ PageType {
 
                 property bool isDevGatewayEnabled: SettingsController.isDevGatewayEnv
 
+                Layout.columnSpan: homeLayout.columns
                 Layout.alignment: Qt.AlignHCenter
 
                 implicitHeight: 36
@@ -173,6 +177,7 @@ PageType {
                 // behind near-black.
                 readonly property color ink: SettingsController.frknDarkMode() ? "#FFFFFF" : "#101010"
 
+                Layout.columnSpan: homeLayout.columns
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
@@ -386,6 +391,7 @@ PageType {
 
                 Layout.fillHeight: true
                 Layout.alignment: Qt.AlignCenter
+                scale: root.isTv ? Math.min(1, height / implicitHeight) : 1
 
                 // desktop easter egg: right-click sends the bird flying
                 onRightClicked: {
@@ -404,14 +410,13 @@ PageType {
                 Layout.fillWidth: true
                 Layout.leftMargin: root.isTv ? 0 : 16
                 Layout.rightMargin: root.isTv ? 0 : 16
+                Layout.topMargin: root.isTv ? serverInfoButton.implicitHeight + 10 : 0
                 Layout.bottomMargin: 8
 
                 implicitHeight: ConnectionController.isConnected ? 124 : 96
                 radius: 20
 
-                // Raise the card (and its shortcut buttons) without moving the
-                // connect button above it.
-                transform: Translate { y: -root.serverCardLift }
+                transform: Translate { y: root.isTv ? 0 : -94 }
 
                 color: DopamineStyle.color.transparent
 
@@ -646,6 +651,10 @@ PageType {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     Keys.enabled: root.isTv
+                    Keys.onUpPressed: FocusController.nextKeyUpItem()
+                    Keys.onDownPressed: FocusController.nextKeyDownItem()
+                    Keys.onLeftPressed: FocusController.nextKeyLeftItem()
+                    Keys.onRightPressed: FocusController.nextKeyRightItem()
 
                     // The card has always been the shortcut to the server list;
                     // keep that habit. The info button opens the server card.
@@ -739,6 +748,7 @@ PageType {
             AdLabel {
                 id: adLabel
 
+                Layout.columnSpan: homeLayout.columns
                 Layout.fillWidth: true
                 Layout.preferredHeight: adLabel.contentHeight
                 Layout.leftMargin: 16

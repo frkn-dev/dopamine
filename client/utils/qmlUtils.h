@@ -4,6 +4,8 @@
 #include <QList>
 #include <QObject>
 
+class QQuickItem;
+
 namespace FocusControl
 {
     bool isEnabled(QObject *item);
@@ -22,7 +24,7 @@ namespace FocusControl
     /*!
      * \brief Make focus chain of elements which could be not on the scene
      */
-    QList<QObject *> getItemsChain(QObject *object);
+    QList<QObject *> getItemsChain(QQuickItem *item);
 
     void printItems(const QList<QObject *> &items, QObject *current_item);
 } // namespace FocusControl

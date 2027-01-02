@@ -36,8 +36,8 @@ void ListViewFocusController::viewAtCurrentIndex() const
         break;
     }
     case Section::Delegate: {
-        QMetaObject::invokeMethod(m_listView, "positionViewAtIndex", Q_ARG(int, m_delegateIndex), // Index
-                                  Q_ARG(int, 6)); // PositionMode (0 = Beginning; 1 = Center; 2 = End; 3 = Visible; 4 = Contain; 5 = SnapPosition)
+        constexpr int contain = 4; // ListView.Contain
+        QMetaObject::invokeMethod(m_listView, "positionViewAtIndex", Q_ARG(int, m_delegateIndex), Q_ARG(int, contain));
         break;
     }
     case Section::Footer: {
@@ -121,6 +121,7 @@ void ListViewFocusController::previousDelegate()
         if (size() > 0) {
             m_currentSection = Section::Delegate;
             setDelegateIndex(size() - 1);
+            viewAtCurrentIndex();
             break;
         }
         [[fallthrough]];
