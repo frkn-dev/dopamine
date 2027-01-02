@@ -802,7 +802,7 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>PageHome</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageHome.qml" line="+247"/>
+        <location filename="../ui/qml/Pages2/PageHome.qml" line="+250"/>
         <source>Package traffic is used up</source>
         <translation>Трафік пакета вичерпано</translation>
     </message>
